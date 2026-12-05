@@ -23,14 +23,13 @@ class KotlinLibraryConventionPluginTest {
             """
             plugins { id("com.example.kotlin-library") }
             repositories { mavenCentral() }
-            dependencies { testImplementation(kotlin("test")) }
+            dependencies {
+                testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.1.20")
+                testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.12.2")
+            }
             """.trimIndent(),
         )
-        write(
-            projectDir,
-            "src/main/kotlin/Sample.kt",
-            "class Sample { fun answer(): Int = 42 }",
-        )
+        write(projectDir, "src/main/kotlin/Sample.kt", "class Sample { fun answer(): Int = 42 }")
         write(
             projectDir,
             "src/test/kotlin/SampleTest.kt",
