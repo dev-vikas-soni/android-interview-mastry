@@ -1,35 +1,50 @@
 # Authentication, Storage & Network Security
 
-## 1. Authentication versus authorization
+## 1. Authentication and authorization
 
-Authentication establishes who the caller is. Authorization decides what that identity may do to a particular resource. The mobile app can improve UX by hiding unavailable actions, but the backend must enforce authorization for every sensitive operation.
+Authentication establishes caller identity; authorization decides whether that identity may perform an action on a resource. The app can hide unavailable actions for UX, but the backend must enforce authorization on every sensitive request. Never trust a user ID, account ID, role, or entitlement supplied only by the client.
 
 ## 2. Token lifecycle
 
-Use short-lived access tokens and an appropriately protected refresh mechanism. Handle expiry, revocation, account switching, logout, device compromise signals, and concurrent refresh races. Avoid writing tokens to logs, analytics, crash reports, clipboard, or insecure preferences.
+Use short-lived access tokens and a protected refresh mechanism appropriate to the identity provider. Handle expiry, revocation, account switching, logout, concurrent refresh races, clock skew, and device compromise signals. Serialize refresh where needed so simultaneous requests do not invalidate one another's token state.
 
-## 3. Android Keystore
+Never put credentials in logs, analytics, crash reports, clipboard, screenshots, or insecure preferences. Clear or isolate account-scoped caches and queued work on logout. Define behavior when refresh fails: pause work, require reauthentication, and avoid infinite retry.
 
-Keystore can protect cryptographic key material and, where supported, bind keys to secure hardware. It does not automatically encrypt application data by itself: use keys with an appropriate cryptographic construction and manage IVs/nonces, authentication, backup, key rotation, and failure recovery correctly.
+## 3. Android Keystore and local data
+
+Keystore can protect cryptographic key material and may bind keys to secure hardware. It does not encrypt application data by itself. Use an authenticated encryption scheme through well-maintained platform/library APIs, manage nonce/IV uniqueness, authentication tags, key rotation, backup/restore, and recovery when keys are invalidated.
+
+Do not invent cryptography or reuse nonces. Minimize local sensitive data and retention. Decide whether data may enter Android backup, screenshots, recents thumbnails, notifications, or external storage. Protect database files and exports according to threat model.
 
 ## 4. Network security
 
-Use TLS with platform validation. Do not install permissive trust managers or hostname verifiers in production. Certificate pinning can reduce some trust risks but introduces operational failure modes during certificate rotation; only adopt it with a robust backup/rotation plan and threat model.
+Use TLS with platform certificate and hostname validation. Never ship permissive trust managers or hostname verifiers. Certificate pinning can reduce some trust risks but creates certificate rotation and outage failure modes; use only with a documented threat model, backup pins, expiry/rotation process, and emergency recovery.
+
+Avoid leaking secrets in URLs, referrers, analytics, or verbose HTTP logs. Validate server responses and handle redirects deliberately. Use appropriate timeouts, request signing only when the protocol requires it, and replay protection for sensitive operations.
 
 ## 5. Deep links and exported components
 
-Treat external intents and deep-link parameters as untrusted. Validate schemes, hosts, paths, identifiers, and authorization. Do not rely on an obscure URL or hidden UI as an access-control mechanism.
+Treat external intents and deep-link parameters as untrusted. Validate scheme, host, path, identifier format, and authorization. Use explicit exported settings and permission protection where applicable. A valid deep-link token/ID is not proof the caller may access the referenced resource.
 
-## 6. Interview questions
+WebView bridges should expose the smallest possible API, validate origins and messages, and avoid exposing privileged native methods to arbitrary content.
 
-- Where should a mobile app store refresh credentials?
-- What does Android Keystore protect and what does it not protect?
-- Is certificate pinning always safer?
-- Why must authorization be enforced on the backend?
-- How do you secure a deep link that triggers a payment or account change?
+## 6. Secure coding and operational controls
+
+Keep secrets out of source and build logs. Restrict CI credentials, rotate signing keys, scan dependencies, review SDK permissions, and generate dependency inventory where required. Redact sensitive data from logs and crash breadcrumbs. Security controls need an owner, monitoring, and incident playbook.
+
+## 7. Interview questions and answer signals
+
+- **Where store refresh credentials?** Protected storage with Keystore-backed cryptographic design and minimal exposure; follow identity-provider guidance.
+- **What does Keystore protect?** Key material/operations under platform capabilities, not arbitrary app data or a compromised process.
+- **Is pinning always safer?** No; rotation and outage risks require operational design.
+- **Why backend authorization?** Client can be modified and requests replayed/tampered.
+- **What happens on logout?** Revoke/clear credentials, isolate/delete account data and queued work per policy.
+
+## 8. Practice lab
+
+Build a threat-modelled token repository using a test identity provider. Simulate concurrent refresh, expiry, revocation, logout, account switch, and offline queued requests. Add tests proving no request for account A is sent with account B's credentials. Review logs and crash breadcrumbs for accidental token leakage.
 
 ## References
-- [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
 - [Android Keystore system](https://developer.android.com/privacy-and-security/keystore)
 - [Network security configuration](https://developer.android.com/privacy-and-security/security-config)
 - [OWASP MASVS](https://mas.owasp.org/MASVS/)
