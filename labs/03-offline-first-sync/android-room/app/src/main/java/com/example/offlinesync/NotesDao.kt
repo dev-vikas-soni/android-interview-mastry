@@ -53,8 +53,8 @@ abstract class NotesDao {
         deleteMutation(account, key)
         val state = when {
             conflictCount(account, note) > 0 -> "CONFLICT"
-            pendingCount(account, note) > 0 -> "PENDING"
             failedCount(account, note) > 0 -> "FAILED"
+            pendingCount(account, note) > 0 -> "PENDING"
             else -> "SYNCED"
         }
         setSyncState(account, note, state)
@@ -66,7 +66,12 @@ abstract class NotesDao {
     @Transaction
     open suspend fun markFailed(account: String, key: String, note: String, reason: String) {
         markFailedRow(account, key, reason)
-        val state = if (conflictCount(account, note) > 0) "CONFLICT" else if (pendingCount(account, note) > 0) "PENDING" else "FAILED"
+        val state = when {
+            conflictCount(account, note) > 0 -> "CONFLICT"
+            failedCount(account, note) > 0 -> "FAILED"
+            pendingCount(account, note) > 0 -> "PENDING"
+            else -> "FAILED"
+        }
         setSyncState(account, note, state)
     }
 }
