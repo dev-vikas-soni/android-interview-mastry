@@ -1,21 +1,35 @@
 # Modularization — Interview Scenarios
 
-## Scenario 1: Build time increased after splitting modules
+## 1. Build time increased after splitting modules
 
-Do not assume more modules always means faster builds. Inspect configuration time, task graph, compile fan-out, dependency exposure, annotation processing, and cacheability. Compare before/after clean and incremental builds. Remove accidental API dependencies and broad invalidation before adding more modules.
+Do not assume more modules always means faster builds. Separate configuration time, task graph calculation, compile fan-out, annotation/code generation, resource processing, and cacheability. Compare clean and incremental builds before/after. Inspect high-fanout API dependencies and remove accidental transitive exposure. A smaller graph is not automatically better if it destroys ownership boundaries.
 
-## Scenario 2: Feature modules depend on each other
+**Follow-ups:** Which metric matters to developers? How would you prove cache misses are caused by module boundaries? What would you revert first?
 
-Identify whether the dependency is navigation, shared domain policy, or shared UI. Replace direct implementation coupling with a stable contract or app-level navigation composition. Avoid a central module that becomes a dependency dumping ground.
+## 2. Feature modules depend on each other
 
-## Scenario 3: Two teams need the same business rule
+Identify whether the dependency is navigation, shared domain policy, shared UI, or data access. Replace direct implementation coupling with a stable contract or app-level navigation composition. Avoid a central module that becomes a dumping ground. If two features share only a small type, duplication may be cheaper than a new dependency.
 
-Decide whether this is genuinely shared domain behavior or coincidentally similar behavior with different evolution. Shared ownership requires a clear API owner, compatibility policy, and coordinated roadmap. Duplication can be cheaper than a poorly owned shared abstraction.
+## 3. Two teams need the same business rule
 
-## Scenario 4: Monolith migration
+Determine whether the rule is genuinely identical and expected to evolve together, or only superficially similar. Shared ownership needs an API owner, compatibility policy, roadmap, tests, and adoption support. A shared module without an accountable team becomes a coordination bottleneck.
 
-Choose a vertical slice with a bounded API and low migration risk. Add dependency rules, move code without behavior changes, validate parity, then migrate callers. Track build speed, defect rate, and lead time; module count is not an outcome.
+## 4. Monolith migration
 
-## Evaluation rubric
+Choose a vertical slice with bounded API and low migration risk. Add dependency rules, move code without changing behavior, validate parity, and migrate callers incrementally. Preserve rollback and release cadence. Track build speed, defect rate, and lead time; module count is not the outcome.
 
-Strong answers discuss team ownership, dependency direction, compile fan-out, API stability, build graph cost, migration risk, and evidence. Weak answers prescribe one module per screen or one module per class without a problem statement.
+## 5. A shared core module becomes a bottleneck
+
+Inspect ownership, release cadence, dependency fan-in, and whether unrelated capabilities were grouped together. Split by cohesive capability only when it reduces change coupling. Define API stability and deprecation so consumers are not forced into synchronized releases unnecessarily.
+
+## 6. Product variants and white-label apps
+
+Clarify which differences are branding/configuration versus behavioral forks. Use build variants or composition points for legitimate product differences, but avoid a forest of flags that makes every module compile every combination. Test supported variant matrix and define ownership of shared versus customer-specific behavior.
+
+## 7. Evaluation rubric
+
+Strong answers discuss customer/team problem, dependency direction, compile fan-out, API stability, build graph cost, migration risk, and evidence. Weak answers prescribe one module per screen/class or claim modularization automatically improves build speed.
+
+## 8. Staff-level practice prompt
+
+A 60-module app has three feature dependency cycles, slow incremental builds, and unclear ownership. Draw the current graph, identify cycle causes and high-fanout modules, propose staged boundary changes, add automated rules, and define success metrics. Explain how you keep feature delivery moving during migration.
