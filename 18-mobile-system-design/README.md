@@ -89,3 +89,8 @@ How merge guest and account carts? What is safe offline? How prevent duplicate o
 Strong candidates make assumptions explicit; separate local responsiveness from server authority; define invariants and recovery; connect mobile architecture to backend contracts and metrics; consider privacy, battery, memory, accessibility, and low-end devices; and explain migration, rollout, and cross-team ownership.
 
 Weak answers list technologies without guarantees, consistency, failure recovery, or a reason each boundary belongs in its layer.
+
+
+## Deeper contract exercises
+
+See [API contracts, data models, sequences, and capacity assumptions](contracts-and-sequences.md) for concrete ride-hailing, food-delivery, and e-commerce examples. The numbers are explicitly illustrative interview assumptions, not company traffic disclosures.
