@@ -65,5 +65,8 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio
+          disable-animations: true
+          retry-count: 3
           working-directory: labs/02-compose-state
           script: gradle :app:connectedDebugAndroidTest :benchmark:connectedCheck --no-daemon
