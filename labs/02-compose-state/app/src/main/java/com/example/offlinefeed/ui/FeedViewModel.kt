@@ -87,7 +87,19 @@ class FeedViewModel(
 
     fun onQueryChanged(value: String) {
         query.value = value
-        _state.update { it.copy(query = value, message = null) }
+        generation++
+        canLoadMore = false
+        _state.update {
+            it.copy(
+                query = value,
+                posts = emptyList(),
+                isLoading = true,
+                isRefreshing = false,
+                isAppending = false,
+                endReached = false,
+                message = null,
+            )
+        }
     }
 
     fun refresh() {
