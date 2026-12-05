@@ -1,0 +1,43 @@
+package com.example.offlinesync
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.content.Context
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NotesDaoTest {
+    private lateinit var database: NotesDatabase
+    private lateinit var dao: NotesDao
+    @Before fun createDb() {
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext<Context>(), NotesDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        dao = database.notesDao()
+    }
+    @After fun closeDb() = database.close()
+
+    @Test fun localWriteAndOutboxAreAtomicAndAccountScoped() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "note-1", "old", 1, "SYNCED"))
+        val mutation = dao.renameOffline("acct-a", "note-1", "new", 10)
+        assertEquals("note-1:2", mutation.idempotencyKey)
+        assertEquals("new", dao.note("acct-a", "note-1")?.title)
+        assertNotNull(dao.pendingMutations("acct-a").singleOrNull())
+        assertEquals(0, dao.pendingMutations("acct-b").size)
+    }
+
+    @Test fun conflictBlocksLaterRevisionUntilExplicitResolution() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "v1", 1, "SYNCED"))
+        val first = dao.renameOffline("acct-a", "n", "v2", 1)
+        dao.renameOffline("acct-a", "n", "v3", 2)
+        dao.markConflict("acct-a", first.idempotencyKey, "n", "server", 9)
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+    }
+}
