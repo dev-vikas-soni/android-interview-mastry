@@ -22,7 +22,7 @@ Senior Android coding rounds reward correctness, clear invariants, idiomatic Kot
 | 14 | Detect dependency cycle | DFS/topological reasoning |
 | 15 | Parse and normalize deep links | Validation, security |
 
-Reference implementations for 01–10: [solutions](solutions-01-10.md). Problems 11–15 are prompts with acceptance criteria; solve them before writing reference solutions.
+Reference implementations for 01–10: [solutions](solutions-01-10.md). Additional reference implementations for 11–15: [solutions](solutions-11-15.md). Solve each prompt before reading the solution and add your own tests.
 
 ## Practice protocol
 
