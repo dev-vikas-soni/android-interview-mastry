@@ -29,13 +29,13 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 ## Interview execution tracks
 
-- [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems with 15 reference implementations, plus timed Android machine-coding exercises for search, feed, cart/checkout, and messaging.
+- [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems with reference implementations, plus timed Android machine-coding exercises.
 - [Mobile system design cases](18-mobile-system-design/README.md) — ride-hailing, food delivery, and e-commerce client architecture, state, consistency, failure recovery, and metrics.
 - [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
-- [Hands-on labs](labs/README.md) — five focused engineering labs. The coroutine ownership lab is a standalone Kotlin/JVM Gradle project; the Compose lab is a runnable Android application with Room, Retrofit, debounced search, manual pagination, offline fallback, ViewModel tests, and Android build CI; the Gradle convention plugin lab is a runnable included-build plugin with TestKit and configuration-cache checks; and the KMP lab now has JVM, Android, and iOS targets with common tests and iOS framework CI. The offline-sync lab also includes a runnable SQLite outbox model with idempotency, retry budget, conflict preservation, and crash-window tests.
-- [Timed mock interview rounds](interview-rounds/README.md) — four rounds across Kotlin/Android, Compose/architecture, KMP/SDK/build, and Staff leadership/production.
+- [Hands-on labs](labs/README.md) — six runnable engineering labs. Android quality now includes Compose instrumentation/accessibility semantics tests and a cold-start Macrobenchmark; offline sync has a Room + WorkManager adapter; KMP has a Swift consumer/API compatibility path; and real-time messaging has a tested reducer core. Check CI before treating newly added work as validated.
+- [Timed mock interview rounds](interview-rounds/README.md) — four technical/leadership rounds plus a recorded five-session Senior/Staff mobile mock loop with private recording templates and an evidence-based scorecard.
 - [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests.
-- Lab CI: [coroutine ownership](.github/workflows/coroutine-lab.yml), [Compose Android app](.github/workflows/offline-feed-android.yml), [SQLite offline sync](.github/workflows/offline-sync.yml), [Gradle convention plugin](.github/workflows/gradle-convention-plugin.yml), and [KMP JVM/Android/iOS matrix](.github/workflows/kmp-boundary.yml). Check each workflow's latest run before treating a change as validated.
+- Lab CI: [coroutine ownership](.github/workflows/coroutine-lab.yml), [Compose UI + Macrobenchmark](.github/workflows/offline-feed-android.yml), [SQLite offline sync](.github/workflows/offline-sync.yml), [Room + WorkManager](.github/workflows/offline-room-sync.yml), [Gradle convention plugin](.github/workflows/gradle-convention-plugin.yml), [KMP Swift/API validation](.github/workflows/kmp-boundary.yml), and [real-time messaging](.github/workflows/realtime-messaging.yml).
 
 ## How to use this repository
 
@@ -44,7 +44,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 3. Solve coding prompts before reading reference implementations; write tests for boundaries and cancellation.
 4. Complete labs in the relevant toolchain and preserve test output with your notes.
 5. Answer system design and incident scenarios aloud: clarify requirements, state assumptions, compare alternatives, define recovery, metrics, rollout, and rollback.
-6. Complete mock rounds under time limits and score answers against the rubrics.
+6. Complete mock rounds under time limits, record locally, and score answers against the rubrics.
 
 ## Expected depth standard
 
