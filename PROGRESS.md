@@ -2,47 +2,66 @@
 
 Last updated: 2026-12-05
 
-## Repository setup
-- [x] Verify GitHub access and write permissions.
-- [x] Confirm repository was empty and default branch is main.
-- [x] Establish syllabus, navigation, and resource standards.
-- [x] Add topic landing pages and cross-links for the full syllabus.
-- [x] Add Mermaid flowcharts and sequence diagrams.
-- [x] Add two original SVG architecture illustrations.
-- [x] Add selected video resources from official Android and Kotlin/JetBrains channels.
-- [x] Add implementation notes and scenario material across the full topic map.
-- [x] Confirm all 17 topic landing pages are present.
-- [ ] Continue expanding implementation labs and focused interview question banks.
-- [ ] Periodically recheck external links and version-sensitive guidance.
+## Repository status
 
-## Topic status
+- Repository: `dev-vikas-soni/android-interview-mastry`
+- Working branch: `main`
+- Current tracked tree: 73 files (71 Markdown, 2 original SVG diagrams).
+- Scope: 16 technical/leadership topic areas plus root navigation and progress documents.
+- All changes in this preparation pass were committed directly to `main`; no feature branch or pull request was used.
 
-| Topic | Status | Current coverage |
-|---|---|---|
-| Kotlin advanced | In progress | Type system, generics, inline/value classes, JVM interop, collections/compiler |
-| Coroutines & Flow | In progress | Structured concurrency, Flow, lifecycle, tests, scenarios, talks |
-| Android internals | In progress | Process/task lifecycle, background work, rendering, storage, threading |
-| Jetpack Compose | In progress | State, recomposition, stability, layout/effects, performance, testing, talks |
-| Architecture & system design | In progress | Boundaries, offline-first, system design cases, original diagram |
-| Modularization | In progress | Module graph, API boundaries, governance, migration scenarios |
-| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing, SDK, build/release, talks, diagram |
-| Performance | In progress | Profiling, startup, memory, jank |
-| Quality & testing | In progress | Test strategy, release quality, observability |
-| Build & Gradle | In progress | Lifecycle, caches, convention plugins, custom plugin, CI |
-| SDK development | In progress | API design, compatibility, publishing, release engineering |
-| LLM & AI mobile | In progress | Streaming, tool calling, RAG, agent safety, evaluation, MCP |
-| Security | In progress | Threat modeling, auth, storage, network |
-| Leadership & ownership | In progress | Behavioral scenarios and decision-making |
-| Production ownership | In progress | Incident response, SLOs, observability, mobile vitals |
-| Staff scenarios | In progress | Scenario bank, strategy, decision framework |
+## Depth standard applied
 
-## Definition of done
-- [x] Topic landing page and navigation for the complete syllabus.
-- [x] Core fundamentals and implementation-level explanations across topics.
-- [x] Useful diagrams where a flow or boundary exists.
-- [x] Practical code/examples where applicable.
-- [x] Failure modes, testing, observability, and operational implications represented.
-- [x] Realistic interview scenarios with evaluation signals.
-- [x] Trade-offs and Staff-level decision framing represented.
-- [x] Credible official documentation and selected verified talks included.
-- [ ] Further deepen each area with more hands-on labs, question banks, and version-specific review.
+The core technical chapters have been expanded beyond short topic summaries. The deep-dive standard now aims to include, where relevant:
+
+- A mental model and explanation of how the mechanism works.
+- Practical Kotlin/Android/Gradle examples and implementation decisions.
+- Lifecycle, concurrency, platform, runtime, and version caveats.
+- Failure modes, debugging approach, and production consequences.
+- Testing strategy and observable success criteria.
+- Interview questions with strong-answer signals and common traps.
+- Senior/Staff scenarios, trade-offs, and practice labs.
+- Official documentation links for normative behavior.
+
+The expanded pass covers Kotlin, Coroutines/Flow, Android internals, Compose, architecture/system design, modularization, KMP, performance, quality/testing, Gradle/CI, SDK engineering, LLM/AI mobile, security, leadership, production ownership, and Staff-level decision-making.
+
+## Topic coverage
+
+| Topic | Coverage in core chapters |
+|---|---|
+| Kotlin advanced | Type system, generics, inline/value classes, JVM interop, collections, compiler concepts |
+| Coroutines & Flow | Structured concurrency, cancellation, Flow semantics, lifecycle, testing, scenario bank |
+| Android internals | Process/task lifecycle, state restoration, background execution, rendering, storage, threading |
+| Jetpack Compose | State/recomposition, effects, stability, performance, layout, navigation, testing/accessibility |
+| Architecture & system design | Boundaries, data flow, offline-first, synchronization, system design cases |
+| Modularization | Module graph, API boundaries, dependency governance, migration and team scenarios |
+| Kotlin Multiplatform | Source sets, sharing decisions, Kotlin/Native, Swift interop, testing, SDK, Gradle/release |
+| Performance | Profiling workflow, startup, memory, rendering/jank, battery |
+| Quality & testing | Risk-based test strategy, coroutine/DB/contract tests, release confidence |
+| Build & Gradle | Lifecycle, lazy configuration, caching, convention plugins, TestKit, CI security |
+| SDK development | API design, compatibility, lifecycle/threading, publication, release operations |
+| LLM & AI mobile | Streaming, tool authorization, RAG, prompt injection, agent safety, evaluation |
+| Security | Threat modeling, authentication, Keystore, network, deep links, supply chain |
+| Leadership & ownership | Cross-team influence, mentoring, rewrite decisions, quality/deadline trade-offs |
+| Production ownership | Incidents, SLOs/error budgets, mobile observability, rollout/rollback |
+| Staff scenarios | Technical strategy, reversibility, decision records, organizational execution |
+
+## Remaining quality work
+
+- [ ] Continue adding executable sample projects/labs where a text walkthrough is not enough.
+- [ ] Perform a complete automated relative-link check when the GitHub integration permits a full-tree validation run.
+- [ ] Recheck version-sensitive Kotlin, Compose, Android, Gradle, Xcode, and AI platform guidance as toolchains evolve.
+- [ ] Expand question banks with mock interview rounds and follow-up probes based on target role/company level.
+
+## Completion criteria for each deep-dive chapter
+
+- [x] Explanation goes beyond a short definition.
+- [x] Practical implementation reasoning and relevant examples are present.
+- [x] Failure modes and debugging/testing are addressed.
+- [x] Interview signals and realistic scenarios are included across the core syllabus.
+- [x] Trade-offs and operational ownership are represented.
+- [ ] Hands-on executable exercises and automated validation are complete for every topic.
+
+## Important distinction
+
+The content-depth upgrade of the core chapter set is complete for this pass. The repository is not being represented as a fully validated course or executable lab suite: automated link validation, runnable sample projects, expanded mock rounds, and periodic version review remain ongoing quality work.
