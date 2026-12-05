@@ -35,8 +35,9 @@ The sequence below builds from core engineering fluency to specialist depth and 
 
 ## Interview execution tracks
 
-- [ ] Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover the first ten prompts.
-- [ ] Complete the [mobile system design cases](18-mobile-system-design/README.md) and defend state, consistency, and recovery choices.
+- [ ] Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover all fifteen prompts.
+- [ ] Complete the [mobile system design cases](18-mobile-system-design/README.md), including the [API contracts and sequence diagrams](18-mobile-system-design/contracts-and-sequences.md), and defend state, consistency, and recovery choices.
+- [ ] Complete the timed [Android machine-coding exercises](17-coding-practice/android-machine-coding.md) without relying on the reference app.
 - [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
 - [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
 - [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md); inspect [design notes](labs/02-compose-state/DESIGN-NOTES.md), run JVM tests and install on a device. Instrumentation/UI tests and Macrobenchmark remain follow-up work.
