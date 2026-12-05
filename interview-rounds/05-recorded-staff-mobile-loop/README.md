@@ -9,6 +9,8 @@ A repeatable five-session interview loop for Senior/Staff Android and KMP roles.
 3. Keep raw recordings on your own device or private storage. **Do not commit audio/video, employer-confidential material, or personal transcripts to this public repository.**
 4. After the session, transcribe the key answer (or use your own speech-to-text tool), then copy the template in [SESSION-TEMPLATE.md](SESSION-TEMPLATE.md).
 5. Score with [SCORECARD.md](SCORECARD.md). Write a concise evaluation, identify the two highest-impact gaps, and re-record only the weak segment within 48 hours.
+6. For an external evaluation, upload the audio/video or a redacted transcript in this ChatGPT project and ask for a scorecard review. Request timestamped evidence for each criticism; do not upload confidential employer/customer information. The evaluator should distinguish what is directly audible from inferences and should not invent missing context.
+7. Keep an evaluation log in your private copy of the template. Compare the same dimensions across sessions rather than optimizing only the total score.
 6. Repeat the same prompt after 7–10 days. Compare the scores and answer quality, not just speaking speed.
 
 ## Five sessions
