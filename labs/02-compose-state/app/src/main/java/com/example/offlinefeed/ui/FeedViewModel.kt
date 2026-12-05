@@ -6,7 +6,6 @@ import com.example.offlinefeed.data.FeedRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -41,7 +40,7 @@ class FeedViewModel(
                         query = value,
                         posts = emptyList(),
                         isLoading = true,
-                        isRefreshing = false,
+                        isRefreshing = true,
                         isAppending = false,
                         endReached = false,
                         message = null,
@@ -57,11 +56,13 @@ class FeedViewModel(
                         }
                     }
                     try {
-                        canLoadMore = repository.refresh(value)
+                        val moreAvailable = repository.refresh(value)
                         if (token == generation) {
+                            canLoadMore = moreAvailable
                             _state.update {
                                 it.copy(
                                     isLoading = false,
+                                    isRefreshing = false,
                                     endReached = !canLoadMore,
                                     message = null,
                                 )
@@ -74,6 +75,7 @@ class FeedViewModel(
                             _state.update {
                                 it.copy(
                                     isLoading = false,
+                                    isRefreshing = false,
                                     message = "Showing saved results. Refresh failed: ${failure.message ?: "network unavailable"}",
                                 )
                             }
@@ -86,6 +88,7 @@ class FeedViewModel(
     }
 
     fun onQueryChanged(value: String) {
+        if (query.value == value) return
         query.value = value
         generation++
         canLoadMore = false
@@ -109,8 +112,9 @@ class FeedViewModel(
                 val token = generation
                 _state.update { it.copy(isRefreshing = true, message = null) }
                 try {
-                    canLoadMore = repository.refresh(value)
+                    val moreAvailable = repository.refresh(value)
                     if (token == generation) {
+                        canLoadMore = moreAvailable
                         currentPage = 1
                         _state.update {
                             it.copy(isRefreshing = false, endReached = !canLoadMore, message = null)
