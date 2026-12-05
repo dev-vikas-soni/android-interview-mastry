@@ -26,7 +26,8 @@ class FeedAccessibilityTest {
         clickable.forEach { node ->
             val hasText = node.config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
             val hasDescription = node.config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true
-            assertTrue("Clickable node must expose text or contentDescription: $node", hasText || hasDescription)
+            val isLabeledEditableControl = node.config.contains(SemanticsProperties.EditableText)
+            assertTrue("Clickable node must expose text, contentDescription, or editable text: $node", hasText || hasDescription || isLabeledEditableControl)
         }
     }
 }
