@@ -30,10 +30,15 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 ## How to use this repository
 
 1. Follow the [roadmap](ROADMAP.md) and [progress tracker](PROGRESS.md).
-2. Read fundamentals, then deep dives and implementation notes.
-3. Recreate diagrams from memory and explain boundaries and failure modes.
-4. Answer scenario questions aloud: assumptions, alternatives, risks, validation.
-5. Revisit production and leadership scenarios; Staff interviews assess outcomes and influence as much as implementation.
+2. Read each chapter for its mental model, implementation details, edge cases, and trade-offs.
+3. Recreate diagrams from memory and explain boundaries, invariants, and failure modes.
+4. Complete the practice labs; write tests for cancellation, lifecycle, process death, offline behavior, compatibility, and recovery.
+5. Answer scenario questions aloud: clarify requirements, state assumptions, compare alternatives, make a decision, define validation, and explain operational ownership.
+6. Revisit production and leadership scenarios; Staff interviews assess outcomes and influence as much as implementation.
+
+## Expected depth standard
+
+Core deep-dive chapters are intended to include more than brief definitions: mechanism-level explanations, practical examples, platform/runtime caveats, debugging and failure analysis, testing strategy, interview answer signals, Senior/Staff scenarios, and practice exercises. Topic landing pages and resource indexes remain concise by design; use them as navigation into the detailed chapters.
 
 ## Quality and resource policy
 
@@ -47,4 +52,4 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - Mark version-sensitive guidance with relevant version/platform caveats.
 - Never present an unverified link, fabricated benchmark, or invented production result as fact.
 
-The guide is maintained directly on the main branch in reviewable commits. Cross-link related topics instead of duplicating long explanations.
+The guide is maintained directly on the `main` branch in reviewable commits. Cross-link related topics instead of duplicating long explanations.
