@@ -2,6 +2,7 @@ package com.example.offlinefeed.ui
 
 import com.example.offlinefeed.data.FeedPost
 import com.example.offlinefeed.data.FeedRepository
+import androidx.lifecycle.ViewModelStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,9 +62,8 @@ class FeedViewModelTest {
 
         assertEquals(listOf(2), repository.loadedPages)
         assertFalse(viewModel.state.value.isAppending)
-        viewModel.clearForTest()
+        store.clear()
     }
-
 
     private class FakeFeedRepository : FeedRepository {
         val rows = MutableStateFlow<List<FeedPost>>(emptyList())
