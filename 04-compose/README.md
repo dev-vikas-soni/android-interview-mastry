@@ -3,16 +3,13 @@
 ## Topic map
 - [State and recomposition](01-state-and-recomposition.md)
 - [Stability and performance](02-stability-and-performance.md)
+- [Layout, effects, and navigation](04-layout-effects-and-navigation.md)
 - [Testing and interview scenarios](03-testing-and-interview-scenarios.md)
 - [Official resources](resources.md)
 - [Videos and talks](videos-and-talks.md)
 
 ## Coverage plan
-- Declarative UI model and composition lifecycle.
-- State ownership, hoisting, snapshots, derived state, and saveable state.
-- Recomposition, stability, skipping, keys, and compiler-version considerations.
-- Side effects, layout, measurement, modifiers, drawing, navigation, accessibility, and testing.
-- Performance profiling, lazy layouts, allocations, Baseline Profiles, and Macrobenchmark.
+Declarative UI, composition lifecycle, state ownership, snapshots, recomposition, stability, effects, layout/measurement, modifiers, navigation, accessibility, testing, profiling, lazy layouts, Baseline Profiles, and Macrobenchmark.
 
 ## Interview framing
 
