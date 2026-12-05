@@ -5,6 +5,7 @@
 - [Stability and performance](02-stability-and-performance.md)
 - [Testing and interview scenarios](03-testing-and-interview-scenarios.md)
 - [Official resources](resources.md)
+- [Videos and talks](videos-and-talks.md)
 
 ## Coverage plan
 - Declarative UI model and composition lifecycle.
