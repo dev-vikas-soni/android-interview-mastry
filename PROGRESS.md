@@ -6,53 +6,46 @@ Last updated: 2026-12-05
 
 - Repository: `dev-vikas-soni/android-interview-mastry`
 - Working branch: `main`
-- Changes in this pass were committed directly to `main`; no feature branch or pull request was used.
-- Syllabus: 16 core technical/leadership domains plus dedicated coding, mobile system-design, and production-debugging tracks.
+- Work was committed directly to `main`, as requested.
+- Preparation tracks: 16 core technical/leadership domains, coding practice, mobile system design, production debugging, timed mock rounds, and five hands-on labs.
 
-## Preparation assets
+## Executable engineering assets
 
-| Asset | Status | Evidence / scope |
+| Lab | Implementation | Validation |
 |---|---|---|
-| Core technical chapters | Expanded | Kotlin, Coroutines/Flow, Android internals, Compose, architecture, modularization, KMP, performance, testing, Gradle, SDKs, AI, security, leadership, production, Staff scenarios |
-| Five lab specifications | Added | Coroutine ownership, Compose state, offline-first sync, Gradle convention plugin, KMP boundary |
-| Coroutine ownership lab | Runnable project authored | Kotlin/JVM Gradle project, bounded concurrency implementation, six coroutine tests; CI execution has previously passed |
-| Compose/offline-first feed | Runnable Android project authored | Compose UI, ViewModel/StateFlow, Room local cache, Retrofit API, debounced search, refresh, manual pagination, stale-cache fallback, two JVM ViewModel tests |
-| Compose Android CI | Added | GitHub Actions workflow builds debug APK and runs JVM unit tests on JDK 17 / Android SDK 35; latest run must be checked before claiming pass |
-| Mock interview rounds | Added | Four timed rounds with interviewer probes and scoring rubrics |
-| Kotlin coding practice | Added | 15 curated prompts; 10 reference implementations with contracts, complexity, and test guidance |
-| Mobile system design | Added | Ride-hailing, food delivery, e-commerce cases with client boundaries, state, consistency, recovery, metrics |
-| Production debugging | Added | Five incident drills: ANR, Compose jank, memory, retry storm, stale UI |
-| Documentation CI | Added | GitHub Actions workflow checks relative Markdown and local image references |
+| 01 — Coroutine ownership | Standalone Kotlin/JVM Gradle project; bounded concurrent fetch, order preservation, fail-fast structured concurrency, cancellation | CI has executed the coroutine test suite successfully |
+| 02 — Compose offline-first feed | Android application with Compose, ViewModel/StateFlow, Room source of truth, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback | Android CI passed debug APK assembly and JVM ViewModel tests (run 47547059748) |
+| 03 — Offline mutation sync | Kotlin/JVM SQLite store, transactional note + outbox write, persisted idempotency key, serialized sync, retry budget, conflict preservation | SQLite tests passed, including restart persistence, crash-after-remote-commit replay, retry exhaustion, and conflict ordering (run 47548156711) |
+| 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed; sample library test passed (run 47547290617) |
+| 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework configuration | Common/JVM tests, Android target compilation, and iOS simulator framework linking passed (run 47547634953) |
 
-## Compose app scope and limitations
+## Interview preparation assets
 
-The app is an interview lab using JSONPlaceholder sample data, not a production-ready client. It demonstrates Room as the observable source of truth and preserves cached rows when remote refresh fails. It uses offset pagination, query-scoped cache rows, and a simple demo search contract.
+- Kotlin coding bank: 15 problems with reference implementations for all 15, complexity, contracts, edge cases, and test matrix.
+- Mobile system design: ride-hailing, food delivery, e-commerce, API contracts, data models, sequence diagrams, and explicitly illustrative capacity calculations.
+- Production debugging: ANR, Compose jank, memory growth, retry storms, and stale UI incident drills.
+- Four timed mock rounds with interviewer probes and evaluation rubrics.
+- Core technical chapters across Kotlin, Coroutines/Flow, Android, Compose, architecture, modularization, KMP, performance, testing, Gradle, SDKs, AI, security, leadership, and production ownership.
 
-Not yet implemented or validated:
-- [ ] Android instrumentation tests for Room transaction and migration behavior.
-- [ ] Compose UI tests, accessibility checks, and Macrobenchmark/device performance baselines.
-- [ ] Cursor pagination, Paging 3 RemoteMediator, account/tenant cache partitioning, and authenticated API integration.
-- [ ] Full offline mutation outbox, idempotency, conflict resolution, deletion tombstones, and sync reconciliation.
-- [ ] Production observability, retry budget, server rate-limit handling, and schema migration coverage.
+## Verified CI runs
 
-## Remaining work
+- Compose Android build and unit tests: [run 47547059748](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547059748) — success.
+- Gradle convention plugin TestKit + sample: [run 47547290617](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547290617) — success.
+- KMP JVM + Android target + iOS framework matrix: [run 47547634953](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547634953) — all three jobs succeeded.
+- SQLite offline-sync outbox tests: [run 47548156711](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47548156711) — success.
+- Markdown/local-reference validation passed for the corresponding documentation commits. The workflow does not validate external URL availability.
 
-- [ ] Verify the latest Android CI workflow run and fix any compilation/test issues it reveals.
-- [ ] Add runnable Gradle convention plugin with TestKit tests.
-- [ ] Add runnable KMP sample with Android and iOS integration.
-- [ ] Add reference solutions for coding prompts 11–15 and Android-specific machine-coding exercises.
-- [ ] Add deeper system-design API contracts, sequence diagrams, data models, and capacity assumptions.
+## Remaining gaps before claiming full production readiness
+
+- [ ] Compose instrumentation/UI tests, accessibility checks, Room migration tests, and Macrobenchmark/device performance baseline.
+- [ ] Port the SQLite outbox contract into the Android Room + WorkManager stack; add account partitioning, conflict-resolution UI, scheduler/backoff integration, and multi-process coordination where needed.
+- [ ] KMP Swift import/API smoke test, iOS unit tests, XCFramework distribution, and binary API compatibility checks. CI currently links the iOS simulator framework but does not run a Swift consumer app.
+- [ ] Expand machine-coding practice with a real-time messaging UI and more timed Android exercises.
+- [ ] Add deeper system-design capacity modeling, regional failure analysis, and rollout/rollback exercises.
 - [ ] Recheck version-sensitive Kotlin, Compose, Android, Gradle, Xcode, and AI platform guidance as toolchains evolve.
-- [ ] Verify external URLs separately; the documentation workflow does not test external URL availability.
-- [ ] Run all mock rounds under timed conditions and capture scored answer reviews.
+- [ ] Verify external URLs separately; current CI checks local relative references only.
+- [ ] Complete mock rounds under timed conditions and capture scored answer reviews.
 
 ## Quality standard
 
-Each substantial chapter or exercise should state assumptions and contracts, explain mechanisms and invariants, include practical implementation guidance, discuss failure modes and trade-offs, define tests and observable success, and provide realistic Senior/Staff follow-up probes.
-
-## Validation record
-
-- Documentation link-check workflow has passed for the most recent documentation navigation update.
-- Coroutine lab CI has previously completed successfully; a later run after a test cleanup was also observed passing at the test step.
-- Compose project source, unit tests, and Android CI workflow have been committed. Do not treat authored tests as passing until the latest workflow run completes successfully.
-- No external-link audit, emulator/device validation, instrumentation test run, or performance benchmark is claimed.
+A lab is not considered complete merely because source files exist. The current runnable projects have CI evidence for the scopes listed above. Device-level behavior, external backend contracts, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
