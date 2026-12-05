@@ -52,6 +52,16 @@ class MessagingReducerTest {
         assertEquals(DeliveryState.FAILED, failed.messages.single().state)
     }
 
+    @Test fun incomingEventsWithoutServerIdsDoNotCollapseOtherOptimisticMessages() {
+        val first = msg("local-1")
+        val second = msg("local-2", sender = "other").copy(serverId = null)
+        val state = MessagingReducer.reduce(
+            MessagingReducer.reduce(initial, MessagingEvent.SendQueued(first)),
+            MessagingEvent.Incoming(second),
+        )
+        assertEquals(setOf("local-1", "local-2"), state.messages.map { it.clientId }.toSet())
+    }
+
     @Test fun eventsFromOtherConversationsAreIgnored() {
         val foreign = msg("foreign").copy(conversationId = "other")
         val state = MessagingReducer.reduce(initial, MessagingEvent.Incoming(foreign))
