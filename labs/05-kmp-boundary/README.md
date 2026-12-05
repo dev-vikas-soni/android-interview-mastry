@@ -38,6 +38,10 @@ Define a common interface for a clock or identifier provider and provide platfor
 | Swift import and API smoke test | Xcode/macOS CI |
 | Framework artifact and symbols | release pipeline |
 
+## Runnable project
+
+This directory now includes a Kotlin Multiplatform library with commonMain/commonTest, JVM, Android, and iOS source sets, a small expect/actual platform adapter, and static iOS framework configuration. See [RUNNABLE-LAB.md](RUNNABLE-LAB.md) for host, Android, and macOS commands. CI runs JVM tests and links the iOS simulator framework.
+
 ## Interview probes
 
 - What belongs in commonMain and what should remain native?
