@@ -1,5 +1,7 @@
 package com.example.offlinesync
 
+import kotlinx.coroutines.CancellationException
+
 data class SyncDrainResult(val applied: Int = 0, val deferred: Int = 0, val conflicts: Int = 0, val failed: Int = 0)
 
 class NotesSyncRepository(private val dao: NotesDao, private val remote: NotesRemote, private val maxAttempts: Int = 8) {
@@ -7,7 +9,14 @@ class NotesSyncRepository(private val dao: NotesDao, private val remote: NotesRe
     suspend fun drain(accountId: String): SyncDrainResult {
         var result = SyncDrainResult()
         for (mutation in dao.pendingMutations(accountId)) {
-            when (val response = remote.rename(mutation)) {
+            val response = try {
+                remote.rename(mutation)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                RemoteRenameResult.Retryable(failure.message ?: failure::class.simpleName.orEmpty())
+            }
+            when (response) {
                 RemoteRenameResult.Applied -> {
                     dao.acknowledge(accountId, mutation.idempotencyKey, mutation.noteId)
                     result = result.copy(applied = result.applied + 1)
@@ -20,7 +29,7 @@ class NotesSyncRepository(private val dao: NotesDao, private val remote: NotesRe
                         dao.incrementAttempts(accountId, mutation.idempotencyKey, response.reason)
                         result = result.copy(deferred = result.deferred + 1)
                     }
-                    break // Preserve per-note FIFO; later revisions cannot leapfrog this one.
+                    break
                 }
                 is RemoteRenameResult.Conflict -> {
                     dao.markConflict(accountId, mutation.idempotencyKey, mutation.noteId, response.serverTitle, response.serverRevision)
