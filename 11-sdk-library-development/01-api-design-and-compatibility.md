@@ -1,45 +1,67 @@
 # SDK API Design & Compatibility
 
-## 1. Design for consumers, not implementers
+## 1. Design for consumers
 
-A public API should make correct usage easy and misuse difficult. Minimize surface area, use explicit configuration, document lifecycle/threading, and expose actionable errors. Avoid leaking internal models and transitive implementation details.
+A public API should make correct usage easy and misuse difficult. Minimize surface area, use explicit configuration, document lifecycle/threading, and expose actionable errors. Avoid leaking internal models, transport DTOs, implementation classes, and transitive dependencies.
 
-## 2. Compatibility dimensions
+Design from consumer workflows: initialize, authenticate/configure, invoke, observe progress/results, cancel, close, and diagnose. Provide sensible defaults without hiding expensive behavior. Make ownership explicit: who creates the SDK, who closes it, and whether multiple clients share resources.
 
-| Dimension | Breaking change example |
+## 2. API contract dimensions
+
+| Dimension | Breaking change |
 |---|---|
-| Source | Removing or changing a public method signature |
-| Binary | Changing JVM descriptors or removing referenced classes/methods |
-| Behavioral | Changing retry, threading, ordering, or default behavior |
-| Wire/data | Changing serialized schema incompatibly |
-| Platform | Dropping a target, ABI, or minimum OS/toolchain |
+| Source | Remove/change public signature |
+| Binary | Change JVM descriptor or remove referenced symbol |
+| Behavioral | Change retry, ordering, threading, timeout, defaults |
+| Wire/data | Incompatible serialized schema |
+| Platform | Drop target, ABI, minimum OS, or toolchain |
+| Operational | Change credential, logging, telemetry, or support policy |
 
-Semantic versioning is a communication convention; it does not automatically detect compatibility. Use binary/API validation tooling where applicable and maintain consumer tests.
+Semantic versioning communicates intent; it does not detect compatibility. Use API/binary validation tools where applicable and compile representative consumers against candidate releases.
 
-## 3. Deprecation strategy
+## 3. Type and error design
+
+Prefer small immutable request/response models and explicit configuration objects. Avoid boolean parameter explosions and ambiguous nullable arguments. Use sealed result/error models when callers need to branch on stable categories; preserve causes/diagnostic identifiers without exposing sensitive internals.
+
+Distinguish validation, authentication, authorization, rate limiting, transient transport, server, cancellation, and programming failures. Document retryability. Never make callers parse exception messages to determine behavior.
+
+## 4. Threading, cancellation, lifecycle
+
+Document whether methods are thread-safe, callback thread/queue, whether callbacks can re-enter the SDK, cancellation behavior, timeout defaults, and close semantics. A callback that may run on an arbitrary thread is a public contract. Ensure cancellation stops underlying work where possible and does not leak listeners/jobs.
+
+Avoid blocking APIs on UI threads. Provide suspend/async APIs appropriate to each platform, and design Swift-facing wrappers deliberately for KMP exports.
+
+## 5. Compatibility and deprecation
 
 1. Introduce replacement API.
-2. Document migration and behavioral differences.
-3. Deprecate old API with useful message and timeline.
-4. Keep compatibility for the promised support window.
-5. Remove only at an announced breaking release.
-6. Validate downstream migration in sample/consumer projects.
+2. Document behavior and migration.
+3. Deprecate old API with useful compiler message and timeline.
+4. Maintain compatibility for promised support window.
+5. Remove only in announced breaking release.
+6. Validate downstream migration with sample consumers.
 
-## 4. Threading and lifecycle contract
+Deprecation is a migration process, not merely an annotation. Consider consumers that cannot upgrade immediately and define security patch policy for older supported lines.
 
-Document whether initialization is synchronous, whether methods are thread-safe, which callbacks are main-thread, how cancellation works, and who closes resources. Ambiguity here becomes integration bugs.
+## 6. Documentation and samples
 
-## 5. Distribution checklist
+Document setup, minimal use, advanced configuration, threading, lifecycle, errors, security, troubleshooting, and migration. A sample should use only public API and be built in CI against the published artifact. Avoid examples that rely on internal project wiring.
 
-- Stable coordinates and immutable version.
-- Correct POM/module metadata and transitive dependencies.
-- Consumer ProGuard/R8 rules only when required.
-- Sources and documentation artifacts.
-- Checksums/signatures and provenance where supported.
-- Sample application tested against published artifact.
-- Release notes and migration guide.
-- Reproducible release process and protected credentials.
+## 7. Interview scenario
 
-## Interview scenario
+**A customer sees a crash after upgrading your SDK.** Capture exact SDK/app/OS/runtime versions, reproduce their integration shape, inspect minification and consumer rules, lifecycle/threading, and behavioral changes. Provide mitigation and a patched release, then add a consumer regression test and compatibility check.
 
-**A customer reports a crash after upgrading your SDK.** Identify exact SDK/app/runtime versions, compare public API and behavior, reproduce with their integration shape, inspect minification/consumer rules and lifecycle/threading assumptions, and provide mitigation. Add a regression test and compatibility guard before publishing a patch.
+## 8. Interview questions and answer signals
+
+- **What makes an API good?** Small, explicit, safe defaults, clear lifecycle/errors/threading, and consumer-oriented.
+- **Source vs binary compatibility?** Source recompilation contract vs already-compiled linkage contract.
+- **Why model retryability?** Consumers need to distinguish transient from permanent failure.
+- **Why is callback threading important?** UI safety, synchronization, and reentrancy depend on it.
+- **How deprecate responsibly?** Replacement, migration guide, support window, tooling message, and planned removal.
+
+## 9. Practice lab
+
+Design a small analytics/payment-neutral SDK facade with init, configuration, suspend operation, progress stream, cancel, and close. Write API docs and a consumer sample. Change an internal implementation and prove source/API surface remains stable; then introduce a breaking change and write a migration guide.
+
+## References
+- [Kotlin library authors' guidelines](https://kotlinlang.org/docs/api-guidelines-intro.html)
+- [Android library guidance](https://developer.android.com/studio/projects/android-library)
