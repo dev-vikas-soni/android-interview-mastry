@@ -1,30 +1,70 @@
 # Startup, Memory & Jank Deep Dive
 
-## 1. Startup metrics
+## 1. Startup definitions and measurement
 
-Distinguish cold start (process creation), warm start (existing process with Activity recreation), and hot start (existing Activity/task brought forward). Define the user-visible milestone: time to initial display, fully drawn, or ready for interaction. Avoid comparing unlike startup classes.
+- **Cold start:** process must be created.
+- **Warm start:** process exists but Activity needs recreation.
+- **Hot start:** existing Activity/task is brought forward.
+
+Measure time to initial display separately from fully drawn and ready-to-interact. The first frame can appear while data or critical controls are still unavailable. Define the product milestone and use the same startup class across comparisons.
+
+Startup work includes process creation, Application initialization, class loading, dependency graph construction, Activity creation, first composition/layout/draw, and synchronous SDK work. Use startup tracing and Macrobenchmark to identify which stage dominates. Do not defer work blindly if it blocks the first meaningful interaction later.
 
 ## 2. Main-thread discipline
 
-The main thread should coordinate UI work, not wait on disk, network, expensive initialization, lock contention, or large synchronous parsing. Moving work to a background dispatcher helps only when the operation is actually blocking and the result is integrated without creating another bottleneck.
+The main thread coordinates input and UI. Disk/network I/O, large parsing, blocking locks, binder calls with unpredictable latency, and expensive object graph construction can cause missed frames or ANRs. Dispatching work to Default is not automatically correct: CPU-heavy work competes for cores, and unbounded parallelism can worsen responsiveness.
 
-## 3. Memory diagnosis
+Use IO for blocking I/O, Default for CPU-bound work, and Main for UI state publication. Inject dispatchers for tests. Keep cancellation cooperative and avoid swallowing CancellationException.
 
-A leak is an object retained beyond its intended lifetime. A high heap is not automatically a leak. Inspect dominator paths and retaining references. Common sources include static references to Activity/View, listeners not removed, long-lived coroutine scopes capturing UI, unbounded caches, and large decoded images.
+## 3. Frame pipeline and jank
 
-## 4. Jank diagnosis
+At 60 Hz the nominal frame interval is about 16.7 ms; at 90 Hz about 11.1 ms; at 120 Hz about 8.3 ms. These are budgets for the pipeline, not guaranteed CPU time. Input, main thread, RenderThread, GPU, and system scheduling all contribute.
 
-Frame deadlines depend on refresh rate. A trace can show main-thread work, RenderThread, GPU, binder, or scheduling delays. Look at the full pipeline rather than assuming every dropped frame is caused by Compose recomposition.
+A trace can reveal:
+- Main-thread long tasks or lock waits.
+- RenderThread bottlenecks.
+- GPU saturation/overdraw.
+- Binder or scheduling delays.
+- Image decoding and allocation spikes.
+- Thermal throttling and frequency scaling.
 
-## 5. Optimization checklist
+Avoid using average FPS as the sole metric. Track frame-time percentiles, missed deadlines, and jank rate on representative devices.
 
-- Establish baseline on representative devices and release builds.
-- Use Macrobenchmark for user journeys and startup.
-- Use system traces/Perfetto for scheduling and frame pipeline.
+## 4. Memory model and leak diagnosis
+
+A leak is an object retained beyond its intended lifetime. Find the GC root and retaining path rather than guessing from heap size. Common sources include static/singleton references to Activity, listeners not removed, coroutine jobs that outlive screens, unbounded caches, bitmap/native buffers, and callbacks retaining owners.
+
+Use heap dumps for retained-object analysis and allocation profiling for churn. Repeat navigation/open-close cycles and observe whether retained instances accumulate. Account for native memory and graphics allocations that may not appear as ordinary Kotlin object graphs.
+
+## 5. Image and cache discipline
+
+Decode images near their display size, use an image-loading library with bounded memory/disk caches, and avoid keeping decoded bitmaps in screen state. Cache policy should consider memory class, content volatility, and offline requirements. A cache must have eviction and invalidation semantics, not merely a map.
+
+## 6. Battery and background scheduling
+
+Excessive wakeups, polling, location updates, retries, and foreground services drain battery. Use constraints and batching for deferrable work. A foreground service is for ongoing user-visible work, not a way to bypass background restrictions. Respect platform quotas and cancellation.
+
+## 7. Optimization checklist
+
+- Establish baseline on release/profileable builds and representative devices.
+- Use Macrobenchmark for startup and user journeys.
+- Use Perfetto/system traces for scheduling and frame pipeline.
 - Use heap dumps for retention and allocation profiling for churn.
-- Bound image dimensions and cache size.
+- Bound image dimensions, caches, queues, and concurrency.
 - Remove unnecessary polling and wakeups.
-- Re-measure after every targeted change.
+- Re-measure and monitor staged rollout.
+
+## 8. Interview questions
+
+- **What is fully drawn vs initial display?** First visible frame versus app's defined fully drawn milestone; measure both when they represent different UX.
+- **Why does moving work to a background dispatcher not always help?** CPU contention, excessive parallelism, and synchronization can still block responsiveness.
+- **How distinguish leak from high memory?** Retaining paths and repeated lifecycle cycles.
+- **Why can 120 Hz expose issues hidden at 60 Hz?** Frame interval is shorter, leaving less time for the full pipeline.
+- **When use a foreground service?** Ongoing user-noticeable work that meets platform policy, not arbitrary deferred tasks.
+
+## 9. Practice lab
+
+Create a reproducible startup benchmark and scroll benchmark on at least one low/mid-tier device. Add a deliberately leaked Activity listener, identify the retaining path, fix disposal, and compare heap after repeated navigation. Add a bounded image cache and measure memory plus scroll smoothness.
 
 ## References
 - [App startup time](https://developer.android.com/topic/performance/vitals/launch-time)
