@@ -1,46 +1,48 @@
 # Coroutines & Flow — Interview Scenarios
 
-## Scenario 1: Search requests return out of order
+## 1. Search requests return out of order
 
-**Prompt:** A slow earlier request overwrites the result of a later query.
+**Prompt:** A slow earlier request overwrites a later query.
 
-**Strong approach:** Clarify whether newest query supersedes old work; model query changes as a stream; debounce if product requirements call for it; use flatMapLatest for obsolete inner work; ensure the client cooperates with cancellation; test ordering with virtual time and controllable fakes.
+Clarify latest-wins semantics, debounce requirements, and whether cancellation reaches the HTTP client. Model query changes as a stream and use flatMapLatest when obsolete inner work should be cancelled. Ensure stale results cannot publish after a newer query. Test with virtual time and controllable fake responses.
 
-**Follow-ups:** What if the server continues after client cancellation? What if results should be cached? What if requests cannot safely be cancelled?
+Follow-ups: What if server work continues after client cancellation? What if results should be cached? What if requests are non-cancellable side effects?
 
-## Scenario 2: Dashboard has independent panels
+## 2. Dashboard has independent panels
 
-**Prompt:** Profile, recommendations, and promotions load concurrently. One failure should not blank the others.
+Profile, recommendations, and promotions load concurrently; one failure should not blank all panels. Define required versus optional data, launch independent operations concurrently, isolate optional failures, and represent partial success explicitly. A supervisor boundary prevents sibling cancellation but does not turn exceptions into values; each child needs a failure policy.
 
-**Strong approach:** Define required versus optional data, load independent work concurrently, isolate optional failures, preserve cancellation, and represent partial success explicitly. Consider latency budgets and stale cached content.
+Discuss latency budgets, cached content, retries, and whether one panel can update independently.
 
-A supervisor boundary prevents sibling cancellation; it does not turn failures into values. Each child still needs an explicit failure policy.
+## 3. Duplicate API requests after navigation
 
-## Scenario 3: Duplicate API requests after navigation
+Investigate multiple collectors of a cold Flow, multiple ViewModel instances, repeated effect keys, duplicated events, or multiple owners invoking the repository. Share upstream work at the correct scope only when consumers genuinely share lifetime. Define cache invalidation and account boundaries before adding global caching.
 
-Investigate multiple collectors of a cold Flow, multiple ViewModel instances, repeated effect keys, duplicate event delivery, or repository calls from more than one owner.
+## 4. Upload must survive screen exit
 
-Possible remedies include sharing upstream work at the correct scope, explicit request ownership, and deduplication where semantically valid. Do not add global caching without defining invalidation and account boundaries.
+Clarify whether work must survive screen exit, process death, reboot, and force-stop. A ViewModel scope is usually too short for durable work. Persist operation identity and state, use platform-managed scheduling when appropriate, and make remote writes idempotent. Define cancellation and visible progress.
 
-## Scenario 4: Upload must survive screen exit
+## 5. Flow pipeline leaks memory
 
-Clarify whether it must survive screen exit, process death, or reboot; whether it is deferrable; and what retry, constraints, idempotency, and cancellation mean.
+Inspect unbounded buffers, replay cache, never-ending upstream in application scope, collectors retaining UI, and high-frequency emissions. Verify subscription cancellation and buffer overflow policy. Use heap/allocation profiling to distinguish retained collectors from transient allocation churn.
 
-A ViewModel scope is usually too short for durable work. Consider a platform-managed background-work mechanism when work must survive process lifecycle, and persist enough state to resume safely. For user-visible long-running work, evaluate foreground-work requirements for target Android versions.
+## 6. Cancellation is swallowed
 
-## Scenario 5: Flow pipeline leaks memory
+A catch(Throwable) or broad runCatching can convert CancellationException into an ordinary error and allow stale work to continue. Re-throw cancellation, use structured scopes, and test cancellation during each suspending boundary. Ensure lower layers do not turn cancellation into retry.
 
-Investigate unbounded buffers, retained replay cache, never-ending upstream with an application scope, collectors retaining UI references, and high-frequency emissions. Profile allocations and inspect subscriber lifetime before changing operators.
+## 7. SharedFlow event disappears
 
-## Staff-level answer structure
+Clarify replay, buffer, overflow, and collector lifecycle. SharedFlow is a hot broadcast abstraction, not durable exactly-once delivery. If an event must survive process death or an inactive collector, persist it as state with acknowledgement or reconstruct it from durable domain state.
+
+## 8. Staff-level answer structure
 
 1. Clarify product semantics and lifecycle requirements.
-2. State invariants: latest wins, every event matters, partial success allowed, etc.
+2. State invariants: latest wins, every event matters, partial success, etc.
 3. Draw scope and data-flow ownership.
-4. Explain cancellation, failure, and concurrency limits.
-5. Define tests for timing, lifecycle, and failure.
-6. Add production observability and rollout/rollback considerations.
+4. Explain cancellation, failure, retry, and concurrency limits.
+5. Define deterministic tests for timing/lifecycle/failure.
+6. Add production observability and rollout/rollback criteria.
 
-## Evaluation rubric
+## Practice prompts
 
-A strong answer distinguishes coroutine from thread, knows cancellation is cooperative, explains parent-child failure semantics, chooses operators based on delivery requirements, and treats scope ownership as architecture. A weak answer uses GlobalScope, Dispatchers.IO, or collectLatest as universal fixes without explaining why.
+Explain a deadlock caused by runBlocking on main; design bounded parallel fan-out; debug a hot Flow that never completes; model a retrying upload; and compare StateFlow, SharedFlow, Channel, and cold Flow for explicit delivery semantics.
