@@ -1,53 +1,35 @@
-# Lab 02 — Compose state, identity, and performance
+# Lab 02 — Offline-first Compose feed application
 
-## Objective
+This lab is a complete Android application project rather than only a checklist. It demonstrates a practical vertical slice: Compose UI, lifecycle-aware state collection, ViewModel ownership, repository boundary, Room as the local source of truth, Retrofit remote paging, search, refresh, append, and offline fallback.
 
-Build a paginated list screen with loading, content, empty, and error states. Preserve scroll identity across updates and prevent UI events from being lost or replayed accidentally.
+## Project
 
-## Implementation tasks
+See [RUNNABLE-APP.md](RUNNABLE-APP.md) for requirements and commands. The project lives in this folder and is independently importable in Android Studio.
 
-1. Model screen state as a sealed UI state or immutable state holder.
-2. Keep business state in a ViewModel/state holder; keep ephemeral visual state local when its lifetime is composition-scoped.
-3. Use stable item keys that represent domain identity, not list position.
-4. Make retry an explicit event and prevent duplicate pagination requests.
-5. Handle lifecycle-aware collection at the UI boundary.
-6. Add semantics for loading, errors, and actionable controls.
+## User-visible behavior
 
-## Starter model
+- Initial feed is read from Room immediately.
+- Remote refresh fetches page one and persists it before the UI observes the updated cache.
+- Search is debounced and uses a distinct cache query.
+- Pagination appends pages without replacing existing content.
+- Network failures retain cached content and expose a non-blocking stale/offline message.
+- Empty, loading, refresh, append, and error states are represented explicitly.
+- Stable post IDs are used as LazyColumn keys.
 
-```kotlin
-data class FeedItem(
-    val id: String,
-    val title: String,
-)
+## Architecture and invariants
 
-sealed interface FeedUiState {
-    data object Loading : FeedUiState
-    data class Content(
-        val items: List<FeedItem>,
-        val isAppending: Boolean,
-    ) : FeedUiState
-    data object Empty : FeedUiState
-    data class Error(val message: String) : FeedUiState
-}
-```
+- Room is the UI's source of truth; the UI never renders a raw Retrofit response.
+- Remote responses are committed transactionally before success is reported.
+- Page requests are serialized by the ViewModel; append cannot overlap itself.
+- A new search query invalidates the previous query's paging generation.
+- A refresh replaces only the matching query's cached result set.
+- A failed refresh does not erase previously cached data.
+- The demo API is public sample data, not a production backend. Replace the base URL, auth, pagination contract, and error model for a real product.
 
 ## Validation
 
-- Compose UI tests cover loading, empty, error/retry, content, and append states.
-- Updating an item does not reset the scroll position or move remembered row state to another item.
-- Repeated bottom-of-list signals do not launch duplicate page requests.
-- A configuration change does not duplicate an in-flight request.
-- TalkBack semantics expose meaningful labels and state descriptions.
+The project includes local unit tests for pagination state transitions and repository behavior where deterministic fakes are sufficient. Android build and unit tests are wired into GitHub Actions. Instrumentation/UI tests and Macrobenchmark are explicitly separate follow-up work; a successful JVM test does not prove device rendering or performance.
 
-## Performance investigation
+## Run
 
-Create a reproducible Macrobenchmark for a representative scroll journey. Capture a baseline before optimizing. Use Layout Inspector/recomposition tooling to identify expensive work; do not treat recomposition count alone as a performance metric. Check allocations, frame timing, and main-thread work.
-
-## Interview probes
-
-- Explain why a composable may recompose and why recomposition is not itself a bug.
-- What are stability and skipping? What can compiler reports tell you?
-- When is `remember` correct versus `rememberSaveable`?
-- Why can using list indices as keys create state migration bugs?
-- When would you use `derivedStateOf`, and when is it unnecessary?
+Open this folder in Android Studio with JDK 17 and Android SDK Platform 35 installed, or use the commands in RUNNABLE-APP.md.
