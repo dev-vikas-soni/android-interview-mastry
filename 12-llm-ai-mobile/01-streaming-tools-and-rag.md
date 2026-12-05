@@ -1,74 +1,93 @@
 # LLM Streaming, Tool Calling & RAG on Mobile
 
-## 1. Mobile streaming architecture
+## 1. End-to-end architecture
 
-~~~mermaid
+Keep provider credentials and privileged tools behind a backend. The mobile client authenticates to your service, submits a request, receives a normalized event stream, and renders incremental state. This allows provider changes, policy enforcement, rate limiting, auditing, and cost controls without shipping secret API keys in the app.
+
+```mermaid
 sequenceDiagram
-    participant UI
-    participant VM as ViewModel
-    participant Repo
-    participant API as Backend / Model API
-    UI->>VM: Submit prompt
-    VM->>Repo: start request
-    Repo->>API: Authenticated streaming request
-    loop Chunks
-        API-->>Repo: Token/event chunk
-        Repo-->>VM: Parsed domain event
-        VM-->>UI: Incremental UI state
-    end
-    API-->>Repo: Completion / usage metadata
-    Repo-->>VM: Final result
-    VM-->>UI: Completed state
-~~~
+ participant UI
+ participant VM as ViewModel
+ participant Repo
+ participant B as Backend gateway
+ participant L as Model provider
+ UI->>VM: Submit prompt
+ VM->>Repo: Start request
+ Repo->>B: Authenticated request
+ B->>L: Model request
+ loop Stream events
+ L-->>B: Token/tool/status event
+ B-->>Repo: Normalized event
+ Repo-->>VM: Domain event
+ VM-->>UI: Incremental state
+ end
+ B-->>Repo: Terminal event and usage
+ Repo-->>VM: Completed result
+```
 
-Treat streaming as a protocol, not string concatenation. Handle partial UTF-8 boundaries, framing, cancellation, connection loss, duplicate events, server completion markers, and usage metadata. Keep transport parsing below the UI layer.
+Treat streaming as a protocol, not string concatenation. Handle framing, partial UTF-8 boundaries, event IDs, reconnect semantics, cancellation, terminal markers, usage metadata, and malformed payloads. Keep transport parsing below the UI layer.
 
-## 2. UX and resilience
+## 2. Event model and state machine
 
-Define states for connecting, streaming, completed, cancelled, retryable failure, and terminal failure. Preserve partial output only when product policy allows it. Cancellation should stop client work promptly; understand whether backend generation also stops and how billing is handled.
+Represent events explicitly: Started, TextDelta, ToolProposed, ToolStatus, Usage, Completed, Failed, and Cancelled. The state holder accumulates deltas and publishes immutable snapshots. Bound buffers and define behavior when the app backgrounds or process dies.
 
-Apply timeouts, bounded buffers, retry only when safe, and avoid automatically resubmitting a non-idempotent action after an ambiguous timeout.
+Define whether reconnect resumes from an event cursor or starts a new generation. Never silently duplicate generated content after reconnect. If provider streaming cannot resume, communicate that retry may create a new billable run. Keep a stable run ID and idempotency key for backend orchestration.
 
-## 3. Tool calling is an authorization boundary
+## 3. Cancellation and resilience
 
-A model can propose a tool call; it must not authorize itself. Validate schema, user identity, permissions, arguments, rate limits, and business invariants in deterministic code. Require explicit user confirmation for consequential actions. Use idempotency keys for side effects and record an auditable decision trail.
+Cancellation should stop client collection promptly and request backend/provider cancellation where supported. A network disconnect does not prove the model stopped generating. Define timeout, retry, partial-output retention, and billing semantics. Retry only when the operation is safe and the server can deduplicate or identify the run.
 
-~~~mermaid
+Apply bounded timeouts, buffer limits, concurrency limits, and exponential backoff with jitter for transient transport failures. Do not retry validation, authorization, or policy rejection.
+
+## 4. Tool calling is an authorization boundary
+
+The model proposes a tool call; deterministic code validates and authorizes it. Validate schema, authenticated user, tenant/resource ownership, permission, business invariants, rate limits, idempotency, and user confirmation for consequential actions. Never trust model-generated account IDs or permissions.
+
+```mermaid
 flowchart TD
-    A[Model proposes tool call] --> B[Parse and schema validate]
-    B --> C[Authenticate user]
-    C --> D[Authorize requested operation]
-    D --> E{Consequential action?}
-    E -->|Yes| F[Request user confirmation]
-    E -->|No| G[Execute bounded tool]
-    F -->|Approved| G
-    F -->|Rejected| H[Return safe refusal/result]
-    G --> I[Validate tool result]
-    I --> J[Return bounded result to model]
-~~~
+ A[Model proposes tool call] --> B[Parse and schema validate]
+ B --> C[Resolve identity from authenticated session]
+ C --> D[Authorize resource and action]
+ D --> E[Validate business invariants]
+ E --> F{Confirmation required?}
+ F -->|Yes| G[Obtain explicit user approval]
+ F -->|No| H[Execute with idempotency key]
+ G --> H
+ H --> I[Audit outcome and return result]
+```
 
-## 4. RAG quality
+The tool registry should be allowlisted and narrowly scoped. Separate read-only tools from side-effecting tools. Validate outputs before returning them to the model and redact secrets/PII.
 
-A retrieval pipeline includes ingestion, normalization, chunking, metadata, embedding/indexing, query rewriting, retrieval, reranking, context assembly, generation, and evaluation.
+## 5. RAG pipeline
 
-Evaluate retrieval separately from generation:
-- Recall@k and precision@k for relevant sources.
-- Citation/grounding correctness.
-- Freshness and permission filtering.
-- Answer correctness and abstention behavior.
-- Latency and cost per task.
+Retrieval-augmented generation has distinct stages: ingest, normalize, chunk, embed, index, retrieve, filter/rerank, construct context, generate, and evaluate. Chunking should preserve semantic boundaries and metadata. Retrieval should enforce authorization before data enters model context, not merely after the answer is generated.
 
-A fluent answer is not proof that retrieval found the right evidence. Enforce document-level access control before context reaches the model.
+Track source IDs and version metadata so answers can cite the correct source. Define freshness, deletion propagation, tenant isolation, and re-indexing. Retrieval relevance and answer correctness are different metrics; a relevant passage can still be misinterpreted.
 
-## 5. Agent boundaries
+## 6. Prompt injection and untrusted context
 
-Bound tool count, iteration count, wall-clock time, token budget, and monetary cost. Persist enough state to resume or explain a run. Provide human approval for irreversible actions. Make tools narrow, typed, auditable, and independently authorized.
+Retrieved documents, web pages, user uploads, and tool outputs are data, not trusted instructions. Delimit content, preserve provenance, and keep policy outside retrieved text. Prompt wording is not an authorization control. Use deterministic allowlists and server-side permission checks before retrieval and tool execution.
 
-## 6. MCP mental model
+## 7. Mobile-specific design
 
-MCP defines a protocol for AI applications to connect to external tools and context providers. Distinguish host, client, and server responsibilities. Treat discovered tools and returned content as untrusted. Validate schemas and permissions, and do not assume tool discovery implies authorization.
+Account for flaky connectivity, backgrounding, process death, partial output, battery, and app upgrades. Persist only the minimum run metadata needed for recovery. Avoid storing sensitive prompts/responses unnecessarily; define retention, deletion, export, and telemetry policy. Provide accessible incremental rendering and avoid recomposing the entire transcript for every tiny token if batching is appropriate.
+
+## 8. Evaluation and observability
+
+Measure task success, groundedness, citation accuracy, retrieval recall/precision, tool selection/argument validity, unauthorized action rate, refusal quality, latency, cost, cancellation, and crash/ANR impact. Maintain representative offline evaluation sets and adversarial cases. Monitor privacy-aware production samples and compare model/prompt versions before rollout.
+
+## 9. Interview questions
+
+- **Why proxy provider calls through backend?** Protect secrets, centralize authorization, cost/rate limits, audit, and provider abstraction.
+- **What if stream disconnects?** Stable run ID/cursor, explicit resume semantics, deduplication, or disclose restart semantics.
+- **Can model call a privileged tool directly?** No; deterministic identity, authorization, validation, confirmation, and idempotency gate execution.
+- **What makes RAG secure?** Authorization before retrieval, tenant isolation, provenance, and treating retrieved content as untrusted.
+- **How evaluate quality?** Task-based offline sets plus groundedness, tool safety, latency, cost, and production monitoring.
+
+## 10. Practice lab
+
+Build a fake streaming backend that emits deltas, tool proposals, usage, and terminal events. Simulate disconnect/reconnect, cancellation, duplicate event IDs, malformed JSON, account switching, and a prompt-injection document. Verify that an unauthorized tool call cannot execute even if the model requests it.
 
 ## References
-- [Model Context Protocol documentation](https://modelcontextprotocol.io/introduction)
-- [OpenAI API documentation](https://platform.openai.com/docs)
+- [OpenAI API documentation](https://platform.openai.com/docs/)
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
