@@ -1,0 +1,7 @@
+public final class com/example/shared/GreetingService {
+    public constructor GreetingService()
+    public final fun greet (kotlin.String): kotlin.String
+}
+public final class com/example/shared/Platform_jvmKt {
+    public static final fun platformName ()Ljava/lang/String;
+}
