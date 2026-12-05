@@ -5,6 +5,7 @@ Senior and Staff interviews expect lifecycle reasoning beyond memorizing callbac
 ## Topic map
 - [Process, task, and lifecycle](01-process-task-lifecycle.md)
 - [Background work and execution limits](02-background-work.md)
+- [Rendering, storage, and threading](04-rendering-storage-and-threading.md)
 - [Interview scenarios](03-interview-scenarios.md)
 - [Resources](resources.md)
 
