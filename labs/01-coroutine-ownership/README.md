@@ -4,57 +4,42 @@
 
 Implement a use case that runs independent requests concurrently, limits fan-out, preserves caller cancellation, and never leaks work after its owner is cancelled.
 
-## Dependencies
+## Runnable reference project
 
-In a Kotlin/JVM or Android unit-test module, use matching Kotlin and kotlinx-coroutines versions managed by your version catalog:
+This lab now includes a standalone Kotlin/JVM Gradle project:
 
-```kotlin
-dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:<version>")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:<version>")
-    testImplementation(kotlin("test"))
-}
-```
+- [Run instructions and scope](RUNNABLE-LAB.md)
+- [Production-style implementation](src/main/kotlin/lab/ProfileLoader.kt)
+- [Deterministic tests](src/test/kotlin/lab/ProfileLoaderTest.kt)
 
-Replace placeholders with versions compatible with the project. Do not mix arbitrary coroutine versions.
+The implementation uses structured concurrency and a semaphore to bound active fetches while preserving input order. The tests cover empty input, completion reordering, concurrency limits, caller cancellation, invalid configuration, and child failure. The project has been authored but still needs an actual Gradle test run; do not assume tests pass until executed.
 
-## Starter implementation
+## Dependency guidance
 
-```kotlin
-class ProfileLoader(
-    private val fetch: suspend (String) -> Profile,
-    private val parallelism: Int = 4,
-) {
-    init { require(parallelism > 0) }
+The runnable project's Gradle build pins Kotlin and kotlinx-coroutines versions in build.gradle.kts. If changing either version, check compatibility and run the full test suite rather than mixing arbitrary versions.
 
-    suspend fun loadAll(ids: List<String>): List<Profile> = TODO()
-}
-
-data class Profile(val id: String)
-```
-
-Implement with structured concurrency and bounded parallelism. Preserve input ordering. Do not swallow `CancellationException`. Avoid creating an unbounded number of active requests.
-
-## Acceptance tests
+## Acceptance contract
 
 - Empty input returns an empty list without calling fetch.
-- Results preserve the input order even when completion order differs.
-- At most `parallelism` calls are active simultaneously.
-- A failing child fails the operation according to the documented policy and sibling work is cancelled.
+- Results preserve input order even when completion order differs.
+- At most parallelism calls are active simultaneously.
+- A failing child fails the operation according to the documented fail-fast policy and sibling work is cancelled.
 - Cancelling the caller cancels in-flight fetches and the caller observes cancellation.
 - Invalid parallelism is rejected at construction.
+- No detached/global coroutine scope is introduced.
 
-## Suggested test technique
+## Test technique
 
-Use `runTest`, `CompletableDeferred`, and a counter guarded by atomic operations to control completion order and measure peak concurrency. Avoid wall-clock sleeps. Use the test scheduler for virtual time.
+Use runTest, CompletableDeferred, and counters to control completion order and measure peak concurrency. Avoid wall-clock sleeps. Use the test scheduler for virtual time.
 
 ## Interview probes
 
-1. Why is `GlobalScope` incorrect here?
-2. Would you use `Semaphore`, `limitedParallelism`, or a channel worker pool? Compare semantics and overhead.
+1. Why is GlobalScope incorrect here?
+2. Would you use Semaphore, limitedParallelism, or a channel worker pool? Compare semantics and overhead.
 3. What changes if partial results are acceptable?
 4. Which layer chooses the dispatcher, and how do you make blocking dependencies main-safe?
 5. How would you expose progress without making the API flaky?
+6. What is the memory cost of creating one child coroutine per input, and when would you choose a bounded worker pool?
 
 ## Strong answer signals
 
