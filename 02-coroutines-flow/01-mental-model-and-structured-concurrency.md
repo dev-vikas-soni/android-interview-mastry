@@ -15,11 +15,15 @@ Keep these concepts distinct:
 
 The suspend modifier is not synonymous with background execution. A suspending function can execute on the caller's thread until it suspends or explicitly changes context.
 
+At the compiler level, a suspend function is transformed into a continuation-passing form. Conceptually it receives a continuation representing where execution should resume and may return either a value or a suspended marker. The compiler generates a state machine for suspension points; local variables that must survive suspension become part of that state. This explains why suspension is not equivalent to blocking a thread, but it also explains why suspend functions have a calling convention distinct from ordinary functions.
+
+A coroutine context is an indexed set of elements. Common elements include Job, CoroutineDispatcher, CoroutineName, and exception-related handlers. Context composition with `+` replaces an element with the same key. A dispatcher is not the coroutine's identity or lifetime; Job is the primary lifecycle relationship.
+
 ## 2. Structured concurrency
 
 Child work belongs to a parent scope. The parent tracks child completion, and cancellation propagates through the Job hierarchy.
 
-~~~mermaid
+```mermaid
 flowchart TD
     A[ViewModel scope] --> B[Load dashboard]
     B --> C[Fetch profile]
@@ -29,28 +33,28 @@ flowchart TD
     E --> F[Publish UI state]
     A -. ViewModel cleared .-> G[Cancel parent Job]
     G --> H[Cancel active children]
-~~~
+```
 
 Benefits: identifiable ownership, propagated cancellation, parent completion that accounts for children, and failures connected to the initiating operation.
 
-A process/application scope may be appropriate for intentionally long-lived work, but it requires explicit failure handling, deduplication, and shutdown semantics.
+A process/application scope may be appropriate for intentionally long-lived work, but it requires explicit failure handling, deduplication, and shutdown semantics. Detached `GlobalScope` work discards structured ownership and makes tests, cancellation, and error attribution harder. Prefer an injected application scope with a documented owner when work must outlive a screen.
 
 ## 3. Cancellation is cooperative
 
 Cancellation is observed at suspension points or explicit checks. CPU-bound loops that never suspend must check cancellation themselves.
 
-~~~kotlin
+```kotlin
 suspend fun indexDocuments(documents: List<Document>) {
     for (document in documents) {
         currentCoroutineContext().ensureActive()
         index(document)
     }
 }
-~~~
+```
 
 Do not swallow CancellationException:
 
-~~~kotlin
+```kotlin
 suspend fun load(): Result<Data> = try {
     Result.success(api.fetch())
 } catch (cancelled: CancellationException) {
@@ -58,15 +62,17 @@ suspend fun load(): Result<Data> = try {
 } catch (error: IOException) {
     Result.failure(error)
 }
-~~~
+```
 
-Catching broad Exception without rethrowing cancellation can make cancelled work continue or report misleading errors.
+Catching broad Exception without rethrowing cancellation can make cancelled work continue or report misleading errors. Cancellation is a control signal, not an ordinary domain failure. In a `finally` block, cleanup normally runs during cancellation; if cleanup itself suspends, the cancelled context may immediately throw again. Use `withContext(NonCancellable)` only for short, bounded cleanup that must complete, never as a way to make arbitrary work uncancellable.
+
+A timeout is implemented through cancellation. Therefore code inside `withTimeout` must be cancellation-safe and must not convert timeout cancellation into success by catching every exception. Resource acquisition also needs care: if a resource is created just before cancellation is observed, use `try/finally` or a resource-safe abstraction so it is not leaked.
 
 ## 4. Dispatcher ownership and main-safety
 
 A repository contract can promise that callers may invoke a suspend function from Main without blocking it. The implementation moves blocking work to an appropriate injected dispatcher.
 
-~~~kotlin
+```kotlin
 class FileRepository(
     private val ioDispatcher: CoroutineDispatcher,
 ) {
@@ -74,15 +80,15 @@ class FileRepository(
         blockingFileRead()
     }
 }
-~~~
+```
 
-Inject dispatchers for deterministic tests. Do not wrap every suspend call in Dispatchers.IO: libraries may already be non-blocking, and context switching has cost. Choose based on the actual operation and contract.
+Inject dispatchers for deterministic tests. Do not wrap every suspend call in Dispatchers.IO: libraries may already be non-blocking, and context switching has cost. Choose based on the actual operation and contract. Dispatchers.Default is intended for CPU-intensive work; IO is intended for blocking IO and can share resources with Default under implementation-specific policies. Never assume a dispatcher guarantees a dedicated thread.
 
 ## 5. Failure and supervision
 
 A regular parent-child Job relationship propagates child failure upward and normally cancels siblings. supervisorScope changes sibling-failure propagation: one child can fail without automatically cancelling siblings. It does not consume the exception; the failing child still needs an explicit exception/result strategy.
 
-~~~kotlin
+```kotlin
 suspend fun loadDashboard(): Dashboard = supervisorScope {
     val profile = async { profileRepository.load() }
     val offers = async { offersRepository.load() }
@@ -92,25 +98,55 @@ suspend fun loadDashboard(): Dashboard = supervisorScope {
         offers = runCatching { offers.await() }.getOrNull(),
     )
 }
-~~~
+```
 
-This example intentionally treats both sections as optional. If profile is mandatory, model that requirement rather than hiding its failure. Also ensure cancellation is not accidentally converted into an ordinary optional failure by broad catch logic.
+This example intentionally treats both sections as optional. If profile is mandatory, model that requirement rather than hiding its failure. Also ensure cancellation is not accidentally converted into an ordinary optional failure by broad catch logic. In production, prefer a helper that rethrows CancellationException before mapping expected failures.
 
-## 6. Interview-ready answer
+A CoroutineExceptionHandler is a last-resort handler for uncaught exceptions in particular root coroutine contexts; it is not a replacement for try/catch around an awaited operation and does not handle exceptions from every child in the way many developers assume. An exception from `async` is retained by Deferred and is observed at `await`; `launch` has different uncaught-exception behavior. Explain builder semantics rather than saying "the handler catches coroutine errors."
+
+## 6. Choosing builders
+
+- `launch` starts a coroutine whose result is not returned; it produces a Job.
+- `async` starts a coroutine that produces a Deferred; call `await` to obtain its result and observe failure.
+- `coroutineScope` creates a lexical child scope and waits for its children; a child failure fails the scope.
+- `supervisorScope` isolates sibling cancellation but still waits for children.
+- `withContext` changes context for a lexical block and returns its result; it is not a fire-and-forget builder.
+
+Use `async` when concurrency and a result are both required, not simply because a function returns a value. Avoid launching children and immediately awaiting them one after another; that accidentally serializes work.
+
+## 7. Testing and observability
+
+Inject dispatchers and use a shared test scheduler so virtual time controls delays and timeouts. Test cancellation explicitly: start a long-running operation, cancel its owner, and assert cleanup ran and no later side effect occurred. Use CoroutineName and structured logging to make traces attributable. Debug probes can help inspect suspended coroutine stacks, but production diagnosis still needs operation IDs, cancellation reasons, and lifecycle ownership in logs.
+
+## 8. Interview-ready answer
 
 **Does suspend mean a function runs on a background thread?**
 
 No. suspend marks a function that may suspend and resume; it neither creates a coroutine nor selects a background thread. The caller's coroutine context determines execution unless the implementation changes context. A function that performs blocking work should move that work to an injected dispatcher internally. This keeps the API safe for callers and makes dispatcher behavior testable.
 
-## 7. Follow-ups
+## 9. Follow-ups with answer signals
 
-- What happens when a child throws inside coroutineScope?
-- How does supervisorScope differ from CoroutineExceptionHandler?
-- Why can CPU-bound work ignore cancellation?
-- When is NonCancellable justified, and how is it bounded?
-- Who should choose the dispatcher: UI caller, use case, or repository?
+- **What happens when a child throws inside coroutineScope?** The child failure cancels the parent scope and siblings; the scope rethrows after children complete/cancel.
+- **How does supervisorScope differ from CoroutineExceptionHandler?** Supervision changes parent-child failure propagation; the handler reports certain uncaught exceptions and does not define supervision policy.
+- **Why can CPU-bound work ignore cancellation?** No suspension/check means no cooperative cancellation observation; call ensureActive/isActive or use cancellable primitives.
+- **When is NonCancellable justified?** Short mandatory cleanup in finally; it must be bounded and must not hide a stuck network request.
+- **Who chooses the dispatcher?** The layer that knows whether its operation blocks should make the implementation main-safe, usually behind an injected dispatcher.
+- **Can cancellation race with resource acquisition?** Yes; acquisition and ownership transfer must be atomic or protected by cleanup logic.
+
+## 10. Senior/Staff scenario
+
+A screen starts three requests. One is mandatory, two are optional, and a user can navigate away while requests are running. Design the concurrency tree, failure policy, cancellation behavior, and test strategy. A strong design uses a structured scope, makes mandatory/optional semantics explicit, rethrows cancellation, avoids duplicate work across recreated screens where appropriate, and records operation-level telemetry. Discuss whether the work belongs to the ViewModel, repository cache, or an application-owned coordinator based on product semantics—not convenience.
+
+## 11. Practice lab
+
+1. Implement a parallel aggregator with one mandatory and two optional child operations.
+2. Add a CPU-bound loop and demonstrate cooperative cancellation.
+3. Write a resource acquisition function whose cleanup suspends; make cleanup bounded and cancellation-safe.
+4. Test timeout, parent cancellation, child failure, and supervisor isolation with virtual time.
+5. Compare sequential awaits with concurrent async/await using a deterministic fake repository.
 
 ## References
 
 - [Kotlin coroutine documentation](https://kotlinlang.org/docs/coroutines-overview.html)
 - [Android coroutines guidance](https://developer.android.com/kotlin/coroutines)
+- [Cancellation and timeouts](https://kotlinlang.org/docs/cancellation-and-timeouts.html)
