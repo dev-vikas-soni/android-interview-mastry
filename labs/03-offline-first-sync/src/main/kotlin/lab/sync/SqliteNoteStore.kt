@@ -70,7 +70,7 @@ class SqliteNoteStore(
         nowMillis: Long,
     ): OutboxMutation = withContext(ioDispatcher) {
         require(title.isNotBlank())
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.autoCommit = false
             try {
                 val oldRevision = connection.prepareStatement(
@@ -117,7 +117,7 @@ class SqliteNoteStore(
     }
 
     override suspend fun note(noteId: String): Note? = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.prepareStatement(
                 "SELECT id, title, revision, sync_state FROM notes WHERE id = ?"
             ).use {
@@ -135,7 +135,7 @@ class SqliteNoteStore(
     }
 
     override suspend fun pendingMutations(): List<OutboxMutation> = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.prepareStatement(
                 """
                 SELECT idempotency_key, note_id, title, revision, created_at, attempts
@@ -162,7 +162,7 @@ class SqliteNoteStore(
     }
 
     override suspend fun acknowledge(idempotencyKey: String): Unit = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.autoCommit = false
             try {
                 val noteId = connection.prepareStatement(
@@ -203,7 +203,7 @@ class SqliteNoteStore(
     }
 
     override suspend fun incrementAttempts(idempotencyKey: String): Unit = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.prepareStatement(
                 "UPDATE outbox SET attempts = attempts + 1 WHERE idempotency_key = ? AND status = 'PENDING'"
             ).use {
@@ -258,8 +258,8 @@ class SqliteNoteStore(
         }
     }
 
-    override suspend fun markFailed(idempotencyKey: String, reason: String) = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+    override suspend fun markFailed(idempotencyKey: String, reason: String): Unit = withContext(ioDispatcher) {
+        openConnection().use { connection ->
             connection.autoCommit = false
             try {
                 val noteId = connection.prepareStatement(
