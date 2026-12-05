@@ -1,54 +1,74 @@
 # KMP Gradle Build & Release Engineering
 
-## 1. Treat target matrix as a product contract
+## 1. Target matrix is a product contract
 
-List supported Kotlin targets, architectures, minimum OS versions, compiler/Gradle/AGP/Xcode versions, and supported dependency variants. A target that compiles locally but is absent from CI is not a supported target in practice.
+Document Kotlin targets, architectures, minimum OS versions, compiler/Gradle/AGP/Xcode versions, supported dependency variants, and artifact formats. A target absent from CI is not meaningfully supported. Every additional target increases compilation, testing, release, and support cost.
 
-## 2. Build graph and source sets
+Separate developer convenience from release guarantees: local builds may compile only Android and the active Apple simulator, while CI validates all declared production targets. Never publish a version if only part of its promised target set succeeded.
 
-Keep common dependencies in common source sets only when they support every participating target. Put platform libraries in platform-specific source sets. Avoid forcing a dependency into commonMain merely because one platform can compile it.
+## 2. Source sets and dependency resolution
 
-## 3. Apple build pipeline
+Keep common dependencies in common source sets only if every participating target supports them. Put Android frameworks, Apple frameworks, and target-specific libraries in platform source sets. Inspect the resolved graph per target; a dependency that works on Android may have no native variant or may transitively pull incompatible artifacts.
 
-~~~mermaid
+Understand source-set hierarchy and compilation relationships. Avoid custom hierarchy wiring unless the default template cannot express the intended sharing. Keep target-specific code small and test platform adapters independently.
+
+## 3. Gradle build performance
+
+Measure configuration time, Kotlin compilation, native compilation, linking, code generation, and packaging separately. Use configuration cache/build cache only after validating plugin compatibility and task correctness. Avoid tasks that access Project state at execution time or perform network work during configuration. Keep task inputs/outputs declared so Gradle can determine up-to-date and cache behavior.
+
+KMP native compilation can dominate CI; use appropriate macOS runners and avoid sharing incompatible native cache outputs across toolchains. Cache dependency downloads and safe build outputs, but treat cache as an optimization—not a correctness dependency.
+
+## 4. Apple pipeline
+
+```mermaid
 flowchart TD
-    A[Commit and version] --> B[Gradle validation]
-    B --> C[Common and Android tests]
-    C --> D[macOS Apple-target compilation]
-    D --> E[Build framework/XCFramework]
-    E --> F[Swift consumer sample build]
-    F --> G[Publish immutable artifact]
-    G --> H[Release notes and symbols]
-~~~
+ A[Commit and version] --> B[Gradle validation]
+ B --> C[Common and Android tests]
+ C --> D[macOS Apple target compilation]
+ D --> E[Framework / XCFramework]
+ E --> F[Swift consumer build]
+ F --> G[API and artifact checks]
+ G --> H[Publish immutable release]
+ H --> I[Symbols and release notes]
+```
 
-Use macOS runners for Apple target compilation and Xcode consumer validation. Cache Gradle safely, but do not assume cached native artifacts are portable across incompatible toolchains.
+Validate device and simulator slices, minimum deployment target, framework embedding, transitive native libraries, Xcode integration, and signing requirements. Run a clean Xcode consumer build to detect stale DerivedData and local path assumptions.
 
-## 4. Release concerns
+## 5. Publishing model
 
-- Pin and document toolchain versions.
-- Validate all target artifacts from a clean checkout.
-- Test the published artifact from a consumer project.
-- Preserve dSYM and native symbol artifacts for crash diagnosis.
-- Version frameworks and Maven publications immutably.
-- Avoid publishing partial target sets under one version.
-- Keep signing and publishing credentials outside source control.
-- Define support windows for Kotlin, Xcode, and minimum OS versions.
+For Android/JVM consumers, publish versioned Maven artifacts with POM/module metadata, sources/docs where appropriate, checksums, and immutable coordinates. For Apple consumers, distribute framework/XCFramework through the supported integration route (direct integration, CocoaPods, Swift Package Manager wrapper, or artifact delivery) and document exact setup.
 
-## 5. Common failure classes
+Avoid publishing mutable snapshots as production releases. Keep credentials in CI secret storage with least privilege and rotation. Separate signing keys from build execution where feasible.
 
-- Kotlin/Gradle/AGP incompatibility.
-- Missing Apple architecture slice.
-- Xcode project integration drift.
-- Exported API changes not covered by Android-only tests.
-- Dependency available on Android but not native target.
-- Native crash without matching symbols.
-- CI cache contamination or non-reproducible artifact.
+## 6. Compatibility and rollback
 
-## Interview prompt
+Pin and test Kotlin, Gradle, AGP, JDK, Xcode, and dependency versions as a matrix. Publish a compatibility table and support window. Preserve previous artifact versions; rollback usually means reverting consumers to a known-good immutable artifact, not overwriting a release.
 
-**Android builds pass but iOS framework compilation fails.** Check the exact target and dependency graph, inspect source-set placement, reproduce on the supported macOS/Xcode image, compare Kotlin/Native and Xcode versions, and isolate the first failing compiler/linker stage. Add a clean CI matrix and Swift consumer smoke test so the failure is caught before publication.
+Store dSYM/native symbols alongside release metadata. Record commit SHA, compiler versions, target list, build flags, and artifact checksums so customer crashes can be tied to the exact binary.
+
+## 7. Common failure diagnosis
+
+- Kotlin/Gradle/AGP incompatibility: isolate plugin/configuration stage and compare supported matrix.
+- Missing architecture slice: inspect framework binary metadata and build target configuration.
+- Android-only dependency in commonMain: inspect target resolution and move dependency to correct source set.
+- Xcode integration drift: clean consumer build and compare generated framework/header.
+- Cache-only failure: reproduce with cache disabled and verify task inputs.
+- Native crash without symbols: restore matching dSYM and compiler/build metadata.
+
+## 8. Interview questions and answer signals
+
+- **What should CI validate?** Every declared target and actual consumer integration, not only common compilation.
+- **How optimize KMP CI?** Profile stages, use compatible caches, parallelize independent targets, avoid redundant builds, retain correctness gates.
+- **Why is a green Gradle build insufficient?** It may not prove Xcode embedding, Swift API shape, slices, or published artifact correctness.
+- **How handle toolchain drift?** Pin versions, test supported matrix, publish compatibility table, and update deliberately.
+- **What makes release reproducible?** Controlled toolchains/dependencies/inputs and recorded artifact provenance.
+
+## 9. Practice lab
+
+Create CI jobs for common tests, Android tests, Apple target compilation, XCFramework assembly, Swift sample build, and artifact publication. Break one target dependency and one framework slice deliberately. Verify each failure is caught before publishing.
 
 ## References
 - [Kotlin Multiplatform documentation](https://kotlinlang.org/docs/multiplatform.html)
 - [Kotlin/Native overview](https://kotlinlang.org/docs/native-overview.html)
-- [Objective-C and Swift interoperability](https://kotlinlang.org/docs/native-objc-interop.html)
+- [Gradle build cache](https://docs.gradle.org/current/userguide/build_cache.html)
+- [Gradle configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html)
