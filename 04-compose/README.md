@@ -1,23 +1,18 @@
 # Jetpack Compose
 
-## Coverage plan
+## Topic map
+- [State and recomposition](01-state-and-recomposition.md)
+- [Stability and performance](02-stability-and-performance.md)
+- [Testing and interview scenarios](03-testing-and-interview-scenarios.md)
+- [Official resources](resources.md)
 
+## Coverage plan
 - Declarative UI model and composition lifecycle.
 - State ownership, hoisting, snapshots, derived state, and saveable state.
-- Recomposition, stability, skipping, keys, and strong-skipping considerations.
-- Side effects: LaunchedEffect, DisposableEffect, SideEffect, rememberCoroutineScope.
-- Layout, measurement, modifiers, custom layouts, and drawing.
-- Navigation, adaptive UI, accessibility, and testing.
-- Performance: recomposition tracing, lazy layouts, allocations, Baseline Profiles, Macrobenchmark.
+- Recomposition, stability, skipping, keys, and compiler-version considerations.
+- Side effects, layout, measurement, modifiers, drawing, navigation, accessibility, and testing.
+- Performance profiling, lazy layouts, allocations, Baseline Profiles, and Macrobenchmark.
 
 ## Interview framing
 
-Explain what triggers recomposition, what is and is not guaranteed about it, how state reads are tracked, and how to measure rather than guess about performance. Distinguish correctness problems from unnecessary work.
-
-## Starting resources
-
-- [Kotlin for Jetpack Compose](https://developer.android.com/develop/ui/compose/kotlin)
-- [Compose documentation](https://developer.android.com/develop/ui/compose)
-- [Compose performance](https://developer.android.com/develop/ui/compose/performance)
-
-Detailed notes and runnable examples will be added in subsequent iterations.
+Explain what triggers recomposition, what is and is not guaranteed, how state reads are tracked, and how to measure rather than guess about performance. Distinguish correctness problems from unnecessary work.
