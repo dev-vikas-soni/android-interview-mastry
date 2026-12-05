@@ -14,8 +14,8 @@ Last updated: 2026-12-05
 | Lab | Implementation | Validation status |
 |---|---|---|
 | 01 — Coroutine ownership | Standalone Kotlin/JVM Gradle project; bounded concurrent fetch, order preservation, fail-fast structured concurrency, cancellation | Previously passed CI; see workflow history |
-| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Original Android build/unit suite passed (run 47547059748). Latest app build/unit job passed (run 47550125581); emulator UI + benchmark is being retried with hardened boot options (run 47551270671) |
-| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation workflow is running with emulator boot retries; Android adapter is not yet CI-verified |
+| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Original Android build/unit suite passed (run 47547059748). Latest app build/unit job passed (run 47550125581); the hardened emulator UI + benchmark attempt still failed in the device test step (run 47551270671). Treat device-level validation as outstanding |
+| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation workflow was still running at the documentation freeze (run 47551493874); Android adapter is not yet CI-verified |
 | 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed (run 47547290617) |
 | 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; Swift consumer smoke test and Kotlin binary API snapshots/check | JVM tests + API compatibility, Android target compile, iOS simulator framework link, and Swift consumer compile all passed in run 47551307612 |
 | 06 — Real-time messaging | Pure Kotlin reducer for optimistic send, ACK/echo race, duplicate suppression, server ordering, read receipts, typing and connection state | Reducer test suite passed (run 47550261495), including null server-ID edge case |
@@ -39,12 +39,12 @@ Last updated: 2026-12-05
 ## Previously verified CI runs
 
 - Compose Android build and unit tests: [run 47547059748](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547059748) — success.
-- New Compose app build/unit tests: [run 47550125581](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550125581) — build/unit job passed; device job failed only because the emulator did not boot. A hardened retry run is in progress: [run 47551270671](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551270671).
+- New Compose app build/unit tests: [run 47550125581](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550125581) — build/unit job passed; device job failed only because the emulator did not boot. A hardened retry completed but its device test/benchmark step failed: [run 47551270671](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551270671). The Android build/unit job passed; emulator-level UI and benchmark validation remain outstanding.
 - Gradle convention plugin TestKit + sample: [run 47547290617](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547290617) — success.
 - KMP full validation: [run 47551307612](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551307612) — JVM tests + binary API check, Android target compilation, iOS simulator framework link, and Swift consumer compile all succeeded.
 - SQLite offline-sync outbox tests: [run 47548156711](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47548156711) — success.
 - Real-time messaging reducer tests: [run 47550261495](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550261495) — success.
-- Markdown/local-reference checks passed for recent documentation commits. The workflow checks local references, not external URL availability.
+- Room + WorkManager instrumentation: [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) — still running at the documentation freeze; no pass is claimed.\n- Markdown/local-reference checks passed for recent documentation commits. The workflow checks local references, not external URL availability.
 
 ## Remaining gaps before claiming full production readiness
 
@@ -59,6 +59,6 @@ Last updated: 2026-12-05
 - [ ] Verify external URLs separately; current CI checks local relative references only.
 - [ ] Complete recorded mock rounds and capture private scored reviews; templates and prompts do not themselves constitute completed practice.
 
-## Quality standard
+## Scope freeze\n\nThe current preparation build-out is documented and considered sufficient for this phase. No additional implementation or CI expansion is planned in this pass. The outstanding items below are transparently recorded as future practice/validation opportunities, not as claims that the repository is production-ready.\n\n## Quality standard
 
 A lab is not complete merely because source files exist. CI evidence is scoped to the checks listed above. Device-level behavior, backend contracts, distribution, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
