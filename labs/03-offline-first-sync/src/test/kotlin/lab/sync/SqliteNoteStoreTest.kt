@@ -81,9 +81,12 @@ class SqliteNoteStoreTest {
         val store = store()
         store.create("n1", "Before")
         val mutation = store.renameOffline("n1", "After", 100L)
-        val engine = OfflineSyncEngine(store) { _, _, _, _ ->
-            RemoteRenameResult.RetryableFailure("timeout")
-        }
+        val engine = OfflineSyncEngine(
+            store = store,
+            remote = NotesRemote { _, _, _, _ ->
+                RemoteRenameResult.RetryableFailure("timeout")
+            },
+        )
 
         val summary = engine.syncPending()
 
@@ -118,9 +121,12 @@ class SqliteNoteStoreTest {
         val store = store()
         store.create("n1", "Before")
         val mutation = store.renameOffline("n1", "Local edit", 100L)
-        val engine = OfflineSyncEngine(store) { _, _, _, _ ->
-            RemoteRenameResult.Conflict("Server edit", serverRevision = 7)
-        }
+        val engine = OfflineSyncEngine(
+            store = store,
+            remote = NotesRemote { _, _, _, _ ->
+                RemoteRenameResult.Conflict("Server edit", serverRevision = 7)
+            },
+        )
 
         val summary = engine.syncPending()
 
