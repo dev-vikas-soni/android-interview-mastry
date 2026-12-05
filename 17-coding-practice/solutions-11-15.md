@@ -52,9 +52,9 @@ class SlidingWindowRateLimiter(
         val cutoff = now - windowMillis
         val queue = events.getOrPut(key) { ArrayDeque() }
         while (queue.isNotEmpty() && queue.first() <= cutoff) queue.removeFirst()
-        if (queue.size >= limit) return false
-        queue.addLast(now)
         if (queue.isEmpty()) events.remove(key)
+        if (queue.size >= limit) return false
+        events.getOrPut(key) { ArrayDeque() }.addLast(now)
         return true
     }
 }
@@ -83,7 +83,8 @@ class PageAccumulator<T, ID : Any>(
     fun reset(firstPage: CursorPage<T>) {
         items.clear()
         consumedCursors.clear()
-        append(firstPage, requestCursor = null)
+        firstPage.items.forEach { items.putIfAbsent(idOf(it), it) }
+        nextCursor = firstPage.nextCursor
     }
 
     fun append(page: CursorPage<T>, requestCursor: String) {
@@ -108,7 +109,7 @@ fun topologicalOrder(
     dependencies: Map<String, List<String>>,
 ): List<String> {
     val known = nodes.toSet()
-    require(dependencies.values.flatten().all { it in known }) {
+    require(dependencies.keys.all { it in known } && dependencies.values.flatten().all { it in known }) {
         "Dependency references an unknown node"
     }
 
@@ -166,7 +167,8 @@ fun normalizeProductLink(raw: String, allowedHosts: Set<String>): URI? {
     if (decodedPath.split('/').any { it == "." || it == ".." }) return null
     if (!decodedPath.startsWith("/products/")) return null
 
-    val normalized = URI("https", null, host, -1, decodedPath, parsed.rawQuery, null).normalize()
+    // Query and fragment are intentionally stripped; callers must not forward untrusted tracking or action parameters.
+    val normalized = URI("https", null, host, -1, decodedPath, null, null).normalize()
     if (!normalized.path.startsWith("/products/")) return null
     return normalized
 }
