@@ -49,7 +49,7 @@ The expanded pass covers Kotlin, Coroutines/Flow, Android internals, Compose, ar
 ## Remaining quality work
 
 - [x] Add structured hands-on lab specifications for coroutine ownership, Compose state, offline-first sync, Gradle convention plugins, and KMP boundaries. These are lab briefs/acceptance criteria, not prebuilt runnable projects.
-- [x] Add a GitHub Actions workflow to validate relative Markdown and local image references on pushes and pull requests. [ ] Confirm a successful workflow run before calling the repository link-clean.
+- [x] Add a GitHub Actions workflow to validate relative Markdown and local image references on pushes and pull requests. [x] Confirm successful GitHub Actions runs for the README, progress, and roadmap update commits. The check covers local relative references; it does not validate external URL availability or every Markdown extension.
 - [ ] Recheck version-sensitive Kotlin, Compose, Android, Gradle, Xcode, and AI platform guidance as toolchains evolve.
 - [x] Add four timed mock interview rounds with follow-up probes and Staff-level scoring criteria.
 
@@ -64,4 +64,4 @@ The expanded pass covers Kotlin, Coroutines/Flow, Android internals, Compose, ar
 
 ## Important distinction
 
-The core chapter depth expansion, lab specifications, mock interview rounds, and CI link-check workflow have been added. The lab directories currently contain implementation briefs and acceptance criteria, not complete buildable sample applications. The workflow must run successfully in GitHub Actions before claiming link validation. Periodic version review remains ongoing.
+The core chapter depth expansion, lab specifications, mock interview rounds, and CI link-check workflow have been added. GitHub Actions completed the Markdown link-check workflow successfully for the documentation update commits. This is a local-reference check, not an external-link uptime audit. The lab directories currently contain implementation briefs and acceptance criteria, not complete buildable sample applications. Periodic version review remains ongoing.
