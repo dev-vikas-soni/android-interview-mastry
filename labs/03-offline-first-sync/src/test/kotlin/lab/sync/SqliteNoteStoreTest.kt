@@ -94,6 +94,26 @@ class SqliteNoteStoreTest {
     }
 
     @Test
+    fun retryBudgetMovesMutationToFailedState() = runBlocking {
+        val store = store()
+        store.create("n1", "Before")
+        store.renameOffline("n1", "After", 100L)
+        val engine = OfflineSyncEngine(
+            store = store,
+            remote = NotesRemote { _, _, _, _ ->
+                RemoteRenameResult.RetryableFailure("still unavailable")
+            },
+            maxAttempts = 1,
+        )
+
+        val summary = engine.syncPending()
+
+        assertEquals(1, summary.failed)
+        assertTrue(store.pendingMutations().isEmpty())
+        assertEquals(SyncState.FAILED, store.note("n1")?.syncState)
+    }
+
+    @Test
     fun conflictPreservesLocalValueAndMarksConflict() = runBlocking {
         val store = store()
         store.create("n1", "Before")
