@@ -1,0 +1,51 @@
+name: KMP boundary lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/05-kmp-boundary/**"
+      - ".github/workflows/kmp-boundary.yml"
+  pull_request:
+    paths:
+      - "labs/05-kmp-boundary/**"
+      - ".github/workflows/kmp-boundary.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jvm-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/05-kmp-boundary
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Run common and JVM tests
+        run: gradle jvmTest --no-daemon
+
+  ios-framework:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: labs/05-kmp-boundary
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Link iOS simulator framework
+        run: gradle linkDebugFrameworkIosSimulatorArm64 --no-daemon
