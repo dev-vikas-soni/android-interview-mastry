@@ -1,46 +1,71 @@
 # Mobile Threat Modeling
 
-## 1. Start with assets and trust boundaries
+## 1. Start with assets, actors, and trust boundaries
 
-Identify sensitive assets, actors, entry points, trust boundaries, and attacker capabilities. Common mobile assets include session tokens, personal data, payment intents, local databases, device-bound keys, and privileged backend operations.
+Identify assets, actors, entry points, trust boundaries, attacker capabilities, and business impact. Typical assets include session/refresh tokens, personal data, payment intents, local databases, device-bound keys, proprietary content, and privileged backend operations.
 
-~~~mermaid
+```mermaid
 flowchart LR
-    U[User / device] --> APP[Mobile application]
-    APP --> OS[Operating system APIs]
-    APP --> NET[Network boundary]
-    NET --> API[Backend service]
-    APP --> EXT[Third-party SDKs]
-    EXT --> NET
-~~~
+ U[User and device] --> APP[Mobile application]
+ APP --> OS[Operating system APIs]
+ APP --> NET[Network boundary]
+ NET --> API[Backend services]
+ APP --> SDK[Third-party SDKs]
+ SDK --> NET
+```
 
-Assume the client can be inspected and modified by a determined attacker. Client-side checks improve UX but do not replace server-side authorization.
+Assume the client can be inspected, instrumented, and modified by a determined attacker. Obfuscation and root/jailbreak detection may raise effort but do not create a trusted execution environment. Client-side checks improve UX; server-side authorization protects assets.
 
-## 2. Threat categories
+## 2. Threat modeling method
 
-Use a structured method such as STRIDE where it helps: spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. Map each threat to an asset and a realistic control.
+Use STRIDE where useful: spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. For each threat, record asset, entry point, preconditions, impact, likelihood, mitigation, residual risk, and owner. Prioritize realistic attack paths rather than generating an unranked checklist.
 
-## 3. Control examples
+Ask:
+- What happens if an attacker controls the device?
+- Can exported components or deep links invoke privileged behavior?
+- Can one tenant access another tenant's cached or retrieved data?
+- What sensitive values appear in logs, backups, clipboard, screenshots, or crash reports?
+- What can a compromised third-party SDK access?
+- Can replay or duplicate requests cause financial/business harm?
 
-- Store cryptographic keys using Android Keystore where suitable.
-- Minimize sensitive data persisted on device.
-- Define backup/export behavior for sensitive storage.
-- Use TLS and platform network security configuration; do not disable certificate validation.
-- Enforce authorization and business rules on the server.
-- Validate deep links, intents, WebView bridges, and exported components.
-- Protect secrets in CI and audit dependencies.
-- Redact sensitive values from logs, analytics, and crash breadcrumbs.
+## 3. Mobile attack surface
 
-## 4. LLM feature threat model
+Review exported Activities/Services/Receivers/Providers, intent filters, deep links, WebView JavaScript bridges, file providers, content URIs, backup rules, notifications, clipboard, screenshots, local storage, network stack, and third-party SDKs. Validate caller identity and resource authorization; obscurity of a route is not access control.
 
-Treat prompts, retrieved documents, model output, and tool arguments as untrusted. Defend against prompt injection, data exfiltration, unauthorized tool invocation, cross-tenant retrieval, unsafe output rendering, and excessive resource consumption. Tool authorization must remain deterministic and server-enforced.
+## 4. Controls and limitations
 
-## 5. Interview scenario
+- Use Keystore-backed cryptographic keys where appropriate.
+- Minimize sensitive data stored locally and define backup policy.
+- Use TLS and platform trust validation; never disable hostname/certificate checks.
+- Enforce authorization and business invariants on backend.
+- Validate deep links, intents, exported components, and WebView bridges.
+- Redact secrets and personal data from logs/analytics/crash breadcrumbs.
+- Pin and scan dependencies; review SDK permissions and data collection.
+- Define session expiry, revocation, logout, and account-switch cleanup.
 
-**A team proposes embedding a long-lived API secret in the Android app.** Explain that a distributed client cannot keep a shared secret confidential. Move privileged credentials to a backend, issue scoped short-lived user tokens, enforce authorization server-side, and use rate limits/attestation signals as defense-in-depth rather than sole trust.
+Keystore protects key material under platform capabilities; it does not make a compromised app trustworthy or automatically encrypt all app data. Certificate pinning is not universally safer: it creates rotation and outage risk and needs backup pins and operational ownership.
+
+## 5. LLM/agent threat model
+
+Treat prompts, retrieved documents, model output, and tool arguments as untrusted. Threats include prompt injection, data exfiltration, unauthorized tool invocation, cross-tenant retrieval, unsafe rendering, excessive resource use, and model-generated identifiers. Keep authorization deterministic and server-side.
+
+## 6. Risk prioritization
+
+Rank by impact, exploitability, exposure, data sensitivity, and compensating controls. A theoretical issue with no reachable path may be lower priority than a simple exported component exposing a sensitive action. Record accepted risk, owner, and expiry; reassess after architecture or threat changes.
+
+## 7. Interview questions and answer signals
+
+- **Is a mobile app a trusted client?** No; assume reverse engineering and request tampering are possible.
+- **What does obfuscation solve?** Raises reverse-engineering cost, not authorization or secret protection.
+- **Why validate deep links?** External input can invoke routes with malformed or unauthorized identifiers.
+- **Is pinning always required?** No; threat model and rotation/availability costs matter.
+- **How assess third-party SDK risk?** Permissions, data collection, network endpoints, update policy, provenance, and runtime access.
+
+## 8. Practice lab
+
+Threat-model a mobile banking-like account screen without implementing financial operations. Draw trust boundaries, enumerate assets and entry points, model deep-link and compromised-client attacks, and map each threat to a test/control. Include residual risk and owner.
 
 ## References
-- [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
-- [Android Keystore system](https://developer.android.com/privacy-and-security/keystore)
-- [Network security configuration](https://developer.android.com/privacy-and-security/security-config)
 - [OWASP MASVS](https://mas.owasp.org/MASVS/)
+- [OWASP MASTG](https://mas.owasp.org/MASTG/)
+- [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
