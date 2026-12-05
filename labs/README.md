@@ -18,7 +18,7 @@ These labs turn interview knowledge into observable engineering behavior. Each l
 | [02 — Compose state and offline-first feed](02-compose-state/README.md) | Compose, ViewModel, Room source of truth, Retrofit paging, search, offline fallback | JVM ViewModel tests and Android debug build in CI; device/UI tests remain follow-up | Runnable Android application; [run guide](02-compose-state/RUNNABLE-APP.md); [design notes](02-compose-state/DESIGN-NOTES.md); CI workflow |
 | [03 — Offline-first sync](03-offline-first-sync/README.md) | Local source of truth, retry, idempotency, conflict policy | Repository tests with fake remote | Lab brief and acceptance criteria; the Compose feed demonstrates read-only cache/paging, not full mutation sync |
 | [04 — Gradle convention plugin](04-gradle-convention-plugin/README.md) | Plugin boundaries, configuration avoidance, TestKit, configuration cache | Gradle TestKit functional tests and sample library build in CI | Runnable included-build plugin, sample library, functional tests; [run guide](04-gradle-convention-plugin/RUNNABLE-LAB.md) |
-| [05 — KMP boundary](05-kmp-boundary/README.md) | commonMain/platform source sets, expect/actual, Swift API design | JVM tests plus Apple target build on macOS | Lab brief and acceptance criteria |
+| [05 — KMP boundary](05-kmp-boundary/README.md) | commonMain/platform source sets, expect/actual, Swift API design | JVM tests and iOS simulator framework link in CI; Android target command documented | Runnable multiplatform library; [run guide](05-kmp-boundary/RUNNABLE-LAB.md) |
 
 ## Required lab write-up
 
