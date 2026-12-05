@@ -1,0 +1,5 @@
+# Private interview recordings and evaluations (never commit candidate audio/video)
+interview-rounds/recordings/
+interview-rounds/private-evaluations/
+*.interview-audio
+*.interview-video
