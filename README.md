@@ -27,24 +27,27 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 | Production ownership | [Incident response and SLOs](15-production-ownership/README.md) |
 | Staff-level scenarios | [Scenario practice framework](16-staff-engineer-scenarios/README.md) |
 
-## Hands-on practice and mock interviews
+## Interview execution tracks
 
-- [Five focused engineering labs](labs/README.md) cover coroutine ownership, Compose state, offline-first synchronization, Gradle convention plugins, and KMP boundaries. They include acceptance criteria and interview probes; complete them in the relevant toolchain.
-- [Four timed mock interview rounds](interview-rounds/README.md) cover Kotlin/Android, Compose/architecture, KMP/SDK/build engineering, and Staff leadership/production ownership.
-- A [GitHub Actions workflow](.github/workflows/markdown-links.yml) checks relative Markdown and local image references on pushes and pull requests. A green workflow run is the evidence of validation; adding the workflow alone is not a passing check.
+- [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems, 10 reference implementations, complexity analysis, edge cases, and scoring rubric.
+- [Mobile system design cases](18-mobile-system-design/README.md) — ride-hailing, food delivery, and e-commerce client architecture, state, consistency, failure recovery, and metrics.
+- [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
+- [Hands-on labs](labs/README.md) — five focused engineering labs. The coroutine ownership lab now includes a standalone Kotlin/JVM Gradle project and deterministic tests; the other four remain implementation briefs.
+- [Timed mock interview rounds](interview-rounds/README.md) — four rounds across Kotlin/Android, Compose/architecture, KMP/SDK/build, and Staff leadership/production.
+- [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests. A green run is evidence of validation; adding the workflow alone is not.
 
 ## How to use this repository
 
 1. Follow the [roadmap](ROADMAP.md) and [progress tracker](PROGRESS.md).
 2. Read each chapter for its mental model, implementation details, edge cases, and trade-offs.
-3. Recreate diagrams from memory and explain boundaries, invariants, and failure modes.
-4. Complete the practice labs; write tests for cancellation, lifecycle, process death, offline behavior, compatibility, and recovery.
-5. Answer scenario questions aloud: clarify requirements, state assumptions, compare alternatives, make a decision, define validation, and explain operational ownership.
-6. Revisit production and leadership scenarios; Staff interviews assess outcomes and influence as much as implementation.
+3. Solve coding prompts before reading reference implementations; write tests for boundaries and cancellation.
+4. Complete labs in the relevant toolchain and preserve test output with your notes.
+5. Answer system design and incident scenarios aloud: clarify requirements, state assumptions, compare alternatives, define recovery, metrics, rollout, and rollback.
+6. Complete mock rounds under time limits and score answers against the rubrics.
 
 ## Expected depth standard
 
-Core deep-dive chapters are intended to include more than brief definitions: mechanism-level explanations, practical examples, platform/runtime caveats, debugging and failure analysis, testing strategy, interview answer signals, Senior/Staff scenarios, and practice exercises. Topic landing pages and resource indexes remain concise by design; use them as navigation into the detailed chapters.
+Core deep-dive chapters go beyond definitions: mechanism-level explanations, practical examples, platform/runtime caveats, debugging and failure analysis, testing strategy, interview answer signals, Senior/Staff scenarios, and practice exercises. Topic landing pages and resource indexes remain concise by design; use them as navigation into detailed chapters.
 
 ## Quality and resource policy
 
@@ -54,7 +57,6 @@ Core deep-dive chapters are intended to include more than brief definitions: mec
 - Use Mermaid for maintainable architecture, sequence, state, and decision diagrams.
 - Include practical Kotlin examples, edge cases, failure modes, testing, and observability.
 - Discuss alternatives, costs, migration, and operational ownership.
-- Add videos only after checking exact title, publisher, and destination. Prefer original Mermaid diagrams over copied images; attribute any external image.
 - Mark version-sensitive guidance with relevant version/platform caveats.
 - Never present an unverified link, fabricated benchmark, or invented production result as fact.
 
