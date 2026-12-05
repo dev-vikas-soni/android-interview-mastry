@@ -42,6 +42,10 @@ enum class SyncState { PENDING, SYNCED, CONFLICT }
 - Permanent failures are surfaced and do not retry forever.
 - Conflicts follow the documented policy and preserve enough metadata for resolution.
 
+## Runnable project
+
+This lab now includes a Kotlin/JVM SQLite implementation of a durable mutation outbox, an idempotent sync engine, bounded retry attempts, conflict preservation, and tests for restart persistence and the remote-success/local-ack crash window. See [RUNNABLE-LAB.md](RUNNABLE-LAB.md). CI executes the tests. The project is a portable model; Android production integration should use Room transactions and WorkManager.
+
 ## Interview probes
 
 1. Why is the database the source of truth rather than a network-first repository?
