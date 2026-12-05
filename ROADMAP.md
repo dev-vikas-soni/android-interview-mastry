@@ -40,7 +40,7 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
 - [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
 - [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md); inspect [design notes](labs/02-compose-state/DESIGN-NOTES.md), run JVM tests and install on a device. Instrumentation/UI tests and Macrobenchmark remain follow-up work.
-- [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests. The Compose app is a read-cache/pagination example, not a full mutation sync engine.
+- [ ] Run the [offline-first sync lab](labs/03-offline-first-sync/RUNNABLE-LAB.md) and review the SQLite transaction, persisted outbox, idempotency replay, retry budget, and conflict tests. Port the proven contract to Room + WorkManager for a full Android implementation.
 - [ ] Run the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/RUNNABLE-LAB.md), inspect TestKit functional tests and configuration-cache reuse, and extend the supported version matrix.
 - [ ] Run the [KMP boundary lab](labs/05-kmp-boundary/RUNNABLE-LAB.md): JVM tests, Android target compilation, and iOS simulator framework linking; add Swift smoke tests and binary compatibility checks.
 - [ ] Complete all [four mock interview rounds](interview-rounds/README.md), record answers, and score with the rubric.
