@@ -34,7 +34,8 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
 - [Hands-on labs](labs/README.md) — five focused engineering labs. The coroutine ownership lab is a standalone Kotlin/JVM Gradle project; the Compose lab is a runnable Android application with Room, Retrofit, debounced search, manual pagination, offline fallback, ViewModel tests, and Android build CI; the Gradle convention plugin lab is a runnable included-build plugin with TestKit and configuration-cache checks; and the KMP lab now has JVM, Android, and iOS targets with common tests and iOS framework CI. The offline-sync lab also includes a runnable SQLite outbox model with idempotency, retry budget, conflict preservation, and crash-window tests.
 - [Timed mock interview rounds](interview-rounds/README.md) — four rounds across Kotlin/Android, Compose/architecture, KMP/SDK/build, and Staff leadership/production.
-- [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests. A green run is evidence of validation; adding the workflow alone is not.
+- [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests.
+- Lab CI: [coroutine ownership](.github/workflows/coroutine-lab.yml), [Compose Android app](.github/workflows/offline-feed-android.yml), [SQLite offline sync](.github/workflows/offline-sync.yml), [Gradle convention plugin](.github/workflows/gradle-convention-plugin.yml), and [KMP JVM/Android/iOS matrix](.github/workflows/kmp-boundary.yml). Check each workflow's latest run before treating a change as validated.
 
 ## How to use this repository
 
