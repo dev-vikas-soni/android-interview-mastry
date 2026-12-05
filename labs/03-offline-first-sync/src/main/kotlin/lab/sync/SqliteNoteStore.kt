@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.sql.Connection
 import java.sql.DriverManager
-import java.util.UUID
 
 /**
  * Durable JDBC reference store. Android production code should use Room transactions
@@ -16,7 +15,7 @@ class SqliteNoteStore(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : NoteStore {
     init {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+        openConnection().use { connection ->
             connection.createStatement().use { statement ->
                 statement.executeUpdate(
                     """
@@ -52,8 +51,8 @@ class SqliteNoteStore(
         }
     }
 
-    override suspend fun create(noteId: String, title: String) = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+    override suspend fun create(noteId: String, title: String): Unit = withContext(ioDispatcher) {
+        openConnection().use { connection ->
             connection.prepareStatement(
                 "INSERT INTO notes(id, title, revision, sync_state) VALUES(?, ?, 0, 'SYNCED')"
             ).use {
@@ -61,6 +60,7 @@ class SqliteNoteStore(
                 it.setString(2, title)
                 it.executeUpdate()
             }
+            Unit
         }
     }
 
@@ -161,7 +161,7 @@ class SqliteNoteStore(
         }
     }
 
-    override suspend fun acknowledge(idempotencyKey: String) = withContext(ioDispatcher) {
+    override suspend fun acknowledge(idempotencyKey: String): Unit = withContext(ioDispatcher) {
         DriverManager.getConnection(jdbcUrl).use { connection ->
             connection.autoCommit = false
             try {
@@ -198,10 +198,11 @@ class SqliteNoteStore(
             } finally {
                 connection.autoCommit = true
             }
+            Unit
         }
     }
 
-    override suspend fun incrementAttempts(idempotencyKey: String) = withContext(ioDispatcher) {
+    override suspend fun incrementAttempts(idempotencyKey: String): Unit = withContext(ioDispatcher) {
         DriverManager.getConnection(jdbcUrl).use { connection ->
             connection.prepareStatement(
                 "UPDATE outbox SET attempts = attempts + 1 WHERE idempotency_key = ? AND status = 'PENDING'"
@@ -209,6 +210,7 @@ class SqliteNoteStore(
                 it.setString(1, idempotencyKey)
                 it.executeUpdate()
             }
+            Unit
         }
     }
 
@@ -216,8 +218,8 @@ class SqliteNoteStore(
         idempotencyKey: String,
         serverTitle: String,
         serverRevision: Long,
-    ) = withContext(ioDispatcher) {
-        DriverManager.getConnection(jdbcUrl).use { connection ->
+    ): Unit = withContext(ioDispatcher) {
+        openConnection().use { connection ->
             connection.autoCommit = false
             try {
                 val noteId = connection.prepareStatement(
@@ -277,7 +279,13 @@ class SqliteNoteStore(
                     it.executeUpdate()
                 }
                 connection.prepareStatement(
-                    "UPDATE notes SET sync_state = 'FAILED' WHERE id = ?"
+                    """
+                    UPDATE notes SET sync_state = CASE
+                        WHEN EXISTS(SELECT 1 FROM outbox WHERE note_id = notes.id AND status = 'CONFLICT') THEN 'CONFLICT'
+                        WHEN EXISTS(SELECT 1 FROM outbox WHERE note_id = notes.id AND status = 'PENDING') THEN 'PENDING'
+                        ELSE 'FAILED' END
+                    WHERE id = ?
+                    """.trimIndent()
                 ).use {
                     it.setString(1, noteId)
                     it.executeUpdate()
@@ -289,6 +297,12 @@ class SqliteNoteStore(
             } finally {
                 connection.autoCommit = true
             }
+            Unit
         }
     }
+
+    private fun openConnection(): Connection =
+        DriverManager.getConnection(jdbcUrl).also { connection ->
+            connection.createStatement().use { it.execute("PRAGMA foreign_keys = ON") }
+        }
 }
