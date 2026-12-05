@@ -88,6 +88,7 @@ class PageAccumulator<T, ID : Any>(
     }
 
     fun append(page: CursorPage<T>, requestCursor: String) {
+        require(nextCursor == requestCursor) { "Page cursor does not match the expected cursor" }
         require(consumedCursors.add(requestCursor)) { "Cursor was already consumed" }
         page.items.forEach { items.putIfAbsent(idOf(it), it) }
         nextCursor = page.nextCursor
@@ -164,6 +165,7 @@ fun normalizeProductLink(raw: String, allowedHosts: Set<String>): URI? {
     val decodedPath = runCatching {
         java.net.URLDecoder.decode(rawPath.replace("+", "%2B"), Charsets.UTF_8)
     }.getOrNull() ?: return null
+    if (decodedPath.contains('%')) return null // reject double-encoded path components
     if (decodedPath.split('/').any { it == "." || it == ".." }) return null
     if (!decodedPath.startsWith("/products/")) return null
 
