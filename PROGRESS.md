@@ -14,11 +14,11 @@ Last updated: 2026-12-05
 | Lab | Implementation | Validation status |
 |---|---|---|
 | 01 — Coroutine ownership | Standalone Kotlin/JVM Gradle project; bounded concurrent fetch, order preservation, fail-fast structured concurrency, cancellation | Previously passed CI; see workflow history |
-| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; now includes Compose instrumentation/accessibility semantics tests and a cold-start Macrobenchmark module | Original Android build/unit suite passed (run 47547059748). New emulator UI + benchmark workflow has been added; its latest run must pass before calling the new coverage validated |
-| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). New Room instrumentation workflow is added; Android adapter is not yet CI-verified |
+| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Original Android build/unit suite passed (run 47547059748). New unit/build job passed again (run 47550125581); emulator UI + benchmark job is still running |
+| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation workflow is running; Android adapter is not yet CI-verified |
 | 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed (run 47547290617) |
-| 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; now includes a Swift consumer smoke test and Kotlin binary API snapshot/check | Original JVM/Android/iOS framework matrix passed (run 47547634953). New Swift compile and API-check jobs are added; their latest run must pass before calling the additions validated |
-| 06 — Real-time messaging | Pure Kotlin reducer for optimistic send, ACK/echo race, duplicate suppression, server ordering, read receipts, typing and connection state | Tests and workflow added; first CI run pending |
+| 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; Swift consumer smoke test and Kotlin binary API snapshots/check | Swift consumer compile, iOS framework link, and Android target compilation passed in run 47549440668; JVM API check initially exposed missing baseline files. Correct per-target snapshots are committed and the final apiCheck workflow is running |
+| 06 — Real-time messaging | Pure Kotlin reducer for optimistic send, ACK/echo race, duplicate suppression, server ordering, read receipts, typing and connection state | Reducer test suite passed (run 47550261495), including null server-ID edge case |
 
 ## Interview preparation assets
 
@@ -39,18 +39,20 @@ Last updated: 2026-12-05
 ## Previously verified CI runs
 
 - Compose Android build and unit tests: [run 47547059748](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547059748) — success.
+- New Compose app build/unit tests: [run 47550125581](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550125581) — build/unit job success; device job pending.
 - Gradle convention plugin TestKit + sample: [run 47547290617](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547290617) — success.
-- KMP JVM + Android target + iOS framework matrix: [run 47547634953](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47547634953) — all three jobs succeeded.
+- KMP Swift consumer/framework and Android target: [run 47549440668](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47549440668) — Swift compile, iOS link, and Android target succeeded; JVM API baseline check failed at that time and is being rerun with committed snapshots.
 - SQLite offline-sync outbox tests: [run 47548156711](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47548156711) — success.
-- Markdown/local-reference validation passed for the corresponding earlier documentation commits. The workflow checks local references, not external URL availability.
+- Real-time messaging reducer tests: [run 47550261495](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550261495) — success.
+- Markdown/local-reference checks passed for recent documentation commits. The workflow checks local references, not external URL availability.
 
 ## Remaining gaps before claiming full production readiness
 
-- [ ] Verify the newly added Compose emulator tests and Macrobenchmark workflow; establish a device-specific performance baseline before setting thresholds.
+- [ ] Verify the new Compose emulator tests and Macrobenchmark; establish a device-specific performance baseline before setting thresholds.
 - [ ] Add full TalkBack/manual accessibility review and broader accessibility scanner coverage.
-- [ ] Add Room schema export/migration tests, WorkManager TestDriver tests, conflict-resolution UI, backend idempotency contract tests, and account sign-out retention/deletion policy.
+- [ ] Verify Room instrumentation; add schema export/migration tests, WorkManager TestDriver tests, conflict-resolution UI, backend idempotency contract tests, and account sign-out retention/deletion policy.
 - [ ] Validate multi-process access policy if the host app uses multiple processes.
-- [ ] Verify KMP API snapshot correctness and Swift consumer CI; add iOS unit tests, XCFramework packaging/signing/distribution, and release compatibility policy.
+- [ ] Verify KMP API snapshot check; add iOS unit tests, XCFramework packaging/signing/distribution, and release compatibility policy.
 - [ ] Expand messaging lab to a Compose UI, durable Room history/outbox, reconnect catch-up, and attachment handling.
 - [ ] Add deeper system-design capacity modeling, regional failure analysis, and rollout/rollback exercises.
 - [ ] Recheck version-sensitive Kotlin, Compose, Android, Gradle, Xcode, and AI platform guidance as toolchains evolve.
