@@ -2,30 +2,30 @@
 
 A practical Staff-level interview preparation knowledge base for Android and Kotlin engineers. The goal is not memorization: build the depth to explain implementation details, make defensible trade-offs, debug production failures, and lead technical decisions.
 
-## Audience and background
+## Audience
 
 Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Compose, Coroutines and Flow, MVVM/Clean Architecture, modularization, Kotlin Multiplatform, SDK/library development, and Gradle engineering.
 
 ## Syllabus
 
-| Area | Focus |
+| Area | Guide |
 |---|---|
-| [Kotlin advanced](01-kotlin-advanced/README.md) | Type system, generics, inline/value classes, JVM interop, compiler/runtime |
-| [Coroutines & Flow](02-coroutines-flow/README.md) | Structured concurrency, cancellation, dispatchers, streams, testing |
-| Android internals | Lifecycle, process death, services, storage, rendering |
-| [Jetpack Compose](04-compose/README.md) | State, recomposition, stability, effects, performance |
-| [Architecture & system design](05-architecture-system-design/README.md) | Boundaries, offline-first, scalability, migrations, trade-offs |
-| Modularization | Module graphs, API boundaries, build performance |
-| [Kotlin Multiplatform](07-kotlin-multiplatform/README.md) | Kotlin/Native, source sets, interop, shared SDKs, iOS integration |
-| Performance & observability | Startup, frame time, memory, battery, profiling |
-| Quality & testing | Unit, integration, UI, contract, reliability |
-| Build, Gradle & CI/CD | Configuration, plugins, caching, pipelines, releases |
-| SDK & library engineering | API design, compatibility, publication, supportability |
-| LLM & AI mobile engineering | APIs, streaming, tool calling, agents, RAG, MCP |
-| Security | Threat modeling, secrets, storage, network security |
-| Leadership & ownership | Influence, mentoring, prioritization, stakeholders |
-| Production ownership | Incident response, SLOs, rollout, root-cause analysis |
-| Staff-level scenarios | Ambiguous cross-team problems, strategy, organizational leverage |
+| Kotlin advanced | [Language and runtime deep dive](01-kotlin-advanced/README.md) |
+| Coroutines & Flow | [Structured concurrency, streams, testing](02-coroutines-flow/README.md) |
+| Android internals | [Process, lifecycle, background work](03-android-internals/README.md) |
+| Jetpack Compose | [State, recomposition, stability, testing](04-compose/README.md) |
+| Architecture & system design | [Boundaries, offline-first, system design cases](05-architecture-system-design/README.md) |
+| Modularization | [Module boundaries and build graph](06-modularization/README.md) |
+| Kotlin Multiplatform | [Source sets, Native, iOS integration, SDKs](07-kotlin-multiplatform/README.md) |
+| Performance | [Profiling and optimization](08-performance/README.md) |
+| Quality & testing | [Test strategy and release confidence](09-quality-testing/README.md) |
+| Build, Gradle & CI/CD | [Lifecycle, caching, convention plugins](10-build-gradle-cicd/README.md) |
+| SDK & library engineering | [API design and compatibility](11-sdk-library-development/README.md) |
+| LLM & AI mobile engineering | [Streaming, tools, RAG, MCP](12-llm-ai-mobile/README.md) |
+| Security | [Threat modeling and controls](13-security/README.md) |
+| Leadership & ownership | [Staff behavioral scenarios](14-leadership-ownership/README.md) |
+| Production ownership | [Incident response and SLOs](15-production-ownership/README.md) |
+| Staff-level scenarios | [Scenario practice framework](16-staff-engineer-scenarios/README.md) |
 
 ## How to use this repository
 
@@ -45,5 +45,6 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - Discuss alternatives, costs, migration, and operational ownership.
 - Add videos only after checking exact title, publisher, and destination. Prefer original Mermaid diagrams over copied images; attribute any external image.
 - Mark version-sensitive guidance with relevant version/platform caveats.
+- Never present an unverified link, fabricated benchmark, or invented production result as fact.
 
-The guide is built incrementally. Each topic should have a landing page, deep-dive notes, realistic scenarios, and a resource list. Cross-link related topics instead of duplicating long explanations.
+The guide is maintained directly on the main branch in reviewable commits. Cross-link related topics instead of duplicating long explanations.
