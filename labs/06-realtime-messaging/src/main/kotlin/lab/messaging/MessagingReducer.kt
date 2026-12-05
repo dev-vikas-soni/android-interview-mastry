@@ -18,11 +18,7 @@ object MessagingReducer {
             }
             is MessagingEvent.SendAcknowledged -> {
                 val current = state.messages.firstOrNull { it.clientId == event.clientId } ?: return state
-                val merged = current.copy(
-                    serverId = event.serverId,
-                    serverSequence = event.sequence,
-                    state = DeliveryState.SENT,
-                )
+                val merged = current.copy(serverId = event.serverId, serverSequence = event.sequence, state = DeliveryState.SENT)
                 state.copy(
                     messages = sort(state.messages.filterNot { it.clientId == event.clientId || it.serverId == event.serverId } + merged),
                     lastServerSequence = maxOf(state.lastServerSequence, event.sequence),
@@ -32,24 +28,20 @@ object MessagingReducer {
                 val incoming = event.message
                 if (incoming.conversationId != state.conversationId) return state
                 val existing = state.messages.firstOrNull {
-                    it.serverId == incoming.serverId || it.clientId == incoming.clientId
+                    (incoming.serverId != null && it.serverId == incoming.serverId) || it.clientId == incoming.clientId
                 }
-                val merged = if (existing != null && existing.clientId == incoming.clientId) {
-                    incoming.copy(localCreatedAtMillis = existing.localCreatedAtMillis)
-                } else incoming
+                val merged = if (existing != null && existing.clientId == incoming.clientId)
+                    incoming.copy(localCreatedAtMillis = existing.localCreatedAtMillis) else incoming
                 val retained = state.messages.filterNot {
-                    it.serverId == incoming.serverId || (existing != null && it.clientId == existing.clientId)
+                    (incoming.serverId != null && it.serverId == incoming.serverId) ||
+                        (existing != null && it.clientId == existing.clientId)
                 }
-                state.copy(
-                    messages = sort(retained + merged),
-                    lastServerSequence = maxOf(state.lastServerSequence, incoming.serverSequence ?: 0),
-                )
+                state.copy(messages = sort(retained + merged),
+                    lastServerSequence = maxOf(state.lastServerSequence, incoming.serverSequence ?: 0))
             }
-            is MessagingEvent.SendFailed -> state.copy(
-                messages = state.messages.map {
-                    if (it.clientId == event.clientId && it.state == DeliveryState.PENDING) it.copy(state = DeliveryState.FAILED) else it
-                },
-            )
+            is MessagingEvent.SendFailed -> state.copy(messages = state.messages.map {
+                if (it.clientId == event.clientId && it.state == DeliveryState.PENDING) it.copy(state = DeliveryState.FAILED) else it
+            })
             is MessagingEvent.TypingChanged -> state.copy(
                 typingUserIds = if (event.typing) state.typingUserIds + event.userId else state.typingUserIds - event.userId,
             )
