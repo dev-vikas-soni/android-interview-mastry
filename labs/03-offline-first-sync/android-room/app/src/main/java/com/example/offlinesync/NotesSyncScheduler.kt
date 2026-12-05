@@ -10,7 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
-/** One unique drain chain per account prevents concurrent one-time sync workers for that account. */
+/** APPEND_OR_REPLACE serializes drains and does not drop an enqueue arriving during an active drain. */
 object NotesSyncScheduler {
     private fun accountWorkName(accountId: String) = "notes-outbox:$accountId"
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -23,7 +23,7 @@ object NotesSyncScheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            accountWorkName(accountId), ExistingWorkPolicy.KEEP, request,
+            accountWorkName(accountId), ExistingWorkPolicy.APPEND_OR_REPLACE, request,
         )
     }
 }
