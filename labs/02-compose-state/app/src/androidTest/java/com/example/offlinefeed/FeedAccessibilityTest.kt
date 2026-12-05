@@ -1,0 +1,33 @@
+package com.example.offlinefeed
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.fetchSemanticsNodes
+import org.junit.Rule
+import org.junit.Test
+import org.junit.Assert.assertTrue
+
+class FeedAccessibilityTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test fun primaryScreenAndSearchHaveAccessibleLabels() {
+        compose.onNodeWithText("Offline-first feed").assertIsDisplayed()
+        compose.onNodeWithText("Search post titles").assertIsDisplayed()
+        compose.onNodeWithText("Refresh").assertIsDisplayed()
+    }
+
+    @Test fun visibleClickTargetsExposeReadableTextOrDescription() {
+        compose.waitForIdle()
+        val clickable = compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue("Expected at least one interactive control", clickable.isNotEmpty())
+        clickable.forEach { node ->
+            val hasText = node.config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
+            val hasDescription = node.config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true
+            assertTrue("Clickable node must expose text or contentDescription: $node", hasText || hasDescription)
+        }
+    }
+}
