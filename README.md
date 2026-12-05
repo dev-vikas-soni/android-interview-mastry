@@ -27,6 +27,12 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 | Production ownership | [Incident response and SLOs](15-production-ownership/README.md) |
 | Staff-level scenarios | [Scenario practice framework](16-staff-engineer-scenarios/README.md) |
 
+## Hands-on practice and mock interviews
+
+- [Five focused engineering labs](labs/README.md) cover coroutine ownership, Compose state, offline-first synchronization, Gradle convention plugins, and KMP boundaries. They include acceptance criteria and interview probes; complete them in the relevant toolchain.
+- [Four timed mock interview rounds](interview-rounds/README.md) cover Kotlin/Android, Compose/architecture, KMP/SDK/build engineering, and Staff leadership/production ownership.
+- A [GitHub Actions workflow](.github/workflows/markdown-links.yml) checks relative Markdown and local image references on pushes and pull requests. A green workflow run is the evidence of validation; adding the workflow alone is not a passing check.
+
 ## How to use this repository
 
 1. Follow the [roadmap](ROADMAP.md) and [progress tracker](PROGRESS.md).
