@@ -3,37 +3,36 @@
 Last updated: 2026-12-05
 
 ## Repository setup
-
 - [x] Verify GitHub access and write permissions.
 - [x] Confirm repository was empty and default branch is main.
 - [x] Establish syllabus, navigation, and resource standards.
-- [x] Add first-pass topic coverage across core Android, Compose, architecture, KMP, Gradle, quality, SDK, AI, security, leadership, and production.
-- [ ] Deepen remaining topics and add focused interview question banks.
-- [ ] Recheck external links and version-sensitive guidance during maintenance.
+- [x] Add first-pass notes across core Android, Compose, architecture, KMP, Gradle, quality, SDK, AI, security, leadership, and production.
+- [x] Add topic landing pages and cross-links for the full syllabus.
+- [ ] Expand remaining topics with implementation labs and deeper interview question banks.
+- [ ] Periodically recheck external links and version-sensitive guidance.
 
 ## Topic status
 
 | Topic | Status | Current coverage |
 |---|---|---|
-| Kotlin advanced | In progress | Landing page; detailed language/runtime notes pending |
+| Kotlin advanced | In progress | Type system, generics, inline/value classes, JVM interop |
 | Coroutines & Flow | In progress | Structured concurrency, Flow, lifecycle, tests, scenarios |
 | Android internals | In progress | Process/task lifecycle, background work, scenarios |
 | Jetpack Compose | In progress | State, recomposition, stability, performance, testing |
-| Architecture & system design | In progress | Boundaries, offline-first, case studies |
-| Modularization | Planned | Dedicated guide pending |
-| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing and SDK |
-| Performance | Planned | Dedicated profiling guide pending |
+| Architecture & system design | In progress | Boundaries, offline-first, system design cases |
+| Modularization | In progress | Module graph, API boundaries, migration scenarios |
+| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing, SDK, build/release |
+| Performance | In progress | Profiling, startup, memory, jank |
 | Quality & testing | In progress | Test strategy, release quality, observability |
 | Build & Gradle | In progress | Lifecycle, caches, convention plugins, CI |
-| SDK development | In progress | API design and compatibility |
+| SDK development | In progress | API design, compatibility, distribution |
 | LLM & AI mobile | In progress | Streaming, tool calling, RAG, agent/MCP boundaries |
-| Security | In progress | Mobile threat modeling |
-| Leadership & ownership | In progress | Behavioral scenarios |
+| Security | In progress | Threat modeling, auth, storage, network |
+| Leadership & ownership | In progress | Behavioral scenarios and decision-making |
 | Production ownership | In progress | Incident response and SLOs |
-| Staff scenarios | In progress | Scenario bank and answer framework |
+| Staff scenarios | In progress | Scenario bank, strategy, decision framework |
 
 ## Definition of done
-
 - [ ] Topic landing page and navigation.
 - [ ] Accurate fundamentals and implementation-level explanation.
 - [ ] Useful diagram where a flow or boundary exists.
