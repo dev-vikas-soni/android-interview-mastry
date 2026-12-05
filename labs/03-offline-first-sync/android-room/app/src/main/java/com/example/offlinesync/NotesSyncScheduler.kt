@@ -9,10 +9,15 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
+import java.security.MessageDigest
 
 /** APPEND_OR_REPLACE serializes drains and does not drop an enqueue arriving during an active drain. */
 object NotesSyncScheduler {
-    private fun accountWorkName(accountId: String) = "notes-outbox:$accountId"
+    private fun accountWorkName(accountId: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray())
+        val opaqueKey = digest.joinToString("") { "%02x".format(it) }
+        return "notes-outbox:$opaqueKey"
+    }
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     fun enqueueDrain(context: Context, accountId: String) {
