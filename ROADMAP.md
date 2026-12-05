@@ -33,9 +33,12 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Ambiguous decisions, reversibility, stakeholder communication.
 - [ ] Behavioral stories with measurable business and engineering outcomes.
 
-## Hands-on labs and mock rounds
+## Interview execution tracks
 
-- [ ] Complete the [coroutine ownership lab](labs/01-coroutine-ownership/README.md) with deterministic cancellation and concurrency tests.
+- [ ] Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover the first ten prompts.
+- [ ] Complete the [mobile system design cases](18-mobile-system-design/README.md) and defend state, consistency, and recovery choices.
+- [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
+- [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests. Android/Compose, offline-first, Gradle plugin, and KMP labs still need executable projects.
 - [ ] Complete the [Compose state lab](labs/02-compose-state/README.md) and capture a Macrobenchmark baseline.
 - [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests.
 - [ ] Build and TestKit-test the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/README.md).
