@@ -6,9 +6,11 @@ Last updated: 2026-12-05
 - [x] Verify GitHub access and write permissions.
 - [x] Confirm repository was empty and default branch is main.
 - [x] Establish syllabus, navigation, and resource standards.
-- [x] Add first-pass notes across core Android, Compose, architecture, KMP, Gradle, quality, SDK, AI, security, leadership, and production.
 - [x] Add topic landing pages and cross-links for the full syllabus.
-- [ ] Expand remaining topics with implementation labs and deeper interview question banks.
+- [x] Add Mermaid flowcharts, sequence diagrams, and original SVG architecture illustrations.
+- [x] Add selected video resources from official Android and Kotlin/JetBrains channels.
+- [x] Add implementation notes and scenario material across the core syllabus.
+- [ ] Expand remaining topics with deeper implementation labs and question banks.
 - [ ] Periodically recheck external links and version-sensitive guidance.
 
 ## Topic status
@@ -16,12 +18,12 @@ Last updated: 2026-12-05
 | Topic | Status | Current coverage |
 |---|---|---|
 | Kotlin advanced | In progress | Type system, generics, inline/value classes, JVM interop |
-| Coroutines & Flow | In progress | Structured concurrency, Flow, lifecycle, tests, scenarios |
+| Coroutines & Flow | In progress | Structured concurrency, Flow, lifecycle, tests, scenarios, talks |
 | Android internals | In progress | Process/task lifecycle, background work, scenarios |
-| Jetpack Compose | In progress | State, recomposition, stability, performance, testing |
-| Architecture & system design | In progress | Boundaries, offline-first, system design cases |
+| Jetpack Compose | In progress | State, recomposition, stability, performance, testing, talks |
+| Architecture & system design | In progress | Boundaries, offline-first, system design cases, original diagram |
 | Modularization | In progress | Module graph, API boundaries, migration scenarios |
-| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing, SDK, build/release |
+| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing, SDK, build/release, talks, diagram |
 | Performance | In progress | Profiling, startup, memory, jank |
 | Quality & testing | In progress | Test strategy, release quality, observability |
 | Build & Gradle | In progress | Lifecycle, caches, convention plugins, CI |
