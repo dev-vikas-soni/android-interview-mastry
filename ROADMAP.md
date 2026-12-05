@@ -40,17 +40,9 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Complete the timed [Android machine-coding exercises](17-coding-practice/android-machine-coding.md) without relying on the reference app.
 - [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
 - [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
-- [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md); inspect [design notes](labs/02-compose-state/DESIGN-NOTES.md), run JVM tests and install on a device. Instrumentation/UI tests and Macrobenchmark remain follow-up work.
-- [ ] Run the [offline-first sync lab](labs/03-offline-first-sync/RUNNABLE-LAB.md) and review the SQLite transaction, persisted outbox, idempotency replay, retry budget, and conflict tests. Port the proven contract to Room + WorkManager for a full Android implementation.
+- [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md), execute its JVM and Compose instrumentation/accessibility tests, and capture the cold-start Macrobenchmark on a documented device.
+- [ ] Run the [offline-first sync lab](labs/03-offline-first-sync/RUNNABLE-LAB.md) and its [Android Room + WorkManager adapter](labs/03-offline-first-sync/android-room/README.md); explain the remote idempotency contract, account isolation, retry budget, and conflict policy.
 - [ ] Run the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/RUNNABLE-LAB.md), inspect TestKit functional tests and configuration-cache reuse, and extend the supported version matrix.
-- [ ] Run the [KMP boundary lab](labs/05-kmp-boundary/RUNNABLE-LAB.md): JVM tests, Android target compilation, and iOS simulator framework linking; add Swift smoke tests and binary compatibility checks.
-- [ ] Complete all [four mock interview rounds](interview-rounds/README.md), record answers, and score with the rubric.
-
-## Practice loop
-
-1. Explain the concept in 60–90 seconds without notes.
-2. Draw the runtime or architecture flow.
-3. Implement a small example and test edge cases.
-4. Explain at least two alternatives and why you reject one.
-5. Answer a scenario with constraints, rollout, observability, and rollback.
-6. Review one week later using spaced recall.
+- [ ] Run the [KMP boundary lab](labs/05-kmp-boundary/RUNNABLE-LAB.md): JVM/Android API checks, Swift consumer import, iOS simulator framework link, and review the API snapshot before changing public signatures.
+- [ ] Run the [real-time messaging reducer lab](labs/06-realtime-messaging/README.md), then extend it with durable local history, reconnect catch-up, and a Compose UI.
+- [ ] Complete the [recorded five-session Senior/Staff mock loop](interview-rounds/05-recorded-staff-mobile-loop/README.md), store recordings/transcripts privately, and score/re-record weak segments.
