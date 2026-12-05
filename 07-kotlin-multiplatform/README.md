@@ -6,6 +6,9 @@
 - [Testing and SDK engineering](03-testing-and-sdk-engineering.md)
 - [Gradle build and release engineering](04-gradle-build-and-release.md)
 - [Official resources](resources.md)
+- [Videos and talks](videos-and-talks.md)
+
+![KMP sharing boundaries](../assets/diagrams/kmp-sharing-boundaries.svg)
 
 ## Coverage plan
 - KMP fundamentals, source sets, expect/actual, and hierarchy.
