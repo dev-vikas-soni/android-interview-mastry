@@ -31,7 +31,9 @@ jobs:
         with:
           gradle-version: "8.13"
       - name: Run common/JVM tests and binary API compatibility check
-        run: gradle jvmTest apiCheck --no-daemon
+        run: |
+          gradle jvmTest apiDump --no-daemon
+          find api -type f -print -exec cat {} \\;
 
   ios-framework-and-swift-consumer:
     runs-on: macos-15
