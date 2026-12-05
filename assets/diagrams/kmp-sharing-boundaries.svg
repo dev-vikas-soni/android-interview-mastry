@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Kotlin Multiplatform sharing boundaries</title>
+<desc id="desc">Original diagram showing common Kotlin domain and data contracts with Android and iOS platform adapters and native UI.</desc>
+<defs>
+  <style>
+    .common{fill:#eaf2ff;stroke:#315b9a;stroke-width:3;rx:18}
+    .platform{fill:#edf7f3;stroke:#2d6a4f;stroke-width:3;rx:18}
+    .native{fill:#fff4e6;stroke:#bc6c25;stroke-width:3;rx:18}
+    .label{font:600 25px Arial,sans-serif;fill:#172b4d;text-anchor:middle}
+    .sub{font:18px Arial,sans-serif;fill:#34495e;text-anchor:middle}
+    .arrow{stroke:#52677d;stroke-width:4;fill:none;marker-end:url(#arrow)}
+  </style>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#52677d"/></marker>
+</defs>
+<rect width="1200" height="620" fill="#ffffff"/>
+<text x="600" y="55" class="label" font-size="34">Kotlin Multiplatform: share policy, keep native edges</text>
+<rect x="350" y="105" width="500" height="105" class="common"/>
+<text x="600" y="145" class="label">commonMain</text>
+<text x="600" y="178" class="sub">Domain rules · serialization · shared data contracts</text>
+<rect x="90" y="315" width="430" height="110" class="platform"/>
+<text x="305" y="355" class="label">androidMain</text>
+<text x="305" y="388" class="sub">Android adapters · platform DI · Android SDKs</text>
+<rect x="680" y="315" width="430" height="110" class="platform"/>
+<text x="895" y="355" class="label">iosMain</text>
+<text x="895" y="388" class="sub">Native adapters · Objective-C / Swift interop</text>
+<rect x="90" y="485" width="430" height="75" class="native"/>
+<text x="305" y="530" class="label">Android UI / lifecycle</text>
+<rect x="680" y="485" width="430" height="75" class="native"/>
+<text x="895" y="530" class="label">SwiftUI / UIKit / lifecycle</text>
+<path d="M470 210 L305 315 M730 210 L895 315" class="arrow"/>
+<path d="M305 425 V485 M895 425 V485" class="arrow"/>
+<text x="600" y="595" class="sub">KMP is a boundary decision, not a requirement to share every layer.</text>
+</svg>
