@@ -33,6 +33,15 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Ambiguous decisions, reversibility, stakeholder communication.
 - [ ] Behavioral stories with measurable business and engineering outcomes.
 
+## Hands-on labs and mock rounds
+
+- [ ] Complete the [coroutine ownership lab](labs/01-coroutine-ownership/README.md) with deterministic cancellation and concurrency tests.
+- [ ] Complete the [Compose state lab](labs/02-compose-state/README.md) and capture a Macrobenchmark baseline.
+- [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests.
+- [ ] Build and TestKit-test the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/README.md).
+- [ ] Build the [KMP boundary lab](labs/05-kmp-boundary/README.md) on Android/JVM and macOS/iOS.
+- [ ] Complete all [four mock interview rounds](interview-rounds/README.md), record answers, and score with the rubric.
+
 ## Practice loop
 
 1. Explain the concept in 60–90 seconds without notes.
