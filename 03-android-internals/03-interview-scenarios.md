@@ -1,21 +1,29 @@
 # Android Internals — Interview Scenarios
 
-## Scenario 1: Draft disappears after returning from another app
+## 1. Draft disappears after returning from another app
 
-Clarify whether the Activity was recreated, the process killed, the task removed, or user data intentionally discarded. Separate transient UI state from durable draft content. Keep orchestration in ViewModel, reconstruction inputs in saved state, and user-authored draft in persistent storage. Test backgrounding under memory pressure and cold restoration.
+Clarify whether Activity recreation, process death, task removal, or explicit data deletion occurred. Separate transient UI state from durable user-authored content. Keep orchestration in ViewModel, reconstruction inputs in saved state, and important drafts in persistent storage. Test backgrounding under memory pressure and cold restoration.
 
-## Scenario 2: Notification opens the wrong screen on Back
+## 2. Notification opens wrong screen on Back
 
-Inspect notification PendingIntent identity, flags, task stack construction, deep-link destination, and launch mode. Test from launcher, an existing task, and a cold process. Avoid patching with arbitrary launch flags without understanding desired navigation history.
+Inspect PendingIntent identity/request code, flags, task-stack construction, deep-link destination, and launch mode. Test from launcher, an existing task, and cold process. Avoid arbitrary launch flags without defining expected back-stack behavior.
 
-## Scenario 3: Upload stops when user navigates away
+## 3. Upload stops when user navigates away
 
-Clarify required lifetime. A ViewModel coroutine is screen-owned and should cancel when the ViewModel is cleared. If work must persist, model it as durable work with persisted inputs, idempotency, retry, constraints, and visible status.
+Clarify required lifetime. ViewModel coroutine is screen-owned and should cancel when its owner is cleared. If upload must persist, store operation state and use durable work with idempotency, retry, constraints, and user-visible status.
 
-## Scenario 4: App occasionally loses state with no crash
+## 4. State disappears without crash
 
-Check process death and restoration before assuming a memory leak or framework bug. Correlate lifecycle/process events, saved-state payload, persistent writes, and launch source. A missing onDestroy callback is not proof of a platform defect.
+Check process death and restoration before assuming a framework bug. Correlate lifecycle/process events, saved-state payload, durable writes, and launch source. A missing onDestroy callback is not proof of platform failure.
 
-## Evaluation rubric
+## 5. ANR only on low-end devices
 
-Strong answers distinguish Activity lifecycle from process lifetime, state durability from in-memory retention, and persistent work from a long-lived coroutine. They clarify requirements before selecting APIs and include cold-start/process-death tests.
+Capture ANR traces and segment by device/API/app version. Look for synchronous I/O, lock contention, binder calls, main-thread initialization, CPU contention, and excessive startup work. Reproduce on representative hardware; don't rely only on emulator. Add a regression benchmark or watchdog metric for the actual journey.
+
+## 6. Broadcast receiver occasionally misses work
+
+Clarify delivery guarantee and execution window. A receiver is a short callback, not a place for long-running work. Persist intent and schedule durable work when needed. Handle duplicate delivery idempotently and respect modern background restrictions.
+
+## 7. Interview evaluation rubric
+
+Strong answers distinguish Activity lifecycle from process lifetime, saved state from durable data, screen work from persistent work, and callback execution windows from background scheduling. They clarify requirements before selecting APIs and include process-death/cold-start tests.
