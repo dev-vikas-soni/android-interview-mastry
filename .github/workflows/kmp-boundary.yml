@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  jvm-tests:
+  jvm-tests-and-api:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,10 +30,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
-      - name: Run common and JVM tests
-        run: gradle jvmTest --no-daemon
+      - name: Run common/JVM tests and binary API compatibility check
+        run: gradle jvmTest apiCheck --no-daemon
 
-  ios-framework:
+  ios-framework-and-swift-consumer:
     runs-on: macos-15
     defaults:
       run:
@@ -49,6 +49,13 @@ jobs:
           gradle-version: "8.13"
       - name: Link iOS simulator framework
         run: gradle linkDebugFrameworkIosSimulatorArm64 --no-daemon
+      - name: Compile Swift consumer against generated framework
+        run: |
+          swiftc -target arm64-apple-ios13.0-simulator \
+            -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            -F build/bin/iosSimulatorArm64/debugFramework \
+            -framework Shared swift-consumer/SmokeTest.swift \
+            -o /tmp/kmp-swift-smoke
 
   android-target:
     runs-on: ubuntu-latest
