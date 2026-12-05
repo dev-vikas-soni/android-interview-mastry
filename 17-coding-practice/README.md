@@ -42,3 +42,8 @@ For Android-facing exercises, explain lifecycle ownership, dispatcher choice, ma
 | Production judgment | 0–2 | Concurrency, memory, lifecycle, observability |
 
 A Senior-ready performance is consistently 15+/20 with no correctness or cancellation failure. Staff-level performance also explains API design, migration, operational behavior, and cross-team consequences.
+
+
+## Android machine coding
+
+Practice product-shaped timed exercises in [Android machine-coding exercises](android-machine-coding.md): search, offline feed, cart/checkout, and messaging. The offline-first feed has a runnable Compose reference project.
