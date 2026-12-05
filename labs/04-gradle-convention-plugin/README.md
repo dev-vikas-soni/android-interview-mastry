@@ -54,6 +54,10 @@ class KotlinLibraryConventionPluginTest {
 
 Adapt the test fixture and plugin ID to the actual implementation. Add assertions against behavior, not internal implementation details.
 
+## Runnable project
+
+This folder now contains an included-build convention plugin, a sample Kotlin library, and Gradle TestKit functional tests. See [RUNNABLE-LAB.md](RUNNABLE-LAB.md) for commands. CI runs the plugin tests and sample-library tests.
+
 ## Interview probes
 
 - Explain initialization, configuration, and execution phases.
