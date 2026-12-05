@@ -6,7 +6,7 @@ These labs turn interview knowledge into observable engineering behavior. Each l
 
 - JDK 17 or the version required by the selected Android/Kotlin toolchain.
 - Android Studio for Android/Compose labs.
-- Android SDK Platform 35 for the Compose feed app.
+- Android SDK Platform 35 for Android labs.
 - Gradle installed locally or a project wrapper generated with an approved distribution.
 - Xcode on macOS for Apple-target KMP builds.
 
@@ -15,10 +15,11 @@ These labs turn interview knowledge into observable engineering behavior. Each l
 | Lab | Focus | Validation | Current artifact |
 |---|---|---|---|
 | [01 — Coroutine ownership](01-coroutine-ownership/README.md) | Structured concurrency, cancellation, bounded work | kotlinx-coroutines-test | Runnable Kotlin/JVM project; [run instructions](01-coroutine-ownership/RUNNABLE-LAB.md); CI workflow |
-| [02 — Compose state and offline-first feed](02-compose-state/README.md) | Compose, ViewModel, Room source of truth, Retrofit paging, search, offline fallback | JVM ViewModel tests and Android debug build in CI; device/UI tests remain follow-up | Runnable Android application; [run guide](02-compose-state/RUNNABLE-APP.md); [design notes](02-compose-state/DESIGN-NOTES.md); CI workflow |
-| [03 — Offline-first sync](03-offline-first-sync/README.md) | Durable outbox, retry, idempotency, conflict policy | SQLite/JVM tests in CI, including crash window and restart persistence | Runnable SQLite reference implementation; [run guide](03-offline-first-sync/RUNNABLE-LAB.md); Android production adapter remains a follow-up |
-| [04 — Gradle convention plugin](04-gradle-convention-plugin/README.md) | Plugin boundaries, configuration avoidance, TestKit, configuration cache | Gradle TestKit functional tests and sample library build in CI | Runnable included-build plugin, sample library, functional tests; [run guide](04-gradle-convention-plugin/RUNNABLE-LAB.md) |
-| [05 — KMP boundary](05-kmp-boundary/README.md) | commonMain/platform source sets, expect/actual, Swift API design | JVM tests and iOS simulator framework link in CI; Android target command documented | Runnable multiplatform library; [run guide](05-kmp-boundary/RUNNABLE-LAB.md) |
+| [02 — Compose state and offline-first feed](02-compose-state/README.md) | Compose, ViewModel, Room source of truth, Retrofit paging, search, offline fallback | JVM tests, Compose instrumentation/accessibility semantics, cold-start Macrobenchmark | Runnable Android app; [run guide](02-compose-state/RUNNABLE-APP.md); [design notes](02-compose-state/DESIGN-NOTES.md); device CI workflow |
+| [03 — Offline-first sync](03-offline-first-sync/README.md) | Durable outbox, retry, idempotency, conflict policy | SQLite/JVM tests plus Android Room instrumentation | Runnable SQLite reference and [Room + WorkManager Android adapter](03-offline-first-sync/android-room/README.md); separate CI workflows |
+| [04 — Gradle convention plugin](04-gradle-convention-plugin/README.md) | Plugin boundaries, configuration avoidance, TestKit, configuration cache | Gradle TestKit functional tests and sample library build | Runnable included-build plugin, sample library, functional tests; [run guide](04-gradle-convention-plugin/RUNNABLE-LAB.md) |
+| [05 — KMP boundary](05-kmp-boundary/README.md) | commonMain/platform source sets, expect/actual, Swift API design | JVM tests, Android target compile, iOS simulator framework link + Swift consumer compile, binary API check | Runnable multiplatform library; [run guide](05-kmp-boundary/RUNNABLE-LAB.md); API snapshot in `api/` |
+| [06 — Real-time messaging](06-realtime-messaging/README.md) | Optimistic send, ACK/echo races, ordering, deduplication, read/typing state | Kotlin/JVM reducer tests | Runnable pure Kotlin core with deterministic event reducer and test suite |
 
 ## Required lab write-up
 
