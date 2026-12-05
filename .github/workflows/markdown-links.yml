@@ -1,0 +1,43 @@
+name: Markdown link check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate relative Markdown links and local image references
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(".").resolve()
+          failures = []
+          md_files = sorted(root.rglob("*.md"))
+          link_re = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
+          for source in md_files:
+              text = source.read_text(encoding="utf-8")
+              for raw in link_re.findall(text):
+                  target = raw.strip().split()[0].strip("<>")
+                  if not target or target.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                      continue
+                  path_part = target.split("#", 1)[0].split("?", 1)[0]
+                  if not path_part:
+                      continue
+                  candidate = (source.parent / path_part).resolve()
+                  if not candidate.exists():
+                      failures.append(f"{source.relative_to(root)} -> {target}")
+          if failures:
+              print("Broken local Markdown/image references:")
+              print("\n".join(failures))
+              sys.exit(1)
+          print(f"Validated local references in {len(md_files)} Markdown files.")
+          PY
