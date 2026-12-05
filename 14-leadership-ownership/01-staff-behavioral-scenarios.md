@@ -1,34 +1,55 @@
 # Staff Leadership & Ownership — Behavioral Scenarios
 
-## 1. A technical decision is blocked by two teams
+## 1. What Staff interviews evaluate
 
-Clarify each team's incentives, constraints, and decision rights. Establish shared success metrics, identify reversible experiments, document trade-offs, and agree on an owner and decision deadline. Escalate only after making the disagreement and options legible.
+Staff-level behavioral interviews look for leverage beyond personal output: setting direction, making trade-offs visible, aligning teams, managing ambiguity, growing other engineers, and improving systems so good outcomes repeat. Strong stories connect technical choices to customer/business outcomes and explain how other people were enabled.
 
-## 2. A senior engineer is a bottleneck
+Use a concrete story structure: context and stakes → constraints → options → decision → personal actions → team contribution → measurable result → learning. Be precise about what you personally owned without taking credit for the whole team.
 
-Do not simply tell them to delegate. Map which decisions require their context, create decision records and ownership boundaries, pair others into the work, and measure whether decision latency and bus factor improve. Recognize and reward leverage, not gatekeeping.
+## 2. Cross-team disagreement
 
-## 3. Leadership asks for a rewrite
+Clarify the actual disagreement, each team's incentives, constraints, decision rights, and shared customer outcome. Write down options and trade-offs, gather evidence, and propose a reversible experiment when uncertainty is high. Agree on a decision owner and deadline. Escalate only after making the disagreement and consequences legible.
 
-Translate the request into the underlying business outcome. Compare rewrite, incremental migration, and targeted remediation. Quantify opportunity cost, migration risk, parity requirements, and rollback. Recommend a staged path with measurable checkpoints rather than defending the existing system emotionally.
+Follow-up probes: What if the other team rejects your proposal? What data changed your mind? How did you preserve trust? What mechanism prevents the same conflict?
 
-## 4. A deadline conflicts with quality
+## 3. Senior engineer is a bottleneck
 
-Make risk explicit: what can be safely reduced, what is non-negotiable, and what follow-up is funded? Use scope cuts, staged rollout, feature flags, and observability. Do not hide known security or data-integrity risk behind schedule pressure.
+Do not simply tell them to delegate. Identify decisions that depend on their context, document principles/ADRs, pair others into design and review, establish ownership boundaries, and gradually transfer decision rights. Measure decision latency, review queue, bus factor, and team autonomy. Recognize leverage, not gatekeeping.
 
-## 5. A project fails despite good execution
+## 4. Leadership asks for a rewrite
 
-Own the decision and communication. Separate external constraints from mistakes, identify the earliest signal that was missed, explain customer/team impact, and describe the mechanism changed to prevent recurrence. Avoid blame and avoid presenting failure as a disguised success.
+Translate the request into the business outcome behind it. Compare rewrite, incremental migration, and targeted remediation. Quantify parity work, opportunity cost, operational risk, migration time, and rollback. Recommend a staged path with measurable checkpoints. Explain what evidence would justify a rewrite and what would make you stop.
 
-## 6. Story structure
+## 5. Deadline conflicts with quality
 
-Use: context and stakes → constraints → options → decision → personal actions → team contribution → measurable result → learning. Quantify outcomes where truthful. Distinguish what you led from what you implemented yourself.
+Make risk explicit. Identify what can be reduced safely (scope, polish, rollout cohort) and what is non-negotiable (security, data integrity, recoverability). Offer staged delivery, flags, rollback, and funded follow-up. Do not hide known critical risk behind schedule pressure.
 
-## Staff-level signals
+## 6. Project failed despite good execution
 
-- Creates clarity from ambiguity.
-- Influences across boundaries without relying on authority.
-- Raises the capability of other engineers.
-- Connects technical investment to customer/business outcomes.
-- Makes risk and uncertainty explicit.
-- Leaves behind durable mechanisms and ownership.
+Own the decision and communication. Separate external constraints from mistakes, identify the earliest missed signal, explain customer/team impact, and describe the mechanism changed. Avoid blame and avoid presenting failure as a disguised success. Strong candidates can say what they would do differently with hindsight.
+
+## 7. Mentoring and talent development
+
+Describe how you identify a growth opportunity, agree on an outcome, provide context and feedback, delegate meaningful ownership, and create a safe escalation path. Measure increasing independence and scope, not only task completion. Avoid solving the problem for the mentee and calling it mentorship.
+
+## 8. Influence without authority
+
+Build shared understanding using customer evidence, prototypes, operational data, and explicit trade-offs. Adapt communication to engineering, product, design, security, and leadership. Make it possible for others to disagree safely and record the decision even when your preferred option is not selected.
+
+## 9. Interview probes to prepare
+
+- What was the hardest trade-off and what did you reject?
+- Who disagreed and how did you change their mind?
+- What did you personally do versus delegate?
+- What measurable customer or engineering outcome changed?
+- What went wrong and what did you learn?
+- How did the result scale beyond one project?
+- What would your peers say was difficult about working with you?
+
+## 10. Practice lab
+
+Prepare six evidence-backed stories: cross-team influence, ambiguous technical decision, incident leadership, mentoring, failed project, and strategy/migration. For each, write a 2-minute version and a 7-minute deep dive. Include metrics, dissent, trade-offs, and learning. Rehearse follow-up questions rather than memorizing a polished monologue.
+
+## Evaluation rubric
+
+Strong answers demonstrate agency without ego, clarity under ambiguity, measurable impact, healthy conflict, learning, and repeatable mechanisms. Weak answers stay abstract, describe only team activity, blame others, or claim success without evidence.
