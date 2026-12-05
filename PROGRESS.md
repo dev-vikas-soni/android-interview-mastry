@@ -23,6 +23,7 @@ Last updated: 2026-12-05
 
 - Kotlin coding bank: 15 problems with reference implementations for all 15, complexity, contracts, edge cases, and test matrix.
 - Mobile system design: ride-hailing, food delivery, e-commerce, API contracts, data models, sequence diagrams, and explicitly illustrative capacity calculations.
+- Android machine coding: timed search, offline feed, cart/checkout, and messaging exercises with acceptance criteria, failure cases, and a 25-point rubric.
 - Production debugging: ANR, Compose jank, memory growth, retry storms, and stale UI incident drills.
 - Four timed mock rounds with interviewer probes and evaluation rubrics.
 - Core technical chapters across Kotlin, Coroutines/Flow, Android, Compose, architecture, modularization, KMP, performance, testing, Gradle, SDKs, AI, security, leadership, and production ownership.
