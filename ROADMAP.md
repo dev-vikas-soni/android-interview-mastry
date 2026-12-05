@@ -41,7 +41,7 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
 - [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md); inspect [design notes](labs/02-compose-state/DESIGN-NOTES.md), run JVM tests and install on a device. Instrumentation/UI tests and Macrobenchmark remain follow-up work.
 - [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests. The Compose app is a read-cache/pagination example, not a full mutation sync engine.
-- [ ] Build and TestKit-test the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/README.md).
+- [ ] Run the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/RUNNABLE-LAB.md), inspect TestKit functional tests and configuration-cache reuse, and extend the supported version matrix.
 - [ ] Build the [KMP boundary lab](labs/05-kmp-boundary/README.md) on Android/JVM and macOS/iOS.
 - [ ] Complete all [four mock interview rounds](interview-rounds/README.md), record answers, and score with the rubric.
 
