@@ -7,4 +7,3 @@ public final class com/example/shared/Platform_jvmKt {
 	public static final fun platformName ()Ljava/lang/String;
 }
 
-
