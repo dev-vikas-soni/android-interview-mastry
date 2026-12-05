@@ -30,7 +30,9 @@ class FeedViewModelTest {
     @Test
     fun searchIsDebouncedAndRefreshesMatchingQuery() = runTest(dispatcher) {
         val repository = FakeFeedRepository()
+        val store = ViewModelStore()
         val viewModel = FeedViewModel(repository, debounceMillis = 300)
+        store.put("feed", viewModel)
         runCurrent()
 
         viewModel.onQueryChanged("cat")
@@ -41,7 +43,7 @@ class FeedViewModelTest {
         advanceTimeBy(1)
         runCurrent()
         assertEquals(listOf("cat"), repository.refreshedQueries)
-        viewModel.clearForTest()
+        store.clear()
     }
 
     @Test
@@ -49,7 +51,9 @@ class FeedViewModelTest {
         val repository = FakeFeedRepository().apply {
             rows.value = listOf(FeedPost(1, "one", "body"))
         }
+        val store = ViewModelStore()
         val viewModel = FeedViewModel(repository, debounceMillis = 0)
+        store.put("feed", viewModel)
         runCurrent()
         viewModel.loadNextPage()
         viewModel.loadNextPage()
@@ -60,9 +64,6 @@ class FeedViewModelTest {
         viewModel.clearForTest()
     }
 
-    private fun FeedViewModel.clearForTest() {
-        // ViewModelStore owns lifecycle in production; tests use clear through a store.
-    }
 
     private class FakeFeedRepository : FeedRepository {
         val rows = MutableStateFlow<List<FeedPost>>(emptyList())
