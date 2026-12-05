@@ -38,9 +38,9 @@ The sequence below builds from core engineering fluency to specialist depth and 
 - [ ] Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover the first ten prompts.
 - [ ] Complete the [mobile system design cases](18-mobile-system-design/README.md) and defend state, consistency, and recovery choices.
 - [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
-- [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests. Android/Compose, offline-first, Gradle plugin, and KMP labs still need executable projects.
-- [ ] Complete the [Compose state lab](labs/02-compose-state/README.md) and capture a Macrobenchmark baseline.
-- [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests.
+- [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
+- [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md); inspect [design notes](labs/02-compose-state/DESIGN-NOTES.md), run JVM tests and install on a device. Instrumentation/UI tests and Macrobenchmark remain follow-up work.
+- [ ] Complete the [offline-first sync lab](labs/03-offline-first-sync/README.md), including crash-window and idempotency tests. The Compose app is a read-cache/pagination example, not a full mutation sync engine.
 - [ ] Build and TestKit-test the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/README.md).
 - [ ] Build the [KMP boundary lab](labs/05-kmp-boundary/README.md) on Android/JVM and macOS/iOS.
 - [ ] Complete all [four mock interview rounds](interview-rounds/README.md), record answers, and score with the rubric.
