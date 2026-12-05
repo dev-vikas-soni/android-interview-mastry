@@ -139,7 +139,14 @@ class SqliteNoteStore(
             connection.prepareStatement(
                 """
                 SELECT idempotency_key, note_id, title, revision, created_at, attempts
-                FROM outbox WHERE status = 'PENDING'
+                FROM outbox pending
+                WHERE pending.status = 'PENDING'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM outbox blocked
+                    WHERE blocked.note_id = pending.note_id
+                      AND blocked.revision < pending.revision
+                      AND blocked.status IN ('CONFLICT', 'FAILED')
+                  )
                 ORDER BY created_at, revision
                 """.trimIndent()
             ).use { statement ->
