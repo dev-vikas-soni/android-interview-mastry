@@ -5,31 +5,32 @@ Last updated: 2026-12-05
 ## Repository setup
 
 - [x] Verify GitHub access and write permissions.
-- [x] Confirm the repository was empty and default branch is main.
-- [x] Establish syllabus, navigation, and quality/resource standards.
-- [ ] Add topic notes in reviewable increments.
-- [ ] Periodically recheck external links and version-sensitive guidance.
+- [x] Confirm repository was empty and default branch is main.
+- [x] Establish syllabus, navigation, and resource standards.
+- [x] Add first-pass topic coverage across core Android, Compose, architecture, KMP, Gradle, quality, SDK, AI, security, leadership, and production.
+- [ ] Deepen remaining topics and add focused interview question banks.
+- [ ] Recheck external links and version-sensitive guidance during maintenance.
 
 ## Topic status
 
-| Topic | Status |
-|---|---|
-| Kotlin advanced | Planned |
-| Coroutines & Flow | In progress |
-| Android internals | Planned |
-| Jetpack Compose | In progress |
-| Architecture & system design | Planned |
-| Modularization | Planned |
-| Kotlin Multiplatform | In progress |
-| Performance | Planned |
-| Quality & testing | Planned |
-| Build & Gradle | Planned |
-| SDK development | Planned |
-| LLM & AI mobile | Planned |
-| Security | Planned |
-| Leadership & ownership | Planned |
-| Production ownership | Planned |
-| Staff scenarios | Planned |
+| Topic | Status | Current coverage |
+|---|---|---|
+| Kotlin advanced | In progress | Landing page; detailed language/runtime notes pending |
+| Coroutines & Flow | In progress | Structured concurrency, Flow, lifecycle, tests, scenarios |
+| Android internals | In progress | Process/task lifecycle, background work, scenarios |
+| Jetpack Compose | In progress | State, recomposition, stability, performance, testing |
+| Architecture & system design | In progress | Boundaries, offline-first, case studies |
+| Modularization | Planned | Dedicated guide pending |
+| Kotlin Multiplatform | In progress | Source sets, Native/iOS, testing and SDK |
+| Performance | Planned | Dedicated profiling guide pending |
+| Quality & testing | In progress | Test strategy, release quality, observability |
+| Build & Gradle | In progress | Lifecycle, caches, convention plugins, CI |
+| SDK development | In progress | API design and compatibility |
+| LLM & AI mobile | In progress | Streaming, tool calling, RAG, agent/MCP boundaries |
+| Security | In progress | Mobile threat modeling |
+| Leadership & ownership | In progress | Behavioral scenarios |
+| Production ownership | In progress | Incident response and SLOs |
+| Staff scenarios | In progress | Scenario bank and answer framework |
 
 ## Definition of done
 
