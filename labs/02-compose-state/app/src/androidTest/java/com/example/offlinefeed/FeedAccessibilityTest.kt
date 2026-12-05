@@ -6,10 +6,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.fetchSemanticsNodes
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.Assert.assertTrue
 
 class FeedAccessibilityTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
