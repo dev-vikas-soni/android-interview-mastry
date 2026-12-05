@@ -138,6 +138,20 @@ class SqliteNoteStoreTest {
     }
 
     @Test
+    fun unresolvedConflictBlocksLaterRevisionForSameNote() = runBlocking {
+        val store = store()
+        store.create("n1", "Before")
+        val first = store.renameOffline("n1", "First", 100L)
+        store.renameOffline("n1", "Second", 200L)
+
+        store.markConflict(first.idempotencyKey, "Server value", 9L)
+
+        assertTrue(store.pendingMutations().isEmpty())
+        assertEquals("Second", store.note("n1")?.title)
+        assertEquals(SyncState.CONFLICT, store.note("n1")?.syncState)
+    }
+
+    @Test
     fun failedLocalTransactionDoesNotCreateOrphanOutboxEntry() = runBlocking {
         val store = store()
         val result = runCatching { store.renameOffline("missing", "Edit", 100L) }
