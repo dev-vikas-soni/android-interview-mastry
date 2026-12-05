@@ -2,37 +2,60 @@
 
 ## 1. Define user-centric indicators
 
-An SLI measures a service or user journey. An SLO is a target for that indicator over a time window. An error budget represents tolerated unreliability under that target. For mobile, choose indicators that reflect user outcomes: successful login, payment completion, feed availability, startup latency, or crash-free sessions.
+An SLI measures a user journey or service property. An SLO is a target for that indicator over a time window. An error budget represents tolerated unreliability implied by the target. For mobile, choose user outcomes such as successful login, checkout completion, sync freshness, startup latency, or crash/ANR rate.
 
-Do not choose a metric only because it is easy to collect. Define numerator, denominator, exclusions, cohort, and aggregation window.
+Define numerator, denominator, eligible population, exclusions, cohort, aggregation window, and data source. A metric that excludes offline users or old app versions may look healthy while users still experience failure.
 
-## 2. Incident roles
+## 2. Incident roles and severity
 
-For a significant incident, make roles explicit: incident lead, technical investigation, communications, and customer/support liaison. One person may cover multiple roles in a small incident, but the responsibilities still need an owner.
+For significant incidents, assign incident lead, technical investigation, communications, and customer/support liaison. In a small incident one person may cover multiple roles, but responsibilities must be explicit. Severity should reflect customer impact, data/security exposure, scope, and duration—not organizational visibility.
 
 ## 3. Mitigation before root cause
 
-~~~mermaid
+```mermaid
 flowchart TD
-    A[Signal detected] --> B[Confirm impact and scope]
-    B --> C[Declare severity and assign roles]
-    C --> D[Choose safest mitigation]
-    D --> E[Verify user recovery]
-    E --> F[Continue investigation]
-    F --> G[Root cause and contributing factors]
-    G --> H[Prioritized prevention actions]
-~~~
+ A[Signal detected] --> B[Confirm impact and scope]
+ B --> C[Declare severity and assign roles]
+ C --> D[Choose safest mitigation]
+ D --> E[Verify user recovery]
+ E --> F[Investigate causes]
+ F --> G[Prioritized prevention actions]
+```
 
-Mitigation may be disabling a feature, halting rollout, rolling back, routing traffic, or restoring a dependency. Choose the lowest-risk action that reduces customer impact.
+Mitigation may be halting rollout, rolling back, disabling a feature, routing traffic, or restoring a dependency. Choose the lowest-risk action that reduces customer impact. Do not delay mitigation while seeking a perfect root-cause explanation.
 
-## 4. Mobile-specific incident dimensions
+## 4. Mobile-specific dimensions
 
-Segment by app version, OS/API, device class, network, geography, account cohort, and rollout percentage where privacy permits. A release may harm only a subset of devices. Compare crash, ANR, startup, API error, and business completion signals.
+Segment by app version, OS/API, device class, network, geography, account cohort, and rollout percentage where privacy permits. A release may harm a narrow device cohort while aggregate crash-free metrics remain green. Correlate client and backend signals with request IDs and release metadata.
 
-## 5. Post-incident actions
+## 5. Error budgets
 
-Prioritize actions that reduce recurrence or improve detection: safer rollout, stronger contract tests, better dashboards, automated rollback, schema compatibility, or improved runbooks. Every action needs an owner, priority, and due date. Track completion and verify effectiveness.
+Use error-budget burn to decide whether release velocity or risky changes should pause. Define policy before the incident: who can halt releases, what constitutes budget exhaustion, and what work takes priority. Avoid treating the budget as a punitive score; it is a decision mechanism for balancing reliability and feature work.
 
-## Interview prompt
+## 6. Communication
 
-**A staged release shows a crash spike for one device cohort.** Confirm whether the signal is statistically meaningful, identify affected versions/devices, halt expansion, assess rollback or remote mitigation, communicate impact, and preserve crash artifacts. After recovery, reproduce the device/API condition, add regression coverage, and improve cohort-specific release gates.
+Provide concise updates: known impact, affected cohorts, mitigation in progress, next update time, and what users should do. Separate confirmed facts from hypotheses. After mitigation, communicate recovery evidence and remaining risk.
+
+## 7. Post-incident learning
+
+Record impact, timeline, detection gaps, contributing conditions, mitigation, what worked, what failed, and prioritized actions with owners/dates. Focus on system conditions rather than individual blame. Track action completion and effectiveness; a postmortem that produces only documentation is not prevention.
+
+## 8. Interview questions and answer signals
+
+- **What is an SLO?** A target for an SLI over a defined population/window.
+- **How choose severity?** Customer impact, scope, duration, data/security risk.
+- **Why mitigate before root cause?** Restore customer outcomes while preserving evidence for investigation.
+- **What makes a useful postmortem?** Contributing factors, detection gaps, owned systemic actions.
+- **How use error budgets?** Explicit release/priority policy based on reliability burn.
+
+## 9. Staff scenario
+
+A release causes elevated ANRs on one Android version/device family, while aggregate crash metrics remain normal. Segment, halt rollout expansion, identify affected path, mitigate via rollback/flag, and verify recovery. Then add cohort-aware alerts and release gates for responsiveness. Explain how you coordinate app, backend, QA, and support teams.
+
+## 10. Practice lab
+
+Run a tabletop incident: a staged release causes login loops for a subset of users. Write severity, roles, first 15-minute actions, customer update, rollback criteria, verification metrics, and postmortem actions. Include a privacy-safe way to correlate affected sessions.
+
+## References
+- [Android vitals](https://developer.android.com/topic/performance/vitals)
+- [Google SRE Workbook: SLOs](https://sre.google/workbook/implementing-slos/)
