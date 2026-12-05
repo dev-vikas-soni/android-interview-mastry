@@ -6,6 +6,7 @@ These rounds are designed for 45–60 minute interviews. Speak answers aloud, dr
 - [Round 2 — Compose, architecture, and offline-first](02-compose-architecture-offline.md)
 - [Round 3 — KMP, SDKs, and build engineering](03-kmp-sdk-build.md)
 - [Round 4 — Staff leadership and production ownership](04-staff-leadership-production.md)
+- [Recorded five-session Senior/Staff mobile loop](05-recorded-staff-mobile-loop/README.md) — timed prompts, local recording protocol, transcript template, scorecard, and re-record plan.
 
 ## Scoring rubric
 
