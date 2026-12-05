@@ -1,5 +1,7 @@
 # Android Architecture: Data Flow & Boundaries
 
+![Mobile application architecture](../assets/diagrams/mobile-app-architecture.svg)
+
 ## 1. Architecture starts with change boundaries
 
 A useful architecture reduces the cost and risk of change. Layer names alone do not create good architecture. Define ownership of business rules, state, persistence, networking, and platform concerns.
