@@ -29,7 +29,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 ## Interview execution tracks
 
-- [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems, 10 reference implementations, complexity analysis, edge cases, and scoring rubric.
+- [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems, 15 reference implementations, complexity analysis, edge cases, and scoring rubric.
 - [Mobile system design cases](18-mobile-system-design/README.md) — ride-hailing, food delivery, and e-commerce client architecture, state, consistency, failure recovery, and metrics.
 - [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
 - [Hands-on labs](labs/README.md) — five focused engineering labs. The coroutine ownership lab is a standalone Kotlin/JVM Gradle project; the Compose lab is a runnable Android application with Room, Retrofit, debounced search, manual pagination, offline fallback, ViewModel tests, and Android build CI; the Gradle convention plugin lab is a runnable included-build plugin with TestKit and configuration-cache checks; and the KMP lab now has JVM, Android, and iOS targets with common tests and iOS framework CI. The offline-sync lab also includes a runnable SQLite outbox model with idempotency, retry budget, conflict preservation, and crash-window tests.
