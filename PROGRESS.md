@@ -6,7 +6,7 @@ Last updated: 2026-12-05
 
 - Repository: `dev-vikas-soni/android-interview-mastry`
 - Working branch: `main`
-- Current tracked tree: 73 files (71 Markdown, 2 original SVG diagrams).
+- Current tracked tree: approximately 85 files after this expansion (new Markdown labs/interview rounds and one GitHub Actions workflow, in addition to the prior 73 files). Confirm the exact count from the Git tree when auditing.
 - Scope: 16 technical/leadership topic areas plus root navigation and progress documents.
 - All changes in this preparation pass were committed directly to `main`; no feature branch or pull request was used.
 
@@ -48,10 +48,10 @@ The expanded pass covers Kotlin, Coroutines/Flow, Android internals, Compose, ar
 
 ## Remaining quality work
 
-- [ ] Continue adding executable sample projects/labs where a text walkthrough is not enough.
-- [ ] Perform a complete automated relative-link check when the GitHub integration permits a full-tree validation run.
+- [x] Add structured hands-on lab specifications for coroutine ownership, Compose state, offline-first sync, Gradle convention plugins, and KMP boundaries. These are lab briefs/acceptance criteria, not prebuilt runnable projects.
+- [x] Add a GitHub Actions workflow to validate relative Markdown and local image references on pushes and pull requests. [ ] Confirm a successful workflow run before calling the repository link-clean.
 - [ ] Recheck version-sensitive Kotlin, Compose, Android, Gradle, Xcode, and AI platform guidance as toolchains evolve.
-- [ ] Expand question banks with mock interview rounds and follow-up probes based on target role/company level.
+- [x] Add four timed mock interview rounds with follow-up probes and Staff-level scoring criteria.
 
 ## Completion criteria for each deep-dive chapter
 
@@ -60,8 +60,8 @@ The expanded pass covers Kotlin, Coroutines/Flow, Android internals, Compose, ar
 - [x] Failure modes and debugging/testing are addressed.
 - [x] Interview signals and realistic scenarios are included across the core syllabus.
 - [x] Trade-offs and operational ownership are represented.
-- [ ] Hands-on executable exercises and automated validation are complete for every topic.
+- [ ] Runnable sample projects and test suites are complete for every lab/topic; link-check workflow has a confirmed successful run.
 
 ## Important distinction
 
-The content-depth upgrade of the core chapter set is complete for this pass. The repository is not being represented as a fully validated course or executable lab suite: automated link validation, runnable sample projects, expanded mock rounds, and periodic version review remain ongoing quality work.
+The core chapter depth expansion, lab specifications, mock interview rounds, and CI link-check workflow have been added. The lab directories currently contain implementation briefs and acceptance criteria, not complete buildable sample applications. The workflow must run successfully in GitHub Actions before claiming link validation. Periodic version review remains ongoing.
