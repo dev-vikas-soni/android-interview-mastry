@@ -6,7 +6,7 @@
 
 A useful architecture reduces the cost and risk of change. Layer names alone do not create good architecture. Define ownership of business rules, state, persistence, networking, and platform concerns.
 
-~~~mermaid
+```mermaid
 flowchart TD
     UI[UI: Compose or Views] --> VM[Screen state holder]
     VM --> UC[Use case / domain policy]
@@ -20,21 +20,23 @@ flowchart TD
     REPO --> UC
     UC --> VM
     VM --> UI
-~~~
+```
 
-The exact number of layers should follow complexity and team boundaries. Avoid pass-through abstractions with no ownership or substitution value.
+The exact number of layers should follow complexity and team boundaries. Avoid pass-through abstractions with no ownership or substitution value. A layer is justified when it owns policy, isolates a volatile dependency, defines a reusable contract, or gives a team a meaningful boundary. A class that only forwards every method to another class without adding semantics may be accidental complexity.
 
 ## 2. Dependency direction
 
 High-level policy should not depend on low-level transport or storage implementation details. A repository implementation can depend on database and network clients while consumers depend on a stable repository contract.
 
-Dependency inversion is useful when it protects a meaningful boundary, supports multiple implementations, or makes policy testable. It is not a mandate to create an interface for every class.
+Dependency inversion is useful when it protects a meaningful boundary, supports multiple implementations, or makes policy testable. It is not a mandate to create an interface for every class. Keep interfaces at architectural seams rather than mechanically mirroring every implementation.
+
+A useful dependency graph is acyclic. Cycles make build order, testing, ownership, and change impact harder to reason about. Enforce dependency direction with module boundaries and build checks, not only code review conventions. Avoid exposing implementation modules through public API dependencies unless consumers truly need those types.
 
 ## 3. Single source of truth
 
 For observable domain data, choose an authoritative source. In offline-first Android apps, a local database often becomes the source of truth for UI reads; network responses update the database, which then emits a consistent stream to consumers.
 
-~~~mermaid
+```mermaid
 sequenceDiagram
     participant UI
     participant Repo
@@ -47,23 +49,58 @@ sequenceDiagram
     API-->>Repo: response
     Repo->>DB: transactionally upsert
     DB-->>UI: updated state
-~~~
+```
 
-Do not return network data directly to one screen while other screens observe the database unless the inconsistency is intentional and documented.
+Do not return network data directly to one screen while other screens observe the database unless the inconsistency is intentional and documented. Define freshness semantics: stale-while-revalidate, network-first, cache-first, or explicit refresh. A "single source of truth" is a consistency policy, not merely a slogan that every value must live in one database.
 
 ## 4. Repository responsibilities
 
 A repository can expose application data, centralize source-of-truth policy, coordinate local and remote sources, resolve freshness/conflict policy, and translate data-source models into domain-facing models where appropriate.
 
-A data source should focus on one source such as a database, file system, or network API. Keep transport DTOs from leaking into broad UI contracts.
+A data source should focus on one source such as a database, file system, or network API. Keep transport DTOs from leaking into broad UI contracts. Do not turn a repository into a god object: separate repositories by cohesive aggregate/capability and avoid coupling unrelated features through one global repository.
 
-## 5. Error modeling
+Mapping belongs where it protects a boundary. Avoid redundant DTO -> entity -> domain -> UI transformations when they add no semantics, but do not expose server wire models to every consumer merely to save a mapper. Make ownership of caching, invalidation, and synchronization explicit.
 
-Distinguish expected domain outcomes, transient infrastructure failures, permanent configuration/programming failures, and cancellation. Avoid a single Result type that erases actionable semantics across every layer. Model errors at the boundary where the caller can make a meaningful decision.
+## 5. State and error modeling
 
-## 6. Architecture decision record
+A screen state should represent renderable facts, not mirror every repository method. Prefer immutable snapshots with explicit loading/content/empty/error states where those states are mutually exclusive. For complex screens, independent sub-states may be more accurate than one giant sealed state that forces unrelated regions to reload together.
 
-For significant decisions, record context, constraints, options, decision, consequences, migration, and revisit triggers. This creates a durable explanation for future teams and prevents decisions from becoming folklore.
+Distinguish expected domain outcomes, transient infrastructure failures, permanent configuration/programming failures, and cancellation. Avoid a single Result type that erases actionable semantics across every layer. Model errors at the boundary where the caller can make a meaningful decision. Never convert coroutine cancellation into an ordinary failure state.
+
+## 6. Transaction boundaries and consistency
+
+A database transaction protects invariants within the database. It does not make a network call plus local write atomic. For cross-system workflows, use durable operation records, outbox/inbox patterns, idempotency keys, and reconciliation. State the consistency model: strong consistency, eventual consistency, read-your-writes, or best effort. Interviewers expect you to explain what the user sees during partial failure.
+
+## 7. Testing strategy by boundary
+
+- Domain policy: fast unit tests with deterministic fakes.
+- Repository: contract tests for caching, mapping, retry, and source-of-truth rules.
+- Database: migration tests and transaction/invariant tests.
+- Network adapter: serialization and HTTP contract tests.
+- UI state holder: event-to-state transition tests, including cancellation.
+- End-to-end: a small number of critical user journeys.
+
+Prefer fakes when behavior matters and mocks when verifying a narrow interaction contract. Do not test implementation call counts if the architectural contract is about resulting state.
+
+## 8. Architecture decision record
+
+For significant decisions, record context, constraints, options, decision, consequences, migration, and revisit triggers. This creates a durable explanation for future teams and prevents decisions from becoming folklore. Include measurable consequences where possible: build time, crash rate, data freshness, migration cost, or team ownership.
+
+## 9. Interview questions with answer signals
+
+- **Why use a repository?** To own data-source policy and expose a stable application-facing contract, not simply to wrap Retrofit.
+- **Where should mapping happen?** At boundaries where it prevents transport/storage concerns leaking into domain/UI; avoid meaningless mapping layers.
+- **How do you choose a source of truth?** Define consistency/freshness and mutation semantics first; often local DB drives observable UI in offline-first apps.
+- **Should every use case have an interface?** No; introduce abstractions where they protect policy, volatility, substitution, or ownership.
+- **How do you make a multi-system operation reliable?** Durable state machine, idempotent remote operations, outbox/reconciliation, and explicit partial-failure behavior.
+
+## 10. Senior/Staff scenario
+
+Three teams independently implement caching and error mapping for the same customer profile API. Propose a shared data capability without creating a central bottleneck. Define ownership, stable contracts, cache freshness, authorization, schema evolution, observability, and migration. Explain how teams can adopt incrementally and how you will measure reduced duplication and incidents.
+
+## 11. Practice lab
+
+Design a feature with local-first reads and remote refresh. Draw dependency and data-flow graphs. Implement a repository with database/network sources, explicit freshness policy, typed failures, and tests for partial failure. Then introduce an API schema change and show how it is prevented from leaking into UI modules.
 
 ## References
 - [Guide to app architecture](https://developer.android.com/topic/architecture)
