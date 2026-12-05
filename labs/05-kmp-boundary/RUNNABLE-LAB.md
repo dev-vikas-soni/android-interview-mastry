@@ -58,4 +58,4 @@ This is a boundary demonstration, not a complete production KMP SDK. Before ship
 - Framework distribution, signing, XCFramework packaging, versioning, and binary compatibility checks.
 - A tested Kotlin/Gradle/AGP/Xcode matrix.
 
-CI runs common/JVM tests on Linux and links the iOS simulator framework on macOS. Android target compilation can be run with the command above; it is not yet a separate CI job.
+CI runs common/JVM tests and Android target compilation on Linux, and links the iOS simulator framework on macOS.
