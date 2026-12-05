@@ -91,8 +91,12 @@ class ProfileLoaderTest {
             kotlinx.coroutines.awaitCancellation()
         }, parallelism = 2)
 
-        assertFails {
+        var failure: Throwable? = null
+        try {
             loader.loadAll(listOf("blocked", "bad"))
+        } catch (caught: Throwable) {
+            failure = caught
         }
+        assertTrue(failure is IllegalStateException)
     }
 }
