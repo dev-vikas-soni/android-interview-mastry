@@ -1,27 +1,58 @@
 # Mobile Observability & Production Signals
 
-## 1. Define useful signals
+## 1. Instrument journeys, not just crashes
 
-Pair technical indicators with user journey outcomes. Examples include:
-- Crash-free sessions and users.
-- ANR rate and input responsiveness.
-- Cold-start and fully-drawn latency.
-- Critical API success/latency.
-- Login, checkout, upload, and sync completion.
-- Battery/network cost for background workflows.
+Pair technical health with user outcomes. Examples: successful login, checkout completion, upload completion, sync freshness, startup to interactive, and recovery after network loss. Crash-free sessions are necessary but cannot detect stuck loading, auth loops, silent data loss, or inaccessible controls.
 
-## 2. Segment before averaging
+## 2. Metrics and dimensions
 
-Aggregate metrics can hide cohort-specific regressions. Segment by app version, Android API, device model/class, network type, rollout cohort, and geography where appropriate. Apply privacy and data-minimization rules.
+Track crash-free users/sessions, ANR rate, startup distributions, frame/jank metrics, memory pressure, API latency/error rate, sync lag, background work completion, and critical journey success. Segment by app version, OS/API, device class, network type, rollout cohort, and geography where appropriate.
 
-## 3. Correlation
+Choose dimensions that explain differences without exploding cardinality. Do not put user IDs, raw URLs, tokens, or sensitive payloads into metric labels.
 
-Use request/trace identifiers to connect client events with backend spans. Avoid high-cardinality labels that make metrics expensive. Logs should be structured and redacted; traces should preserve useful causality across asynchronous boundaries.
+## 3. Logs and traces
 
-## 4. Alert quality
+Use structured logs with event names, correlation IDs, operation IDs, and bounded metadata. Redact secrets and PII. Trace across asynchronous boundaries by propagating correlation context through repositories, workers, and network calls. Be deliberate about sampling and retention.
 
-Alert on user impact and actionable symptoms, not every noisy metric. Define thresholds, evaluation windows, ownership, runbook, and escalation. Review false positives and missed incidents after each event.
+For offline operations, a stable operation ID lets support connect enqueue, retries, server acknowledgement, and UI state without exposing payload content.
 
-## 5. Interview scenario
+## 4. Alert design
 
-**Crash rate looks normal but support tickets are rising.** Investigate non-crash failures such as stuck loading, auth loops, failed sync, degraded latency, and accessibility regressions. Correlate support taxonomy with telemetry and add a journey-level success indicator rather than relying on crash-free rate alone.
+Alert on user-impacting and actionable symptoms. Every alert needs threshold/window, owner, runbook, and escalation. Review false positives and missed incidents. A dashboard is not an alert, and an alert without an owner is noise.
+
+Use multi-window burn-rate alerts for SLOs where appropriate. Separate telemetry pipeline failures from actual product failures so missing data is not misread as healthy behavior.
+
+## 5. Production debugging workflow
+
+1. Confirm the user-visible symptom and affected time window.
+2. Segment by version, OS, device, network, and rollout.
+3. Compare healthy and affected cohorts.
+4. Correlate client traces with backend/request IDs.
+5. Identify whether failure is crash, ANR, timeout, state inconsistency, or UX stall.
+6. Mitigate and verify recovery.
+7. Add regression instrumentation/test at the missing boundary.
+
+## 6. Privacy and governance
+
+Collect the minimum necessary. Define consent, retention, access, deletion, and regional handling. Avoid recording prompts, message content, credentials, or precise location unless the product has a justified lawful basis and explicit controls. Use sampling and aggregation for diagnostics.
+
+## 7. Interview questions and answer signals
+
+- **Why crash-free is insufficient?** Non-crash failures can break journeys.
+- **How find cohort regressions?** Segment before averaging by app/device/OS/network/release.
+- **What makes logs useful?** Structured, correlated, redacted, and actionable.
+- **How trace offline work?** Stable operation IDs and lifecycle events.
+- **How reduce alert noise?** User-impact thresholds, ownership, runbooks, and review.
+
+## 8. Staff scenario
+
+Support tickets rise while crash rate remains flat. Build a taxonomy of reported failures, instrument journey completion and stuck-state duration, correlate with version/cohort, and prioritize the highest-impact silent failure. Establish a metric owner and an alert/runbook. Explain privacy boundaries.
+
+## 9. Practice lab
+
+Instrument a sample sync journey with enqueue/start/retry/ack/failure events and operation IDs. Create dashboard slices by app version/network/device. Simulate stuck work and a backend outage, then write an actionable alert and runbook.
+
+## References
+- [Android vitals](https://developer.android.com/topic/performance/vitals)
+- [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)
+- [OpenTelemetry](https://opentelemetry.io/docs/)
