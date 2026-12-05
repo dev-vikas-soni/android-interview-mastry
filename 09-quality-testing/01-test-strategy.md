@@ -1,57 +1,81 @@
 # Mobile Test Strategy
 
-## 1. Choose tests by risk and boundary
+## 1. Risk-based test design
 
-| Test type | Best at validating | Typical cost |
+A test strategy should maximize confidence per unit of feedback time. The familiar pyramid is a heuristic, not a fixed ratio. Put deterministic business rules in fast tests, validate real adapters with integration tests, and reserve end-to-end tests for journeys whose cross-system behavior matters.
+
+| Test | Proves | Typical failure caught |
 |---|---|---|
-| Unit | Deterministic business rules and transformations | Low |
-| Integration | Real collaboration across storage/network adapters | Medium |
-| UI/instrumented | User-visible behavior and platform integration | Higher |
-| Contract | Compatibility between independently deployed components | Medium |
-| End-to-end | Critical journey across major system boundaries | High |
-| Macrobenchmark | Performance of representative user journeys | Higher |
-
-A pyramid is a heuristic, not a quota. Add tests where failures are expensive and where the boundary can be validated reliably.
+| Unit | Policy and transformations | Incorrect business rule |
+| Integration | Real adapter collaboration | SQL, serialization, HTTP mapping |
+| Contract | Consumer/provider agreement | Breaking API/schema change |
+| UI/instrumented | User-visible behavior/platform | Navigation, permission, semantics |
+| End-to-end | Critical journey | Wiring and workflow defects |
+| Performance | Timing/resource budget | Startup/jank regression |
 
 ## 2. Test behavior, not implementation
 
-Prefer asserting observable outcomes and public contracts. Excessive mocking of internal collaborators makes refactoring expensive while providing weak confidence. Use fakes for deterministic control and real implementations for integration boundaries where behavior matters.
+Prefer observable outcomes and stable contracts. Excessive mocks of internal collaborators couple tests to implementation and can make a broken system appear correct. Use fakes for deterministic stateful behavior and real implementations for integration boundaries where the behavior itself is under test.
+
+Test invariants, not only examples. For pagination, assert no duplicates or gaps under defined conditions. For money, test rounding/currency rules. For sync, test idempotency and conflict outcomes. Property-based testing is useful when input space is large and invariants can be stated.
 
 ## 3. Determinism
 
-Control sources of nondeterminism: clock and time zone, coroutine dispatchers and virtual time, randomness and generated IDs, network responses and ordering, database state and migrations, device locale/font scale/permissions/API level, and background scheduling/lifecycle transitions.
+Control clock/time zone, coroutine dispatchers and virtual time, random IDs, network responses/order, database state/migrations, locale/font scale/permissions/API level, and background scheduling. Tests should not depend on internet, wall-clock sleeps, shared mutable fixtures, or execution order.
 
-A flaky test signals uncontrolled dependencies, race conditions, or unstable test environment. Quarantine only as temporary containment with an owner and expiry.
+A flaky test often reveals a race or hidden dependency. Quarantine only as temporary containment with an owner and expiry. Track flaky rate and time-to-fix; do not normalize permanent quarantine.
 
-## 4. Release confidence
+## 4. Coroutine and Flow testing
 
-~~~mermaid
+Use kotlinx-coroutines-test with injected dispatchers and a shared TestCoroutineScheduler. Prefer advanceUntilIdle/runCurrent/advanceTimeBy to real delays. For infinite streams, bound collection with take or launch a collector in backgroundScope. Ensure subscription begins before emitting into hot flows.
+
+Test cancellation, exception propagation, retry policy, backpressure/conflation where relevant, and lifecycle stop/restart. Do not assert scheduler implementation details when the contract is emitted state/order.
+
+## 5. Database and migration tests
+
+Test schema migration from every supported historical version or use a defined migration test matrix. Validate data preservation, indexes/constraints, transaction atomicity, and downgrade policy if supported. A test that only creates the latest schema does not prove upgrade safety.
+
+## 6. Contract and API tests
+
+For network clients, validate serialization, required/optional fields, unknown enum values, error mapping, pagination, and backwards compatibility. For SDKs, compile consumer samples and validate public API. For internal module boundaries, architecture tests can enforce forbidden dependencies.
+
+## 7. CI feedback design
+
+Run cheap deterministic checks early; parallelize independent suites; keep critical integration checks mandatory before merge/release. Publish test reports and make failure ownership clear. Optimize the slowest feedback bottleneck based on measured queue and execution time, not by deleting valuable tests.
+
+## 8. Release confidence
+
+```mermaid
 flowchart TD
-    A[Change] --> B[Static checks and unit tests]
-    B --> C[Integration and contract tests]
-    C --> D[UI and critical journey tests]
-    D --> E[Build signed release artifact]
-    E --> F[Internal / staged rollout]
-    F --> G[Monitor crash, ANR, latency, business signals]
-    G --> H{Healthy?}
-    H -->|Yes| I[Expand rollout]
-    H -->|No| J[Halt, rollback or hotfix]
-    J --> K[Root cause and regression test]
-~~~
+ A[Change] --> B[Static checks and unit tests]
+ B --> C[Integration and contract tests]
+ C --> D[UI and critical journey tests]
+ D --> E[Build release artifact]
+ E --> F[Internal / staged rollout]
+ F --> G[Monitor technical and business signals]
+ G --> H{Healthy?}
+ H -->|Yes| I[Expand rollout]
+ H -->|No| J[Halt, rollback or hotfix]
+ J --> K[Root cause and regression test]
+```
 
-## 5. Quality metrics
+## 9. Interview questions and answer signals
 
-Use actionable metrics: crash-free users/sessions, ANR rate, startup and critical interaction latency, release regression and rollback frequency, escaped defect severity, time to detect/mitigate, flaky-test rate, CI feedback time, and critical-journey failure rate.
+- **How many tests should be unit tests?** Choose by risk, speed, and boundary; pyramid is a heuristic.
+- **Why can mocks reduce confidence?** They may validate expected calls while missing real integration behavior.
+- **How test migrations?** Upgrade representative old schemas and assert data/invariants, not just latest schema creation.
+- **How diagnose flaky tests?** Find uncontrolled time, concurrency, shared state, external services, and environment variation.
+- **What belongs in CI?** Fast checks early, critical contract/integration gates, release artifact validation, and actionable ownership.
 
-Segment by app version, device/API, geography, and cohort where privacy permits. Avoid vanity coverage percentages without risk context.
+## 10. Staff scenario
 
-## 6. Interview scenario
+A large app has thousands of tests but production regressions persist. Segment escaped defects by category and identify missing boundaries, flaky suites, and tests that only assert implementation. Add targeted contract/integration tests and production canaries. Measure escaped defect rate and feedback time rather than chasing coverage percentage.
 
-**A team has 8,000 tests but releases still regress.**
+## 11. Practice lab
 
-Inspect test distribution, signal quality, flakiness, environment fidelity, missing integration contracts, release observability, and rollout policy. Map incidents to untested boundaries. Improve the highest-risk gaps first; do not simply demand more unit tests.
+Build a test matrix for an offline-first feature. Include reducer invariants, Flow cancellation, Room migrations, API contract fixtures, UI semantics, process restoration, and a Macrobenchmark journey. Introduce one flaky race and document how you diagnose and eliminate it.
 
 ## References
 - [Android testing fundamentals](https://developer.android.com/training/testing/fundamentals)
-- [Test apps on Android](https://developer.android.com/training/testing)
-- [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
+- [Testing Kotlin coroutines](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
+- [Room migration testing](https://developer.android.com/training/data-storage/room/migrating-db-versions)
