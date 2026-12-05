@@ -5,41 +5,50 @@
 - JDK 17
 - Gradle 8.13
 - Android SDK Platform 35 for Android target compilation
-- macOS with Xcode installed for Apple framework linking
-- Network access to resolve Kotlin and Android Gradle plugins
+- macOS with Xcode installed for Apple framework and Swift consumer validation
 
-## Host/JVM validation
+## Host/JVM and API validation
 
-From this directory:
+```bash
+gradle jvmTest apiCheck --no-daemon
+```
 
-~~~bash
-gradle jvmTest --no-daemon
-~~~
+When intentionally changing the exported Kotlin API, review the diff and update the baseline with:
+
+```bash
+gradle apiDump --no-daemon
+```
+
+Commit the reviewed `api/` snapshot in the same change. Never update the snapshot merely to make CI green.
 
 ## Android target
 
-With Android SDK configured:
-
-~~~bash
+```bash
 gradle compileDebugKotlinAndroid --no-daemon
-~~~
+```
 
-## iOS framework
+## iOS framework and Swift consumer
 
 On macOS:
 
-~~~bash
+```bash
 gradle linkDebugFrameworkIosSimulatorArm64 --no-daemon
-~~~
+swiftc -target arm64-apple-ios13.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  -F build/bin/iosSimulatorArm64/debugFramework \
+  -framework Shared swift-consumer/SmokeTest.swift -o /tmp/kmp-swift-smoke
+```
 
-The framework base name is Shared. A Swift consumer can import the generated framework and call the exported API in the framework's generated module interface. The Kotlin class is intentionally small to keep the Swift-facing surface predictable:
+The Swift consumer imports the generated framework and calls the exported API:
 
-~~~swift
+```swift
 import Shared
 
 let greeting = GreetingService().greet(name: "Ada")
-print(greeting)
-~~~
+precondition(greeting.contains("Ada"))
+```
+
+The framework base name is `Shared`. The Kotlin class is intentionally small to keep the Swift-facing surface predictable.
 
 ## Sharing boundary
 
@@ -48,14 +57,4 @@ print(greeting)
 - JVM, Android, and iOS implementations remain in their respective source sets.
 - The shared API avoids Android/UIKit types and exposes a small String-in/String-out method.
 
-## Production follow-up
-
-This is a boundary demonstration, not a complete production KMP SDK. Before shipping, add:
-- Swift compile/import smoke tests and API snapshot review.
-- Android instrumentation tests and iOS unit tests.
-- Explicit coroutine cancellation/threading contract if suspend APIs are added.
-- Error mapping and nullability policy for Swift.
-- Framework distribution, signing, XCFramework packaging, versioning, and binary compatibility checks.
-- A tested Kotlin/Gradle/AGP/Xcode matrix.
-
-CI runs common/JVM tests and Android target compilation on Linux, and links the iOS simulator framework on macOS.
+This is a boundary and compatibility lab, not a complete production SDK. Add XCFramework packaging/signing, a distribution channel, iOS unit tests, coroutine cancellation/threading contracts for suspend APIs, and a tested Kotlin/Gradle/Xcode matrix before shipping.
