@@ -114,7 +114,7 @@ Examples:
 
 Choose the tool based on the work:
 
-- Use WorkManager for deferrable, guaranteed background work.
+- Use WorkManager for persistent, deferrable work that the system schedules under constraints. It improves execution reliability across process death, but does not guarantee an exact start time or completion under every condition (for example, force-stop and policy restrictions).
 - Use a foreground service only for work that is noticeable to the user and meets current platform rules.
 - Use location updates only while the feature needs them, with the least accuracy that still works.
 - Use exponential backoff with a cap and jitter for retries.
