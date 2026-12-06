@@ -177,3 +177,37 @@ Changing a public property can be a binary compatibility change even if Kotlin c
 - [Kotlin properties](https://kotlinlang.org/docs/properties.html)
 - [Kotlin delegated properties](https://kotlinlang.org/docs/delegated-properties.html)
 - [Kotlin delegation](https://kotlinlang.org/docs/delegation.html)
+
+
+## 11. Senior-level answers and deeper trade-offs
+
+### “Is a Kotlin property a field?”
+
+No. A property is a source-level API consisting of accessors and, when needed, storage. A backing field exists only when the compiler needs storage for that property. A custom getter can compute a value without a field; a delegated property stores or derives its value through a delegate. On the JVM, ordinary properties usually become accessor methods, but annotations such as `@JvmField` deliberately change the Java-facing shape. I inspect bytecode or an API dump when Java/reflection compatibility matters.
+
+### “When exactly does initialization happen?”
+
+The primary constructor establishes constructor parameters first. Then the class body executes property initializers and `init` blocks in textual order. A secondary constructor must delegate to the primary constructor, so it cannot bypass that initialization. During base-class construction, subclass state is not yet initialized; calling an open member can dispatch into a subclass override that reads default or invalid state. I keep constructors deterministic and avoid overridable calls, callbacks, I/O, and lifecycle work.
+
+### “When would you choose lateinit, lazy, or nullable?”
+
+I use `lateinit` only when a non-null mutable reference is guaranteed to be assigned before every read and the lifecycle makes that guarantee auditable. It is not supported for primitive value properties, and it cannot be a `val`. I use `lazy` for a derived value whose first-use computation and retention lifetime are acceptable; I select its synchronization mode from the actual threading contract. I use nullable state when absence is real domain state or when initialization/teardown can legitimately leave the value absent. A nullable property with repeated force-unwrapping is usually a sign that ownership or state modeling is unclear.
+
+### “Why is Fragment binding not a lazy property?”
+
+A Fragment and its View have different lifetimes. The Fragment can remain on the back stack after `onDestroyView`, while a lazy binding caches the first View tree and can retain it after destruction. I create binding in `onViewCreated`, clear it in `onDestroyView`, and collect UI state with `viewLifecycleOwner`. The invariant is that no object outlives the View while retaining a reference to it.
+
+### “What does a delegated property actually generate?”
+
+Conceptually, the compiler creates a delegate storage slot and routes property reads/writes through `getValue` and `setValue`, passing the receiver and property metadata. The exact generated shape is compiler- and optimization-dependent; delegated properties can also use provided-property optimizations in eligible cases. I do not promise a fixed bytecode layout without inspecting the compiler output. For a hot path, I measure allocation and dispatch cost rather than assuming delegation is free.
+
+### “Does interface delegation behave like a decorator that intercepts every call?”
+
+No. `class X(d: I) : I by d` generates forwarding implementations for the interface members. An override in X can customize calls made through X's interface reference, but calls made internally by d to its own members do not route back through X. If interception, ordering, or recursion control is required, I make the wrapper explicit and test the call graph.
+
+## 12. Accuracy notes
+
+- `lateinit` applies to mutable non-null properties with supported reference types; it is not a general replacement for constructor initialization.
+- The default JVM `lazy` mode is synchronized. `PUBLICATION` may run the initializer more than once under races even though one value is published; `NONE` provides no synchronization.
+- A delegate is not inherently reflective. The standard `KProperty` metadata parameter is part of the operator protocol, but compiler optimizations and delegate implementation determine actual runtime overhead.
+- Fragment binding cleanup should happen in `onDestroyView`; clearing the adapter is useful when the adapter or its callbacks retain the View tree, but is not a universal requirement for every adapter.
