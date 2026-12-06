@@ -73,3 +73,14 @@ Create a plugin that validates module metadata. Add a typed extension, task with
 - [Gradle custom plugins](https://docs.gradle.org/current/userguide/custom_plugins.html)
 - [Gradle TestKit](https://docs.gradle.org/current/userguide/test_kit.html)
 - [Lazy configuration](https://docs.gradle.org/current/userguide/lazy_configuration.html)
+
+## Senior-level Gradle plugin answers
+
+### “Why should a plugin avoid doing work during configuration?”
+Configuration should describe the build, not execute expensive external work. Eager file/network/process access harms configuration time and configuration-cache compatibility. Model work as tasks with declared inputs/outputs and use providers/lazy properties.
+
+### “What makes a custom task cacheable?”
+Its outputs must be deterministic from declared inputs, and it must not depend on undeclared environment state, current time or network responses. Annotate inputs/outputs correctly, avoid side effects outside declared outputs, and test cache reuse with Gradle TestKit.
+
+### “How do you test a plugin?”
+Use TestKit with a temporary fixture project and real Gradle invocation. Assert task outcomes, generated files, configuration-cache behavior and build-cache reuse. Unit tests for helper functions do not prove the plugin integrates correctly with Gradle.
