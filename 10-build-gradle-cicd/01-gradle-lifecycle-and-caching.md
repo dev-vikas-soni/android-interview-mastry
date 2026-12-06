@@ -103,3 +103,14 @@ Implement a typed custom task, run twice, change one input, move the checkout di
 - [Build cache](https://docs.gradle.org/current/userguide/build_cache.html)
 - [Configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html)
 - [Lazy configuration](https://docs.gradle.org/current/userguide/lazy_configuration.html)
+
+## Senior-level Gradle answers
+
+### “What is the difference between build cache and configuration cache?”
+Build cache reuses task outputs when declared inputs match. Configuration cache reuses the configured task graph/state for a compatible invocation. They solve different phases and require different correctness constraints. A task with undeclared inputs/outputs can make build-cache reuse incorrect; configuration-time side effects can break configuration cache.
+
+### “Why is configuration avoidance important?”
+It avoids realizing/configuring tasks that are not needed. Use lazy task registration and provider-based wiring rather than eagerly creating tasks or reading values during configuration. Measure configuration time and validate configuration-cache compatibility.
+
+### “Why can a cache make a broken build look green?”
+If task inputs are incomplete or environment state is not modeled, stale outputs may be reused. Correct task input/output declarations and clean-cache CI runs are essential. Cache hits should be reproducible from declared inputs, not accidental machine state.
