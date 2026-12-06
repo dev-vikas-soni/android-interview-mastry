@@ -145,3 +145,16 @@ Score each answer from 1–4:
 | Reflection | No learning | Specific change in future behavior |
 
 A strong Staff candidate does not need a heroic story for every question. They need credible evidence of sound judgement, healthy collaboration, and repeatable impact.
+
+## Answer quality rubric
+
+For every behavioral answer, prepare evidence for:
+- Context and stakes, including customer/business impact.
+- Your actual decision authority and personal contribution.
+- Alternatives considered and rejected.
+- Conflict, uncertainty or failure encountered.
+- Measurable result and how it was measured.
+- What changed in the team/system after the work.
+- What you learned and would do differently.
+
+Avoid invented metrics, generic “we collaborated” summaries, and stories where the only impact is code shipped. Staff-level leverage should be visible in improved decisions, autonomy, reliability or outcomes beyond one implementation.
