@@ -88,3 +88,17 @@ Use this structure:
 - What happens if adoption stalls?
 - Which risk cannot be mitigated by a feature flag?
 - How will you prove the migration improved anything?
+
+## Staff-level answer framework for organization-scale cases
+
+For each scenario, make the decision legible:
+- Customer/business outcome and current failure evidence.
+- System/team boundaries and decision owners.
+- Constraints, non-goals and reversible/irreversible choices.
+- Options considered with operational and migration cost.
+- Smallest experiment that reduces uncertainty.
+- Rollout, rollback and compatibility strategy.
+- Success metrics and leading indicators.
+- Ownership transfer and mechanisms that keep working without you.
+
+A Staff answer is not simply a technically elegant target architecture. It explains how multiple teams move from current state to target state without losing customer outcomes or creating an unowned platform.
