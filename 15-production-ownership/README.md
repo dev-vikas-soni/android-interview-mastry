@@ -1,9 +1,10 @@
 # Production Ownership & Reliability
 
-## Topic map
-- [Incident response, SLOs, and reliability](01-incident-response-and-slos.md)
-- [Observability and mobile vitals](02-observability-and-mobile-vitals.md)
+Shipping an app is not the end of the job. You also need to know whether it works for users, respond when it fails, and stop the same problem from happening again.
 
-## Interview focus
+## Read these chapters
+- [Incidents, response, and SLOs](01-incident-response-and-slos.md)
+- [Monitoring and Android vitals](02-observability-and-mobile-vitals.md)
 
-Explain detection, mitigation, communication, root-cause analysis, and systemic prevention. Use customer-centric indicators and define ownership for corrective actions.
+## A clear incident answer
+Explain how the team noticed the issue, how many users were affected, what you did to reduce the impact, how you found the cause, and how you checked that the fix worked. Then explain what changed in tests, alerts, code, or team process.
