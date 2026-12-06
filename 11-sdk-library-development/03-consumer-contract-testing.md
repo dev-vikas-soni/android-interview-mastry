@@ -103,3 +103,11 @@ Build a small Android library with a Kotlin API, a Java-facing API, and one refl
 - Why should a library have a minified consumer fixture?
 - How do you test callback threading and reentrancy?
 - What should a release pipeline retain for crash diagnosis?
+
+## Senior-level consumer testing answers
+
+### “Why test a published artifact rather than project dependency?”
+Project dependencies and composite builds can substitute local outputs and hide missing metadata, variant attributes, resources, manifest entries or transitive dependencies. A clean consumer that resolves published coordinates validates what users actually receive.
+
+### “What should a contract fixture cover?”
+Kotlin and Java source usage, supported Android variants, transitive dependency resolution, manifest/resources, minified release behavior, documented minimum SDK/JDK, and runtime behavior for callbacks/errors/threading. For KMP, include native compilation and Swift import where promised.
