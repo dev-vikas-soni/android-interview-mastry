@@ -112,3 +112,34 @@ For a library consumed by Android apps:
 - [Kotlin/JVM compiler options](https://kotlinlang.org/docs/compiler-reference.html)
 - [Android app optimization and R8](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization)
 - [D8 and R8](https://developer.android.com/tools)
+
+
+## 12. Senior-level interview answers
+
+### “A Kotlin library compiles, but an already-installed app crashes after the update. How do you investigate?”
+
+I first reproduce with the exact old consumer artifact and the new library, because recompiling the app can hide a binary-compatibility break. I compare public JVM descriptors and generated members with `javap` or an API/binary-compatibility validator. I check removed/renamed methods, property accessor versus field changes, generic bridge methods, visibility, superclass/interface changes, and Java overloads. I separately inspect inline functions and `const val`: their bodies/values may already have been copied into consumer bytecode, so a library update alone does not update those call sites. Finally I inspect R8 mapping/configuration if the failure is release-only, then add a regression fixture that compiles once against the old artifact and runs against the new one where feasible.
+
+### “Does adding a default parameter preserve Java compatibility?”
+
+Not by itself. Kotlin callers can omit the parameter because the compiler emits a synthetic default-argument helper, but Java source does not call that helper as ordinary overload resolution. If Java callers need the shorter call shape, I provide an explicit overload or use `@JvmOverloads` where its generated overload set is appropriate. I compile a Java consumer fixture to prove the intended source API.
+
+### “Are Kotlin value classes allocation-free?”
+
+No blanket guarantee. The compiler can represent a value class using its underlying value in eligible non-null, non-generic contexts, but boxing is required in contexts such as nullable use, generic/interface boundaries, and some reflection/interop paths. Method names may be mangled to avoid JVM signature clashes. I inspect bytecode and profile the actual call path before making allocation claims. For public Java APIs, I consider a conventional facade rather than exposing awkward mangled signatures.
+
+### “Why does reflection fail only in release?”
+
+I compare the minified and non-minified artifacts and inspect the R8 mapping and usage reports. Reflection is a dynamic reachability edge: R8 may not infer that a class/member is looked up by a string or annotation. I verify runtime annotation retention and the exact member names, then add narrow keep rules or replace reflective discovery with generated/explicit registration. A passing debug test does not validate the minified artifact, so the release fixture belongs in CI.
+
+### “What compatibility guarantees do you test for an SDK?”
+
+I separate source, binary, behavioral, and persisted-data compatibility. I keep Kotlin and Java consumer fixtures, a published-artifact integration test, an API/binary compatibility baseline, serialization migration tests, and a minified Android host when reflection or generated code is involved. For KMP SDKs I add platform-specific consumer fixtures; JVM tests do not prove Swift/Objective-C usability. I document toolchain and runtime minimums and treat public inline functions and constants as special because consumers may embed their implementation/value.
+
+## 13. Precision notes
+
+- D8 is the dexer and can perform desugaring; R8 performs shrinking, optimization and obfuscation and also includes dexing in the Android build pipeline. Do not describe every release build as a simple independent “D8 then R8” sequence: AGP task wiring and whether R8 is enabled determine the actual path.
+- JVM method identity is based on the class/interface owner plus the method name and JVM descriptor. Generic type arguments are generally erased, but bridge methods preserve certain overriding relationships after erasure.
+- `@JvmOverloads` creates overloads for trailing parameters with defaults; it does not synthesize every arbitrary combination of omitted parameters.
+- Kotlin's `internal` visibility is not a security boundary. On JVM it is commonly represented using public bytecode members with compiler name mangling/metadata conventions; Java/reflection consumers can still encounter those members.
+- Binary compatibility must be checked against the exact published artifact and consumer toolchain. Source compilation alone is insufficient.
