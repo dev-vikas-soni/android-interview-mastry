@@ -1,5 +1,10 @@
 # Offline-First Architecture & Synchronization
 
+## In simple terms
+
+Offline-first means the app can still show useful data, and sometimes accept changes, when the network is not available. A common design saves data on the phone first and sends changes to the server later. The hard part is handling retries and cases where the phone and server both change the same data.
+
+
 ## 1. Define offline behavior per use case
 
 Offline-first is not a binary checkbox. For each operation, define what can be read offline, whether writes can be accepted offline, the local source of truth, freshness tolerance, conflict behavior, and how the user learns that a write is pending or failed.
