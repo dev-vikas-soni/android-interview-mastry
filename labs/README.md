@@ -20,6 +20,7 @@ These labs turn interview knowledge into observable engineering behavior. Each l
 | [04 — Gradle convention plugin](04-gradle-convention-plugin/README.md) | Plugin boundaries, configuration avoidance, TestKit, configuration cache | Gradle TestKit functional tests and sample library build | Runnable included-build plugin, sample library, functional tests; [run guide](04-gradle-convention-plugin/RUNNABLE-LAB.md) |
 | [05 — KMP boundary](05-kmp-boundary/README.md) | commonMain/platform source sets, expect/actual, Swift API design | JVM tests, Android target compile, iOS simulator framework link + Swift consumer compile, binary API check | Runnable multiplatform library; [run guide](05-kmp-boundary/RUNNABLE-LAB.md); API snapshot in `api/` |
 | [06 — Real-time messaging](06-realtime-messaging/README.md) | Optimistic send, ACK/echo races, ordering, deduplication, read/typing state | Kotlin/JVM reducer tests | Runnable pure Kotlin core with deterministic event reducer and test suite |
+| [07 — Coding practice JVM fixtures](07-coding-practice/README.md) | Compile and test coding solutions 11–15: graph traversal, cursor pagination, rate limiting, URL validation | Kotlin/JVM JUnit 5; GitHub Actions | Runnable fixture with deterministic edge-case tests and CI workflow |
 
 ## Required lab write-up
 
