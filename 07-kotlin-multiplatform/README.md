@@ -1,22 +1,16 @@
-# Kotlin Multiplatform
+# Kotlin Multiplatform (KMP)
 
-## Topic map
+Kotlin Multiplatform lets an app share selected Kotlin code across platforms such as Android and iOS. It does not mean that every screen or every platform feature must be shared. This section explains what can be shared, what should stay native, and how to ship a library that Swift and Android code can use.
+
+## Read these chapters
 - [Source sets and sharing boundaries](01-source-sets-and-boundaries.md)
 - [Kotlin/Native and iOS integration](02-native-and-ios-integration.md)
-- [Testing and SDK engineering](03-testing-and-sdk-engineering.md)
-- [Gradle build and release engineering](04-gradle-build-and-release.md)
-- [Official resources](resources.md)
-- [Videos and talks](videos-and-talks.md)
+- [Testing and SDK development](03-testing-and-sdk-engineering.md)
+- [Gradle builds and releases](04-gradle-build-and-release.md)
+- [Official resources](resources.md) · [Talks and videos](videos-and-talks.md)
 
-![KMP sharing boundaries](../assets/diagrams/kmp-sharing-boundaries.svg)
+## Topics covered
+Source sets, `expect`/`actual`, Kotlin/Native compilation, memory management, Swift and Objective-C interop, framework packaging, Android/iOS integration, testing, API design, versioning, and release automation.
 
-## Coverage plan
-- KMP fundamentals, source sets, expect/actual, and hierarchy.
-- Kotlin/Native compilation, memory management, runtime, GC, and debugging.
-- Objective-C/Swift interoperability, exported APIs, framework packaging, and compatibility.
-- Android/iOS integration, shared networking/persistence/serialization, and testing.
-- SDK design, publication, versioning, documentation, CI for Apple targets, and release automation.
-
-## Architecture decision
-
-KMP is a spectrum, not an all-or-nothing rewrite. Decide which business rules and infrastructure are worth sharing while keeping platform-specific UX and integrations where they provide value. Evaluate team skills, build/release costs, interop friction, test coverage, and ownership.
+## How to discuss a KMP decision
+Explain which code you would share and why. Also explain what stays native, how Swift calls the shared code, how you test both platforms, and what extra build and release work KMP adds.
