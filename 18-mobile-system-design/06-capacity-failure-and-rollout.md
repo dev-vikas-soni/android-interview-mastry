@@ -179,3 +179,14 @@ Specify behavior for offline send, duplicate sends, out-of-order events, multi-d
 ## Practice exercise
 
 Design a mobile feed for 5 million daily active users. State read/write assumptions, calculate average and peak request rates, define pagination and cache strategy, describe offline behavior, and walk through backend outage plus app process death. Then change the assumptions and explain which component becomes the bottleneck first.
+
+## Senior-level capacity and failure answers
+
+### “How do you estimate peak load?”
+Start with active users, actions per user, request fan-out, payload size and peak-to-average ratio. Separate read/write mix, retries and background refresh. Show units and assumptions, then sensitivity-test the largest uncertain inputs.
+
+### “How do you prevent retry amplification?”
+Assign a retry owner, cap attempts and total deadline, add jitter, respect server backoff/rate limits, and make writes idempotent. A timeout is ambiguous; reconcile operation status before creating a new side effect.
+
+### “What is your first degradation strategy?”
+Protect the critical user journey and data integrity. Disable optional expensive work, serve safe cached reads, reduce fan-out and bound queues. Never silently drop durable user writes or claim unacknowledged operations succeeded.
