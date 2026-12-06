@@ -1,19 +1,16 @@
-# Android Performance & Observability
+# Android Performance
 
-## Coverage plan
+Performance work starts with a real user problem and a measurement. Do not guess that a screen is slow because a composable runs often or because a function looks expensive. Measure the user journey, find the slow part, make one change, and measure again.
 
-- Startup: cold/warm/hot definitions, app initialization, baseline profiles.
-- Rendering: frame deadlines, jank, main thread, Compose phases, View rendering.
-- Memory: allocation rate, leaks, heap analysis, bitmap/image pressure, GC.
+## Topics covered
+- App startup: cold, warm, and hot starts; initialization; Baseline Profiles.
+- UI speed: frame time, jank, main-thread work, Compose and View rendering.
+- Memory: allocations, leaks, images, heap analysis, and garbage collection.
 - CPU, battery, network, storage, and background work.
-- Profiling: Perfetto/system traces, Android Studio profilers, Macrobenchmark.
-- Production: Android vitals, crash/ANR, cohort analysis, regression budgets.
+- Tools: Perfetto, Android Studio profilers, and Macrobenchmark.
+- Production signals: Android vitals, crashes, ANRs, and release comparisons.
 
-## Performance method
-
-Measure a user journey, identify the limiting resource, form a hypothesis, change one variable, and benchmark again on representative hardware. Do not optimize from recomposition counts, debug-build timings, or synthetic microbenchmarks alone.
-
-## Starting resources
+## Useful resources
 - [Android performance overview](https://developer.android.com/topic/performance)
 - [App startup time](https://developer.android.com/topic/performance/vitals/launch-time)
 - [Baseline Profiles](https://developer.android.com/topic/performance/baselineprofiles/overview)
