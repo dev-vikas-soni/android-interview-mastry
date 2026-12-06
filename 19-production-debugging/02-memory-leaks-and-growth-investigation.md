@@ -86,3 +86,11 @@ Create a Fragment with a listener and a ViewModel coroutine. Deliberately retain
 - [Android memory management](https://developer.android.com/topic/performance/memory)
 - [Android Studio Memory Profiler](https://developer.android.com/studio/profile/memory-profiler)
 - [LeakCanary](https://square.github.io/leakcanary/)
+
+## Senior-level memory follow-ups
+
+### “Why can PSS grow while the Java heap looks stable?”
+Native allocations, graphics buffers, code mappings, stacks and shared pages contribute to process memory. Inspect native/graphics allocations and process-level metrics in addition to the managed heap. A Java heap dump cannot explain every memory-growth incident.
+
+### “How do you distinguish cache growth from a leak?”
+Measure cache size and eviction behavior, compare retained object paths after repeated journeys, and test whether memory plateaus at the designed bound. A cache can be intentional but still be a bug if its budget is unbounded or inappropriate for low-memory devices.
