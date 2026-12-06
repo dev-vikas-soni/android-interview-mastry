@@ -212,3 +212,14 @@ When asked about packaging or runtime internals, explain it in this order:
 - [DEX format](https://source.android.com/docs/core/runtime/dex-format)
 - [Android Runtime (ART)](https://source.android.com/docs/core/runtime)
 - [bundletool](https://developer.android.com/tools/bundletool)
+
+## Senior-level runtime and packaging answers
+
+### “What happens between Kotlin source and execution on Android?”
+Kotlin/JVM compiles to JVM bytecode, then Android build tooling processes bytecode into DEX and packages resources, manifest and native libraries into APK/AAB artifacts. D8 performs dexing and desugaring; R8 can additionally shrink, optimize and obfuscate when enabled. Exact task wiring depends on AGP configuration, so I inspect the actual variant task graph rather than reciting a fixed pipeline.
+
+### “Why can debug work while release crashes?”
+Release may enable shrinking/obfuscation, resource optimization, different build constants, signing, network security or optimization paths. I compare artifacts, inspect mapping/usage outputs, verify keep rules and reproduce with a minified build. Reflection and generated registration need explicit release validation.
+
+### “Is an AAB installed on a device?”
+The Play delivery pipeline generates device-targeted APKs from the app bundle. An AAB is a publishing format, not the direct install artifact in the usual Play flow. I test generated APK sets and verify splits, ABI, density, language resources and signing.
