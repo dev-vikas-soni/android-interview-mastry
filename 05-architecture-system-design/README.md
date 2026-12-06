@@ -7,6 +7,7 @@ This section teaches you how to design an Android app that can grow without beco
 - [Offline use and data sync](02-offline-first-and-sync.md)
 - [Mobile system design examples](03-system-design-cases.md)
 - [Android design patterns](04-android-design-patterns.md)
+- [Consistency, caching, and resilient data flows](05-consistency-caching-and-resilient-data-flows.md)
 
 ## A simple interview plan
 1. Ask what users need to do and what limits the system has.
