@@ -191,3 +191,14 @@ Test rotation, app restart, process death, no network, and retrying the send act
 - [Tasks and back stack](https://developer.android.com/guide/components/activities/tasks-and-back-stack)
 - [Guide to app architecture](https://developer.android.com/topic/architecture)
 - [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
+
+## Senior-level lifecycle and process answers
+
+### “Does onDestroy always run?”
+No. Process death can terminate the process without giving the app a reliable final lifecycle callback. I persist user-important state continuously or at meaningful transitions, and use saved-state mechanisms for small UI restoration data. onDestroy is cleanup for a lifecycle transition, not a durability guarantee.
+
+### “Is an Activity the same thing as a task?”
+No. An Activity instance participates in a task/back stack, while a task represents a user journey/back-stack grouping managed by the system. Launch modes, Intent flags, document tasks and task affinity affect stack behavior. I reason from the actual launch intent and stack state rather than assuming one Activity equals one task.
+
+### “What belongs in saved instance state?”
+Small, serializable UI restoration state such as selected item, query or navigation position. Large domain objects, bitmaps and durable business operations belong in repositories/databases or other durable storage. Saved state helps restore a UI after system recreation; it is not a database or a guarantee against every form of data loss.
