@@ -1,6 +1,6 @@
-# Android Interview Mastery
+# Android Interview Handbook
 
-A practical Staff-level interview preparation knowledge base for Android and Kotlin engineers. The goal is not memorization: build the depth to explain implementation details, make defensible trade-offs, debug production failures, and lead technical decisions.
+A detailed, implementation-led handbook for Senior, Staff, and Lead Android/Kotlin engineering interviews. It teaches mechanisms—not just topic lists—with worked examples, platform behavior, trade-offs, failure analysis, testing strategies, production scenarios, and interview-quality explanations.
 
 ## Audience
 
