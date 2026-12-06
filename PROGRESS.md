@@ -234,3 +234,22 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 ### Remaining scope
 
 This is still a targeted chapter-by-chapter continuation, not a complete line-by-line audit of all 135 Markdown files. Code snippets outside runnable labs remain examples unless compiled in a dedicated fixture. Continue the review through the remaining Kotlin, Compose, architecture, modularization, KMP, quality, build, SDK, security, AI, leadership and production chapters. Keep platform guarantees distinct from implementation details and recommendations. A new link-check and targeted executable tests are required after each batch of edits.
+
+
+## Further individual chapter review — 2026-12-06
+
+Additional chapter-level work after the first executable-validation pass:
+
+- [Kotlin properties/delegation](01-kotlin-advanced/06-properties-delegation-and-initialization.md): added six senior interview answers and precision notes.
+- [JVM bytecode/compatibility](01-kotlin-advanced/08-jvm-bytecode-and-library-compatibility.md): added binary-compatibility debugging, Java overload, value-class, R8 and SDK release answers.
+- [Compose stability/performance](04-compose/02-stability-and-performance.md): added strong-skipping, stability-contract, derivedStateOf and benchmark model answers.
+- [Android background work](03-android-internals/02-background-work.md): added WorkManager delivery semantics, cancellation, unique work and account-isolation answers.
+- [Kotlin/Native and iOS integration](07-kotlin-multiplatform/02-native-and-ios-integration.md): clarified ARC/GC ownership, Flow cancellation and Swift consumer validation.
+- [KMP Gradle/release](07-kotlin-multiplatform/04-gradle-build-and-release.md): added release-matrix, reproducibility and atomic-promotion guidance.
+- [Mobile test strategy](09-quality-testing/01-test-strategy.md): added senior answers on boundaries, coroutine determinism, migrations and flakiness.
+- [SDK publishing](11-sdk-library-development/02-publishing-and-release-engineering.md): added clean-consumer, R8 and immutable rollback guidance.
+- [Mobile system design cases](05-architecture-system-design/03-system-design-cases.md): added a worked Staff-level offline-upload answer and distributed-systems precision checklist.
+
+The latest link-check runs for the two newest documentation commits were queued/in progress at the time of this update (run IDs 47623803231 and 47623799994); do not claim those runs passed until their final status is observed. Earlier link-check runs for the preceding commits passed.
+
+No new Kotlin/Android compilation is claimed for the added Markdown-only examples. Existing runnable lab CI remains the evidence for executable behavior; broader compilation fixtures for the remaining Markdown code examples are still required.
