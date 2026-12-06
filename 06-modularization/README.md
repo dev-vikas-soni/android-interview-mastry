@@ -1,20 +1,18 @@
 # Android Modularization
 
-## Topic map
+Modularization means splitting an app into smaller parts with clear jobs and clear rules for how they depend on each other. It can help teams work independently and can make builds and tests faster. It can also add extra setup and make changes across modules harder.
+
+## Read these chapters
 - [Module graph and boundaries](01-module-graph-and-boundaries.md)
 - [Modularization interview scenarios](02-modularization-interview-scenarios.md)
-- [Dependency governance](03-dependency-governance.md)
+- [Managing dependencies](03-dependency-governance.md)
 
-Modularization is an organizational and technical boundary strategy. It can improve ownership, build parallelism, reuse, test isolation, and dependency governance—but it also adds Gradle configuration, API design, navigation, and integration overhead.
+## Questions to ask before creating a module
+1. Who owns this module and its public API?
+2. Does this part of the app change independently?
+3. Does the new boundary reduce dependencies, or only move files?
+4. Will builds and tests become easier?
+5. How will we stop unwanted dependencies from being added?
+6. How can we move to this design safely and roll back if needed?
 
-## Decision questions
-1. Which team owns the module and its public API?
-2. What changes independently from the rest of the app?
-3. Does the boundary reduce coupling or merely move files?
-4. Does it improve build/test feedback?
-5. How are dependencies constrained and checked?
-6. What is the migration and rollback plan?
-
-## Resources
-- [Android modularization guide](https://developer.android.com/topic/modularization)
-- [Gradle multi-project builds](https://docs.gradle.org/current/userguide/multi_project_builds.html)
+Resources: [Android modularization guide](https://developer.android.com/topic/modularization) · [Gradle multi-project builds](https://docs.gradle.org/current/userguide/multi_project_builds.html)
