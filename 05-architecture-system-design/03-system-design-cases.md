@@ -93,3 +93,26 @@ Use schema migrations, API versioning, staged rollout, feature flags, backwards-
 6. Migrate a monolithic app to feature modules without freezing delivery.
 
 For every prompt, draw read/write sequence diagrams, list three failure cases, define metrics, and state the first scaling bottleneck.
+
+## 10. Worked Staff answer: design an offline-first upload system
+
+**Clarify the contract.** I ask whether upload must survive process death, whether users can cancel, maximum file size, supported URI sources, account switching, resumability, duplicate semantics, and whether completion must be exact or eventually consistent.
+
+**Model the operation.** Persist an upload record before scheduling: operation ID, account/tenant ID, content URI and permission state, file metadata/checksum, remote session ID, byte progress, retry state and terminal status. Keep large bytes out of WorkManager input. The UI observes the database; it does not own the upload lifetime.
+
+**Execute safely.** A worker claims a bounded amount of work, obtains credentials for the recorded account, creates or resumes a server upload session, streams chunks, and checkpoints acknowledged offsets. Each remote side effect carries a stable idempotency key. A timeout after server acceptance is ambiguous, so retry with the same identity and reconcile status rather than create a new upload.
+
+**Handle failures.** Network loss pauses/retries with backoff; permanent authorization failure stops and surfaces a sign-in/account issue; expired sessions are recreated according to backend semantics; URI permission loss is actionable; logout prevents credentials from crossing accounts. Cancellation is best-effort remote abort plus a durable local state transition, not a promise that already-uploaded bytes vanished.
+
+**Observe and roll out.** Measure enqueue-to-start delay, upload throughput, retry/duplicate rate, resume success, terminal failure, battery/network cost and user cancellation. Roll out behind a flag, compare cohorts, and retain a kill switch that prevents new work without corrupting existing resumable records.
+
+**Trade-offs.** I prefer a database-backed outbox plus WorkManager over a custom always-on service because the work is deferrable and must survive process death. If product requirements later demand immediate continuous transfer with visible progress, I revisit foreground-service eligibility and current platform restrictions.
+
+## 11. System-design precision checklist
+
+- State ordering scope explicitly: global order is rarely necessary; conversation or entity sequence is often sufficient.
+- A client timestamp is not a trusted ordering authority across devices with skewed clocks.
+- Idempotency only works when the receiver stores/enforces the operation key for an appropriate retention period.
+- Retry policy must distinguish transient, permanent and ambiguous outcomes. A timeout is often ambiguous, not proof that the server did nothing.
+- Offline conflict resolution is a product policy (last-write-wins, field merge, server authority, user resolution), not a generic database feature.
+- Capacity estimates should expose assumptions and units. Distinguish peak from average, request count from bytes, and logical events from physical retries.
