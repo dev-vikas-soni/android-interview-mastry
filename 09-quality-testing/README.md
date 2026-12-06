@@ -1,8 +1,12 @@
 # Quality, Testing & Production Confidence
 
-## Topic map
-- [Test strategy](01-test-strategy.md)
-- [Release quality and observability](02-release-quality-and-observability.md)
+This section explains how to choose the right tests and how to know whether an app is safe to release. A good test should catch a real risk and give a result that developers can trust.
 
-## Interview focus
-Choose tests by risk and boundary. Explain determinism, test fidelity, flaky-test handling, rollout gates, and how production signals feed back into test strategy.
+## Read these chapters
+- [Test strategy](01-test-strategy.md)
+- [Release quality and monitoring](02-release-quality-and-observability.md)
+
+## Interview questions
+Which behavior belongs in a unit test, an integration test, or a UI test? How do you make tests reliable? What do you do when a test is flaky? Which checks must pass before release? How do crashes and user reports change your test plan?
+
+Explain the risk each test covers, what it does not cover, and how you would investigate a failure.
