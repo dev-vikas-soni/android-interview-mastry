@@ -109,7 +109,7 @@ A release is not safe because the team feels confident. It is safe when likely f
 Predefined user-impact metrics and thresholds that determine whether to expand, pause or roll back. Include client and backend signals, cohort segmentation, minimum observation time and an explicit decision owner. A rollout percentage alone is not a safety strategy.
 
 ### “When do you roll back versus use a feature flag?”
-Rollback when the artifact itself is unsafe or the regression is broad; disable a feature when the issue is isolated and the flag is reliable. Both need compatibility and data-migration considerations. A flag cannot undo already committed data changes or repair an incompatible persisted schema.
+For mobile clients, distinguish stopping a staged rollout from reverting binaries already installed: app stores generally do not provide an immediate forced downgrade path. Halt expansion, disable a server-controlled feature when safe, roll back backend/configuration independently, or ship a forward fix. Consider persisted-schema compatibility and already-committed data; a flag cannot undo either. For backend services, a binary rollback may be available if schema and protocol compatibility permit it.
 
 ### “What should incident command do?”
 Maintain a shared timeline, assign investigation/mitigation/communications roles, state confirmed impact and hypotheses separately, make decisions explicit, and verify recovery against user outcomes. The incident lead coordinates; they should not become the only person debugging.
