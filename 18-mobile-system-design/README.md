@@ -1,96 +1,56 @@
-# Mobile System Design Case Studies
+# Mobile System Design Practice
 
-Practice mobile architecture, not backend-only whiteboards. Start with user journeys and quality attributes; define client boundaries, APIs, local data ownership, consistency, failure recovery, observability, and rollout.
+These case studies help you design the Android side of a real product. Do not draw only backend boxes. Explain the screens, app modules, local database, network calls, server rules, offline behavior, and what happens when something fails.
 
-## 45-minute structure
+## A 45-minute interview plan
+1. Ask who will use the feature and what they need to do.
+2. Ask about scale, speed, offline use, privacy, and device limits.
+3. Draw the main app parts, server APIs, and how data moves.
+4. Choose one difficult flow and explain its states and failure cases.
+5. Explain how data is stored, refreshed, and kept in sync.
+6. Name the metrics, alerts, release steps, and rollback plan.
+7. Explain which other designs you considered and why you did not choose them.
 
-1. Clarify platforms, scale, geography, latency, offline expectations, privacy, and constraints.
-2. Prioritize user journeys and measurable quality attributes.
-3. Sketch modules, local persistence, network boundary, backend services, and event flow.
-4. Deep dive into one hard path, state machine, consistency, concurrency, and recovery.
-5. Define metrics, alerts, rollout, and kill switches.
-6. Explain rejected alternatives and migration cost.
+## Case 1 — Ride-hailing app
 
-## Case 01 — Ride-hailing client (Uber-style)
+Think about a rider and driver app, live location, battery use, poor network, permission changes, and app process death.
 
-### Clarify
-Rider vs driver app; foreground trip tracking vs background tracking; location freshness and battery budget; poor connectivity; permission revocation; process death; server authority.
+- Keep one owner for trip state and location updates. Do not start GPS collection from every screen that displays a map.
+- Save the latest confirmed trip state and any action that still needs to reach the server.
+- Give each important action, such as accept or cancel, a stable ID so the server can ignore duplicate submissions.
+- After reconnecting, fetch the latest trip state from the server. Do not trust old local events as the final answer.
+- Check location freshness, reconnect success, battery use, and errors during an active trip.
 
-### Client design
-- feature:trip owns trip UI/state machine; domain:trip owns invariants; data:trip coordinates remote and local sources.
-- A location module owns permission-aware collection and platform adaptation.
-- One trip-session owner controls collection based on server trip state. UI collectors do not independently start GPS.
-- Persist last acknowledged trip snapshot and durable command/outbox records. Local prediction is not authoritative.
-- Use foreground execution only when platform policy and visible ongoing work justify it.
+Ask yourself: What if the socket disconnects? What if two devices change the trip? What if the app process is killed?
 
-### Protocol and consistency
-- Location event includes session ID, monotonic sequence, timestamp, coordinates, accuracy, and provider metadata.
-- Commands such as accept/cancel carry idempotency keys; server deduplicates.
-- Push updates state; reconnect fetches authoritative versioned snapshot.
-- Coalesce location updates under pressure; explicitly balance freshness and battery.
+## Case 2 — Food delivery app
 
-### Failure modes
-Permission revoked: stop collection and surface degraded state. Socket lost: bounded reconnect with jitter then resync. Duplicate/out-of-order events: sequence/version checks. Process death: restore snapshot then reconcile before consequential actions. Do not order solely by device wall clock.
+Think about restaurant discovery, search, menu, cart, checkout, and order tracking. Menus, prices, and availability can change while the user is browsing.
 
-### Metrics
-Location age at server, reconciliation latency, reconnect success, battery per active trip, permission-denial rate, active-trip ANR/crash rate, idempotency conflicts.
+- Cache the feed and menu so users can browse faster. Make it clear when cached information may be old.
+- Include search, location, filters, and experiment group in the cache key so unrelated results do not get mixed.
+- Check price, stock, taxes, fees, and offers again on the server during checkout.
+- If a payment request times out, check its status before sending it again. A timeout does not prove that the payment failed.
+- Cancel old page requests when a new search starts so old results do not appear in the new list.
 
-### Probes
-Why not collect GPS in a composable? How avoid duplicate collectors? What if another device changes trip state? What is recovery after process death?
+Check feed load time, scrolling smoothness, search time, stale menu rate, and duplicate order rate.
 
-## Case 02 — Food delivery / restaurant discovery (Zomato-style)
+## Case 3 — E-commerce app
 
-### Clarify
-Feed, search, menu, cart, checkout, order tracking; personalization and experiments; menu freshness; price/availability correctness; low-end performance; payment authority.
+Think about product search, product details, cart, stock, delivery options, checkout, and order history.
 
-### Client design
-- Feed is paginated and cacheable; cache key includes query, location/market, filters, and experiment cohort.
-- Menu/cart have explicit freshness policies. A cart is user intent, not a promise that price or inventory is unchanged.
-- Checkout revalidates price, availability, taxes, fees, and promotions server-side.
-- Image pipeline uses bounded caches, display-sized decoding, request deduplication, and cancellation tied to visible demand.
-- Compose list items use stable IDs and immutable UI models.
+- Product details can often be cached. Price, stock, delivery promise, and checkout approval must be checked by the server.
+- When a guest signs in, merge the guest cart and account cart using clear rules. Do not simply append every item.
+- Save cart changes locally if the product supports offline editing. Clearly show which changes are waiting to sync.
+- If checkout times out, ask the server whether the order was created before trying again.
+- Use gradual releases and a way to turn off a risky feature quickly.
 
-### Protocol and recovery
-- Cursor pagination with opaque cursor and stable sort contract.
-- Menu version/ETag detects stale cart state.
-- Checkout uses idempotency key; ambiguous payment timeout triggers status lookup, not blind resubmission.
-- Refresh racing pagination cancels or versions old generation so stale pages cannot append.
-- Offline browse may use cached content with freshness disclosure; never imply checkout succeeded without server confirmation.
+## What a strong Senior/Staff answer includes
 
-### Metrics
-Feed first-content render, image cache hit, scroll jank, search latency, stale-menu rate, checkout conversion, duplicate order prevention, crash-free sessions.
+A strong answer makes assumptions clear, explains what the phone can decide and what only the server can decide, and walks through failure recovery. It also considers privacy, battery, memory, accessibility, older devices, monitoring, release safety, and team ownership.
 
-### Probes
-How prevent old pages corrupting a refreshed feed? How do experiments affect cache keys? How debug low-end jank?
+A weak answer only lists tools and patterns. Always explain why each part is needed and what happens when it fails.
 
-## Case 03 — E-commerce app (Walmart-style)
+## More detailed examples
 
-### Clarify
-Catalog/search, product detail, cart, inventory, fulfillment, checkout, order history; store-specific inventory; guest/account cart merge; offline behavior; payment security.
-
-### Client design
-- Separate catalog, identity, cart, checkout, fulfillment, and order boundaries.
-- Catalog is read-optimized/cacheable; price, stock, fulfillment promise, and checkout eligibility require server validation.
-- Cart merge is a domain operation with explicit conflict rules, not blind concatenation.
-- Local DB stores durable cart intent and cached catalog. Define which mutations are optimistic, queued, or blocked offline.
-- Analytics is versioned and privacy-reviewed; never include payment secrets.
-
-### State and reliability
-Model checkout as editing → validating → payment pending → confirmed / action required / failed. Idempotency protects repeated submit. On ambiguous timeout, query operation status before retry. Cached availability does not reserve inventory. Use staged rollout and kill switches for risky changes.
-
-### Metrics
-Search success, product availability, cart conflict, checkout conversion, payment ambiguity recovery, order confirmation latency, startup, crash-free users, accessibility defects.
-
-### Probes
-How merge guest and account carts? What is safe offline? How prevent duplicate order if timeout follows server commit?
-
-## Staff-level evaluation signals
-
-Strong candidates make assumptions explicit; separate local responsiveness from server authority; define invariants and recovery; connect mobile architecture to backend contracts and metrics; consider privacy, battery, memory, accessibility, and low-end devices; and explain migration, rollout, and cross-team ownership.
-
-Weak answers list technologies without guarantees, consistency, failure recovery, or a reason each boundary belongs in its layer.
-
-
-## Deeper contract exercises
-
-See [API contracts, data models, sequences, and capacity assumptions](contracts-and-sequences.md) for concrete ride-hailing, food-delivery, and e-commerce examples. The numbers are explicitly illustrative interview assumptions, not company traffic disclosures.
+See [API examples, data models, request sequences, and sample capacity estimates](contracts-and-sequences.md). The numbers there are practice assumptions, not real company traffic figures.
