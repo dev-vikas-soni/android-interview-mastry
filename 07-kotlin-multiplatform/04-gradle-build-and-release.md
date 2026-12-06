@@ -72,3 +72,28 @@ Create CI jobs for common tests, Android tests, Apple target compilation, XCFram
 - [Kotlin/Native overview](https://kotlinlang.org/docs/native-overview.html)
 - [Gradle build cache](https://docs.gradle.org/current/userguide/build_cache.html)
 - [Gradle configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html)
+
+## 10. Senior/Staff release answers
+
+### “Why isn't a green commonTest job enough to call a KMP release ready?”
+
+Common tests validate shared logic on the targets they actually execute; they do not prove native compilation, linking, framework slices, Swift naming, cancellation, or Xcode embedding. I define a target support matrix and require CI coverage for every promised production target. I also build a clean Swift consumer against the produced artifact. If a target is intentionally not validated in a release, I remove it from the support promise rather than silently assuming compatibility.
+
+### “How do you optimize native CI without making it fragile?”
+
+I measure configuration, common compilation, native compilation, linking, framework packaging and consumer build separately. I parallelize independent targets and cache only outputs whose task inputs/toolchain are compatible. I keep cache misses correct and run a clean release validation periodically. I avoid sharing native caches across incompatible Xcode/Kotlin toolchains and do not let a cache hit substitute for an artifact/consumer check.
+
+### “How do you make a release reproducible?”
+
+Pin the Kotlin Gradle plugin, Gradle wrapper, AGP, JDK, Xcode and dependency versions; use dependency verification/locking where appropriate; build from a tagged commit in a clean environment; and record target list, flags, commit SHA, checksums and symbols. Publish immutable coordinates. Reproducibility also requires controlling generated inputs and credentials/signing steps, not merely pinning the compiler.
+
+### “What happens if one target fails after another target's artifact has been published?”
+
+The release pipeline should stage outputs and publish only after all required targets and consumer checks pass. Treat publication as an atomic promotion step as far as the repository supports it. Never overwrite a partially published version with different bytes; abandon that candidate and publish a new version after the complete matrix passes.
+
+## 11. Build-engineering precision
+
+- Configuration cache and build cache solve different problems: configuration cache reuses configured build state; build cache reuses task outputs. Plugin/task correctness and declared inputs/outputs are prerequisites.
+- Native compilation and linking are toolchain-sensitive. Cache keys must include relevant compiler, SDK, architecture and build-mode inputs.
+- A successful XCFramework assembly does not itself prove a consumer app links, embeds, signs, launches, or handles runtime callbacks correctly.
+- Release gates should validate immutable published artifacts from a separate consumer project, not rely only on project dependency substitution.
