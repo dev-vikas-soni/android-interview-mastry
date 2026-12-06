@@ -32,6 +32,17 @@ class MessagingReducerTest {
         assertEquals(DeliveryState.SENT, afterAck.messages.single().state)
     }
 
+    @Test fun clientIdsAreScopedToSenderWhenReconcilingEchoes() {
+        val own = msg("same-client-id")
+        val other = msg("same-client-id", sender = "other", seq = 3)
+        val state = MessagingReducer.reduce(
+            MessagingReducer.reduce(initial, MessagingEvent.SendQueued(own)),
+            MessagingEvent.Incoming(other),
+        )
+        assertEquals(2, state.messages.size)
+        assertEquals(setOf("me", "other"), state.messages.map { it.senderId }.toSet())
+    }
+
     @Test fun duplicateServerEventsAreIgnoredAndMessagesStayOrdered() {
         val one = msg("a", "s1", sender = "other", seq = 1)
         val two = msg("b", "s2", sender = "other", seq = 2)
