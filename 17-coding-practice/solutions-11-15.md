@@ -60,7 +60,7 @@ class SlidingWindowRateLimiter(
 }
 ~~~
 
-O(1) amortized per call, O(active events) memory. In a real implementation remove empty per-key queues after expiry (the snippet's final emptiness check is reached only after an accepted event, so replace it with a cleanup pass or remove the key when the queue is empty before adding). Synchronization makes this instance thread-safe but serializes all keys; consider striped locks or per-key state for high contention. A distributed limiter requires shared atomic state.
+O(1) amortized per call, O(active events) memory. The implementation removes a key as soon as its queue becomes empty after expiry, then creates a fresh queue only when accepting the new event. This bounds retained per-key state for keys that are used again; a production implementation may also need periodic cleanup for keys that never receive another request. Synchronization makes this instance thread-safe but serializes all keys; consider striped locks or per-key state for high contention. A distributed limiter requires shared atomic state.
 
 ## 13. Cursor page accumulator with deduplication
 
