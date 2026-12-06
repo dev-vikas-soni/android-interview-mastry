@@ -1,0 +1,109 @@
+# Binder, Process Death & Memory Pressure
+
+Android apps do not run as one permanent process. The system can stop a process, remote services can die, Binder calls can fail, and memory pressure can reclaim resources. Senior engineers must design around these normal platform behaviors.
+
+## 1. Binder in plain English
+
+Binder is Android's main inter-process communication (IPC) mechanism. A client calls an interface that looks local, but the call crosses a process boundary. The Binder driver and framework route the transaction to the remote process, where the service handles it.
+
+The local-looking API hides distributed-system problems:
+- The remote process may be slow or dead.
+- Data must be marshalled and unmarshalled.
+- Calls can block depending on the API and calling thread.
+- Transactions have finite resource limits.
+- Concurrent calls and callbacks need clear threading rules.
+
+Treat a remote Binder call as an unreliable boundary, not as an ordinary in-memory function call.
+
+## 2. AIDL and generated interfaces
+
+AIDL describes an IPC interface and generates code to marshal arguments, send transactions, and dispatch calls. Binder also underpins many framework services. You do not need AIDL for every IPC use case, but you should recognize the model when integrating services, bound services, or system APIs.
+
+Keep interfaces small. Pass identifiers or compact data instead of large object graphs. Define versioning/compatibility expectations when independent components may update separately.
+
+## 3. Threading and reentrancy
+
+A Binder service can receive calls on Binder-managed threads. Do not assume all incoming calls arrive serially on one thread. Protect shared mutable state or confine it to a single owner. Avoid holding locks while calling back into another process: the callback may re-enter your service and create lock-order problems.
+
+Do not perform long CPU or I/O work on a Binder thread if it can exhaust the service's thread pool. Move expensive work to a bounded executor/coroutine scope and define cancellation and client-disconnect behavior.
+
+## 4. Remote process death
+
+A bound service can disappear because its process crashes or is killed. Clients should handle binder death/disconnection and reconnect only when appropriate. Reconnection must be idempotent; do not accidentally register duplicate listeners or start duplicate operations.
+
+A remote call may fail after the server completed the operation but before the client received the response. This is the same ambiguity seen in network systems. Use operation IDs/idempotency for writes when duplicate execution would be harmful.
+
+## 5. Transaction size and payload design
+
+Binder transactions have finite buffer capacity shared by in-flight transactions. Large Bundles, bitmaps, lists, or serialized graphs can trigger transaction failures. The exact practical limit depends on platform details and concurrent usage; do not design around a hard-coded folklore number.
+
+Pass a URI, file descriptor, database key, or content identifier for large data. Let the receiver load the content through an appropriate permission-controlled mechanism. Keep Intent extras small and versioned.
+
+## 6. Process death is not configuration change
+
+Configuration change usually recreates an Activity while the process remains. Process death removes the process and all in-memory objects. Saved state can help restore small UI state, but it is not a durable database.
+
+Design restoration as:
+1. Persist important user changes before acknowledging them.
+2. Save small navigation/selection inputs where appropriate.
+3. Recreate repositories and dependencies on process start.
+4. Reload from durable storage or backend.
+5. Reconcile pending work and stale authentication.
+6. Restore UI from the current source of truth.
+
+Do not expect a ViewModel, singleton, coroutine, or in-memory cache to survive process death.
+
+## 7. Memory pressure and process importance
+
+Android manages processes according to importance and system resource pressure. Foreground user-visible work is generally more important than cached/background processes, but exact process lifecycle decisions are system-controlled. A background process can be killed without receiving a final callback.
+
+The correct response is not to try to keep every process alive. Persist important state, release reclaimable resources, use supported background work APIs, and make startup/recovery repeatable.
+
+## 8. onTrimMemory and cache behavior
+
+Memory callbacks can provide signals that the app should reduce caches or release resources. Their exact availability and levels vary by Android version and component lifecycle. Treat them as an opportunity to reduce reclaimable memory, not as the only mechanism that makes the app safe.
+
+Caches must already have budgets and eviction policies. A memory callback is a pressure signal, not a substitute for bounded memory use.
+
+## 9. Common failure patterns
+
+- Passing a large Parcelable list in an Intent.
+- Assuming a bound service remains alive forever.
+- Calling a synchronous remote API on the main thread.
+- Holding a lock while making a Binder call.
+- Registering callbacks again after reconnect without unregistering old ones.
+- Storing important state only in a singleton.
+- Starting unbounded background work after process recreation.
+- Treating a process-kill callback as guaranteed cleanup.
+
+## 10. Investigation checklist
+
+When an IPC or process-death bug occurs:
+1. Identify client and server process boundaries.
+2. Capture the exception and both process logs/traces.
+3. Check service connection and binder death events.
+4. Inspect transaction payload size and marshalling cost.
+5. Determine whether the operation may have completed remotely.
+6. Verify idempotency and callback registration cleanup.
+7. Reproduce process kill/restart and remote service death.
+8. Confirm durable state recovery and bounded reconnection.
+
+## 11. Practice lab
+
+Create a bound service with a small request/response contract. Add a client that can disconnect, reconnect, and retry. Simulate server process death during a request. Add operation IDs and ensure reconnect does not duplicate listeners or writes. Add a separate test that attempts to pass an oversized payload, then replace it with a URI/file-based handoff.
+
+## 12. Interview questions
+
+- Why should Binder calls be treated like remote calls?
+- What happens if the remote process dies during a request?
+- Why is retrying a write potentially unsafe?
+- Why should large payloads not be placed in Bundles?
+- What survives Activity recreation? What survives process death?
+- How should an app respond to memory pressure?
+- Why is onDestroy not a reliable persistence point?
+
+## References
+
+- [Android processes and app lifecycle](https://developer.android.com/guide/components/activities/process-lifecycle)
+- [Bound services](https://developer.android.com/develop/background-work/services/bound-services)
+- [AIDL](https://developer.android.com/develop/background-work/services/aidl)
