@@ -199,3 +199,12 @@ For every snippet:
 - [Flow behavior and operators](../02-coroutines-flow/02-flow-semantics.md)
 - [Coroutine interview scenarios](../02-coroutines-flow/05-interview-scenarios.md)
 - [Kotlin functions and collection behavior](../01-kotlin-advanced/03-functions-collections-and-compiler.md)
+
+## Senior-level output-prediction guardrails
+
+- Structured concurrency means parent completion waits for children, but launch does not synchronously wait at the call site.
+- A child failure under a regular Job can cancel siblings; supervisorScope changes sibling cancellation but does not automatically consume exceptions.
+- async starts according to its start mode and parent scope; await observes its result and propagates failure. Do not treat async as a fire-and-forget API.
+- StateFlow is conflated current state; it is not an event history. SharedFlow replay/buffer settings determine what late subscribers observe.
+- Cancellation is cooperative. A non-suspending CPU loop or blocking call can delay cancellation unless it checks or uses an appropriate interruptible bridge.
+- Prefer runTest virtual time for deterministic delay tests. Avoid claiming exact wall-clock durations or thread names from scheduler-dependent examples.
