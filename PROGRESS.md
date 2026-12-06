@@ -1,6 +1,6 @@
 # Progress Tracker
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Repository status
 
@@ -19,6 +19,12 @@ Last updated: 2026-12-05
 | 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed (run 47547290617) |
 | 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; Swift consumer smoke test and Kotlin binary API snapshots/check | JVM tests + API compatibility, Android target compile, iOS simulator framework link, and Swift consumer compile all passed in run 47551307612 |
 | 06 — Real-time messaging | Pure Kotlin reducer for optimistic send, ACK/echo race, duplicate suppression, server ordering, read receipts, typing and connection state | Reducer test suite passed (run 47550261495), including null server-ID edge case |
+
+## External interview article review
+
+- Started a topic-by-topic review of AB nay's public Medium profile and the Android Interview Prep 28-part series.
+- Added [the article review and topic map](research/AB-NAY-ARTICLE-REVIEW.md). This is an audit log, not a claim that every article has been reviewed; parts 6–22 and several standalone posts remain to be checked.
+- Added [Android Runtime, DEX, APK and AAB](03-android-internals/05-runtime-dex-apk-aab.md) in plain English. It covers the build-to-runtime path, DEX, 64K method references, multidex, APK/AAB, D8/R8, desugaring, startup, release-only crashes, exercises, and interview answers.
 
 ## Interview preparation assets
 
