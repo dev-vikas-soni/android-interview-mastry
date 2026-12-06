@@ -1,5 +1,10 @@
 # Gradle Lifecycle & Caching
 
+## In simple terms
+
+A Gradle build has three main stages: it finds the projects, reads the build files and prepares the tasks, then runs the tasks that are needed. Work done while Gradle is preparing the build can slow down every build. Caches help avoid repeating work, but each cache has a different purpose.
+
+
 ## 1. Lifecycle and performance model
 
 ```mermaid
