@@ -24,7 +24,12 @@ These problems prepare you for Android coding interviews. The goal is not to sol
 
 Solutions: [Problems 01–10](solutions-01-10.md) · [Problems 11–15](solutions-11-15.md). Try each problem before reading the solution. Add tests for empty input, duplicates, boundaries, and failures.
 
+## Output-prediction practice
+
+- [Kotlin, Coroutines & Flow output prediction drills](04-kotlin-coroutines-flow-output-prediction.md) — trace coroutine ownership, join/await, failure propagation, StateFlow conflation, combine vs zip, catch, and collectLatest. The answers distinguish guaranteed behavior from scheduler-dependent ordering.
+
 ## Suggested timing
+
 Spend about 5 minutes clarifying the problem, 20–30 minutes coding, 10 minutes testing, and 5 minutes explaining complexity and other options. Say your assumptions out loud. Agree on how nulls, duplicates, ordering, overflow, Unicode, and thread-safety should work before coding.
 
 For Android problems, also explain who owns the work, which thread it uses, what happens when the screen closes, and how you test it without needing a real device.
