@@ -253,3 +253,13 @@ Additional chapter-level work after the first executable-validation pass:
 The latest link-check runs for the two newest documentation commits were queued/in progress at the time of this update (run IDs 47623803231 and 47623799994); do not claim those runs passed until their final status is observed. Earlier link-check runs for the preceding commits passed.
 
 No new Kotlin/Android compilation is claimed for the added Markdown-only examples. Existing runnable lab CI remains the evidence for executable behavior; broader compilation fixtures for the remaining Markdown code examples are still required.
+
+
+## Security, AI, leadership and incident ownership review — 2026-12-06
+
+- [Authentication, storage and network security](13-security/02-authentication-storage-and-network.md): added precise Keystore-vs-data-encryption explanation, token refresh race handling, certificate-pinning trade-offs, backend authorization and logout/offline-work answers.
+- [Agent safety and evaluation](12-llm-ai-mobile/02-agent-safety-and-evaluation.md): added prompt-injection defense beyond system prompts, idempotent side effects, deterministic-vs-model evaluation boundaries, rollout evaluation and mobile interruption answers.
+- [Staff behavioral scenarios](14-leadership-ownership/01-staff-behavioral-scenarios.md): added answer patterns for disagreement with leadership, mentoring outcomes, project misses and leverage beyond individual coding.
+- [Incident response and SLOs](15-production-ownership/01-incident-response-and-slos.md): added mitigation-first, mobile SLI, error-budget and postmortem answers; clarified SLI/SLO/SLA distinctions.
+
+These are documentation-level editorial improvements. No security penetration test, live model evaluation, incident exercise, or executable code validation is implied by these chapter edits.
