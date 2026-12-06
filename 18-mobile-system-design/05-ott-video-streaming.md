@@ -251,3 +251,11 @@ Correlate player state, buffer duration, segment request latency/errors, CDN/reg
 
 ### “What does offline download require?”
 Durable download state, storage budgeting, encryption/DRM policy, license expiry, resumable segments, account/device authorization and cleanup. A downloaded file is not automatically playable offline if its license or metadata is unavailable.
+
+## 12. Playback architecture interview drills
+
+### “Should the Activity own the player?”
+Usually not when playback must survive configuration changes, navigation or continue in the background. Define a playback/session owner with an explicit lifecycle, often coordinated through MediaSession and a service for background playback. The UI binds to player/session state and releases its view/controller resources independently. The exact owner depends on product requirements; do not keep a player alive after the user-visible session has ended.
+
+### “Why isn't buffering duration enough to diagnose rebuffering?”
+A buffer can be depleted because of segment download latency, CDN errors, throughput estimation, decoder/rendering stalls, DRM/license work or app scheduling. Correlate player analytics with segment requests, selected representation, buffer health, decoder state and network changes. Distinguish a network stall from a renderer stall before tuning ABR.
