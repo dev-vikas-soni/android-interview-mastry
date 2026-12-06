@@ -1,125 +1,188 @@
-# Android Process, Task & Lifecycle — Deep Dive
+# Android Process, Task & Lifecycle
 
-This topic distinguishes engineers who know lifecycle callback names from engineers who understand Android's process model. The central idea is that UI instance lifetime, task lifetime, process lifetime, and durable-data lifetime are separate systems. Bugs appear when code assumes one lifetime implies another.
+## Start with the simple idea
 
-## 1. The four lifetimes
+An Android screen, the app process, and the data saved by the app do not all live for the same amount of time.
 
-| Lifetime | Owner | Typical end condition | Suitable responsibility |
-|---|---|---|---|
-| Composition / View tree | UI runtime and owner | Content leaves composition or view is destroyed | Rendering and ephemeral UI state |
-| Activity / screen instance | Android component manager | Finish, configuration recreation, task behavior, process death | Window, input, transient coordination |
-| Process | Android/Linux process management | Reclaim, crash, force-stop, update, explicit kill | In-memory caches and active execution |
-| Durable data | Database, files, DataStore, backend | Explicit deletion, corruption, retention policy | Business state that must outlive execution |
+For example, rotating the phone can recreate an Activity while the app process stays alive. Android can also close the whole app process when the app is in the background. If that happens, everything that was only in memory is lost.
 
-A task is a navigation construct: a stack of Activity records associated with a user journey. A task is not a process. Multiple tasks can be hosted by one process, and Android can recreate a process to restore a task after the original process disappears.
+So the main rule is:
 
-**Interview-quality framing:** I do not treat onStop, onDestroy, or a ViewModel as a persistence boundary. I identify which state must survive each failure boundary, persist it at the correct layer, and make screen reconstruction repeatable.
+**Save important data before the app is closed. Do not depend on a screen or a ViewModel to keep important data safe.**
 
-## 2. Configuration recreation versus process death
+## 1. Know what can go away
 
-During a configuration change, Android may destroy and recreate the Activity instance. The old window and view hierarchy are replaced. A ViewModel can remain available because the relevant ViewModelStore is retained across that recreation. Activity fields, view references, bindings, and objects tied to the old instance must still be discarded. Retaining an Activity or View in a ViewModel can leak the old instance.
-
-Process death is fundamentally different. The entire heap disappears: Activities, Compose runtime objects, ViewModels, coroutine scopes, in-flight requests, singleton objects, and in-memory caches. There is no guarantee that lifecycle callbacks run as a final cleanup opportunity. If the user returns to the task, Android may create a new process and reconstruct the Activity stack. Saved-state mechanisms can restore limited UI reconstruction inputs; domain data must be loaded from durable storage or a remote source.
-
-Consider a checkout screen with an address, cart lines, coupon, and payment attempt. A selected tab or expanded panel is presentation state. A scroll anchor or small filter can be saved UI state. A cart draft that must survive process death belongs in durable local storage and/or the server-side cart. A payment attempt must be a durable operation with a stable identifier and server-side idempotency. It must not depend on an Activity or coroutine remaining alive.
-
-A common production defect is keeping a draft only in a ViewModel. It passes rotation testing and fails when Android reclaims the process overnight.
-
-## 3. State placement by recovery requirement
-
-| Mechanism | Recomposition | Configuration recreation | Process death | Correct use |
-|---|---|---|---|---|
-| remember | Yes, while call remains in composition | No | No | Ephemeral UI element state |
-| rememberSaveable | Yes | Usually for saveable values | Can restore saved values when owner is restored | Small UI state |
-| ViewModel | Yes | Yes, for retained owner | No | Screen state and orchestration |
-| SavedStateHandle | Yes | Yes | Can restore saved reconstruction values | IDs, query, selected tab, small inputs |
-| Room / DataStore / files | After reload | Yes | Yes, subject to storage guarantees | Durable local state |
-| Backend | Through a later fetch | Yes | Yes | Cross-device or server-authoritative state |
-
-These are not automatic guarantees for arbitrary objects. rememberSaveable needs a supported saver and restoration of the saved-state owner. Saved-state bundles are size constrained; large object graphs and bitmaps do not belong there. A robust strategy stores keys and intent, then reloads domain data. Save an order ID, filter, or selected tab; observe the order from the repository. Persist edits incrementally if losing them would violate the product contract.
-
-Do not duplicate a large database entity into SavedStateHandle just to avoid a reload. That snapshot can become stale, consumes saved-state capacity, and creates two competing copies. Use saved state to reconstruct the query; use the repository's source of truth to reconstruct the data.
-
-## 4. Lifecycle callbacks are signals, not a persistence protocol
-
-onCreate initializes an Activity instance and restores available instance state. onStart makes it visible. onResume moves it into the foreground interaction state. onPause indicates loss of foreground focus and should remain short. onStop means it is no longer visible. onDestroy can occur for finishing or recreation, but is not guaranteed before process termination.
-
-Do not perform a long database flush, network synchronization, or business transaction in onPause or onStop. Persist meaningful changes when they happen, using transactions and durable queues where needed. Lifecycle callbacks are appropriate for resource coordination—pausing a camera preview, unregistering a listener, or releasing a UI-bound resource—but should not be the only place where business correctness is maintained.
-
-Compose adds another distinction: composition lifetime is not identical to Activity lifecycle. A screen can remain composed while not in the foreground. For UI streams, use lifecycle-aware collection such as collectAsStateWithLifecycle. This controls collection while the UI is not active; it does not make upstream work durable. Repository ownership and work scheduling still need explicit design.
-
-## 5. Tasks, launch modes, and deep links
-
-A task is a back stack representing a user journey. Launch behavior depends on the manifest launch mode, Intent flags, task affinity, document-task behavior, and the existing stack.
-
-- standard normally creates a new Activity instance.
-- singleTop reuses the instance when the target is already at the top; the new Intent is delivered through onNewIntent.
-- singleTask has stronger task-level reuse and stack-clearing behavior; use it only when that navigation contract is intended.
-- singleInstance and singleInstancePerTask have specialized isolation semantics and are not default choices for ordinary screens.
-
-Do not use launchMode as a generic fix for duplicate screens. Start with the intended user journey and Back behavior. If an existing Activity receives a new Intent, update the navigation state in onNewIntent and avoid rendering stale data from the previous Intent.
-
-Deep links and notification intents need explicit cold-entry and warm-entry behavior. Cold entry means no app process or task exists; warm entry means a task or process already exists. Define the destination, Back behavior, authentication gate, expired/deleted-resource behavior, and duplicate-tap behavior for both. An identifier in an Intent is not authorization: validate access against the authenticated session and backend policy. PendingIntent mutability and flags must follow the app's target SDK and security requirements.
-
-## 6. Background execution is a contract decision
-
-The useful interview question is not 'Which API runs code in the background?' It is 'What must happen, how soon, for how long, and what happens if the process disappears?'
-
-| Requirement | Typical mechanism | Constraint |
+| Thing | What it means | What happens when it goes away? |
 |---|---|---|
-| Work only while a screen is active | viewModelScope or lifecycle scope | Cancellation is expected when owner ends |
-| Deferrable work that should eventually run | WorkManager | Execution is inexact; constraints and quotas apply |
-| User-noticeable ongoing operation | Foreground service where policy permits | Must satisfy foreground-service type, notification, and platform policy |
-| Short immediate operation | In-process coroutine or executor | Not durable across process death |
-| Exact alarm-like timing | AlarmManager when policy permits | Restricted; not a general job scheduler |
+| Composable or View | The UI shown on the screen | It can be created again when the UI is shown |
+| Activity | The Android screen container | Android can destroy and create a new one |
+| ViewModel | Holds data and logic for a screen | It can survive rotation, but not process death |
+| App process | The running app and its memory | Android can kill it; all in-memory objects are lost |
+| Task | The stack of screens used for one user journey | Android can restore the task later |
+| Database or file | Data saved on the device | It remains after process death, unless deleted or damaged |
+| Server | Data stored by your backend | It can be fetched again when the app reconnects |
 
-WorkManager persists scheduling metadata and can reschedule eligible work, but it does not promise immediate execution at an exact wall-clock time. Workers must be idempotent because retries and process restarts can repeat attempts. In-memory worker fields do not survive a retry. For an upload, persist an upload record and enqueue work using a stable identifier. The server should support idempotency or resumable upload semantics. A unique WorkManager name alone does not provide end-to-end exactly-once execution.
+A **task** is the set of screens a user moves through. A **process** is the running app in memory. They are different things. One process can serve more than one task.
 
-## 7. Failure-oriented testing
+## 2. Rotation and process death are different
 
-Test each boundary independently; rotating the device is not a process-death test.
+### When the phone rotates
 
-1. Recomposition: trigger state updates and verify correctness without relying on composable invocation counts.
-2. Configuration recreation: recreate the Activity and verify ViewModel-owned state remains while views and Activity references are recreated.
-3. Process recreation: background the app, terminate its process using a controlled test workflow, relaunch from Recents, and verify reconstruction from saved state plus durable storage.
-4. Task behavior: launch the same deep link from cold and warm states; verify Back behavior and duplicate-entry handling.
-5. Work interruption: stop the process during a worker, allow WorkManager to reschedule, and verify idempotency and durable progress.
-6. Storage failure: simulate database errors, schema migration, unavailable network, expired authentication, and missing referenced entities.
+Android may destroy the current Activity and create a new Activity with the new screen size or layout.
 
-Use behavioral assertions: the same order is not charged twice, a draft reappears after process recreation, a stale Activity is not retained, and a notification opens the intended destination with correct Back behavior.
+The ViewModel can stay alive because Android keeps its ViewModelStore for that screen while the Activity is recreated. But the old Activity, old Views, and old view bindings are gone.
 
-## 8. Production failure patterns
+That is why a ViewModel should not keep a reference to an Activity or View. If it does, it may keep the old screen in memory by mistake.
 
-| Symptom | Root cause | Better design |
+### When Android kills the app process
+
+The whole app process disappears. This means:
+
+- Activities and ViewModels are gone.
+- Coroutines running in that process stop.
+- In-memory caches and singleton objects are gone.
+- onDestroy() is not guaranteed to run before the process is killed.
+
+If the user opens the app again, Android may create a new process and restore the task. The app must rebuild the screen using saved screen details and data from its database or server.
+
+**Example:** Imagine the user is editing an order note. If the note exists only in a ViewModel, it can disappear when Android kills the process. Save the note in Room as the user edits it if losing it would be a problem.
+
+## 3. Where should each kind of state go?
+
+Choose where to save something by asking: "How long must this value survive?"
+
+| Place | Good for | Does it survive process death? |
 |---|---|---|
-| Draft disappears after process reclaim | Draft existed only in ViewModel or singleton | Persist the draft incrementally |
-| Duplicate upload or payment after retry | In-memory 'already sent' flag | Durable operation ID plus server idempotency |
-| Old Activity leaks after rotation | Retained object holds Activity or View | Keep ViewModel dependencies UI-independent |
-| Notification opens duplicate screens | Cold/warm task behavior was not designed | Define and test navigation contracts |
-| Screen shows stale data after recreation | Restoration trusts a saved object snapshot | Restore identifiers and reload repository source of truth |
-| Background task silently stops | In-process coroutine used for durable work | Persistent scheduling and retry-safe worker |
+| remember | Small UI values, such as whether a menu is open | No |
+| rememberSaveable | Small screen values that Android can restore | It can, when Android restores saved state |
+| ViewModel | Screen data while the screen owner stays alive | No |
+| SavedStateHandle | Small values needed to rebuild a screen, such as an order ID or search text | It can, when saved state is restored |
+| Room / DataStore / files | User data and other information that must stay on the device | Yes |
+| Backend | Data that must be shared across devices or users | Yes, and the app can fetch it again |
 
-## 9. Senior/Staff interview walkthrough
+Do not save a large object or the full screen model in saved state. Save a small value such as an order ID, then load the order from the repository.
 
-**Question: How would you design a screen that must survive process death?**
+A useful way to remember this:
 
-First clarify what 'survive' means. Separate presentation state from domain state. Put small reconstruction inputs—selected tab, search query, entity ID—in saved state. Load the domain object from Room or the backend through a repository. Persist user edits incrementally when losing them is unacceptable. Represent pending remote mutations in a durable outbox with a stable operation ID and server idempotency. Render loading, cached, pending, success, and failure states explicitly. Test Activity recreation and process recreation as separate scenarios.
+- Is it only needed while drawing the screen? Keep it in the UI.
+- Is it needed while the screen is open? A ViewModel may be the right place.
+- Must it come back after the app process is killed? Save it in a database or on the server.
+- Does the user need it on another device? It needs to reach the backend.
 
-**Follow-up: Why not save the entire screen model in SavedStateHandle?**
+## 4. What do the Activity callbacks really mean?
 
-Saved state is for small reconstruction inputs, not large durable object graphs. It has size constraints, can duplicate database data, and can become stale relative to the server. Persist the entity in the appropriate store and save only the key needed to reload it.
+- onCreate() — this Activity instance is being created.
+- onStart() — the Activity is becoming visible.
+- onResume() — the Activity is ready for user interaction.
+- onPause() — the Activity is losing focus. Keep this callback quick.
+- onStop() — the Activity is no longer visible.
+- onDestroy() — this Activity instance is being removed. It can happen during a normal finish or a configuration change.
 
-**Follow-up: Can WorkManager guarantee exactly-once execution?**
+Do not treat onStop() or onDestroy() as the only time to save important data. Android may kill the process without calling them. Save important changes when they happen.
 
-No. Scheduling and retries provide resilient eventual execution under constraints, not distributed exactly-once semantics. The worker must tolerate duplicate attempts; the remote side needs idempotency or deduplication.
+Use lifecycle callbacks for work such as pausing a camera preview or releasing a screen-only resource. Do not wait until a callback to save an order, send a payment, or upload a file.
 
-**Follow-up: Does onStop mean the process is about to die?**
+### Compose example
 
-No. It describes Activity visibility. The process may remain alive, or it may later be reclaimed without a final callback. Correctness-critical state must already be durable.
+A screen should normally stop collecting UI updates when it is not active. With Lifecycle Compose, you can write:
+
+~~~kotlin
+@Composable
+fun OrderRoute(viewModel: OrderViewModel) {
+    val state by viewModel.order.collectAsStateWithLifecycle()
+    OrderScreen(state = state)
+}
+~~~
+
+This stops the UI from collecting while it is below the lifecycle state you choose. It does not make the work permanent. If work must continue after the screen closes or the process stops, give it a separate owner such as WorkManager.
+
+## 5. Tasks, Back button, and deep links
+
+A task is the stack of screens for a user journey. The way Android opens an Activity depends on the launch mode, Intent flags, task affinity, and the screens already in the stack.
+
+The common launch modes are:
+
+- standard: normally creates a new Activity instance.
+- singleTop: reuses the Activity if it is already at the top of the stack. Android sends the new Intent to onNewIntent().
+- singleTask: reuses an Activity in a task and can clear screens above it. Use it only when that is the behavior you want.
+- singleInstance and singleInstancePerTask: special cases that keep an Activity in a more isolated task.
+
+Do not pick a launch mode just to hide a navigation bug. First decide what should happen when the user presses Back. Then choose the launch behavior that matches that journey.
+
+A **deep link** opens a specific screen from outside the app, such as from a web link or notification. Test it in two situations:
+
+1. The app is closed and no task exists.
+2. The app is already open and has screens in its task.
+
+In both cases, check which screen opens and what Back does. Also check expired links and users who are not allowed to see the requested data. A screen ID in a link is not proof that the user has permission to view it.
+
+## 6. Choosing the right way to run background work
+
+Ask three questions:
+
+1. Does the work need to stop when the screen closes?
+2. Must it continue if Android closes the app process?
+3. Does the user need to see that it is running?
+
+| Work | Usual choice | Why |
+|---|---|---|
+| Load data for the current screen | viewModelScope | It stops when the ViewModel is cleared |
+| Work that can wait and should be retried later | WorkManager | Android can schedule it again after process death |
+| Long-running work the user can see, such as navigation tracking | Foreground service, when allowed | The app must show a notification and follow Android's service rules |
+| Small task that only matters right now | Coroutine or executor | It is not saved for later if the process dies |
+| Exact alarm | AlarmManager, when the app is allowed to use it | It is for alarm-style timing, not general background jobs |
+
+WorkManager does not promise to run at an exact time. Android chooses when to run it based on system conditions and the rules you set.
+
+A worker can run more than once. For example, the server may receive an upload, but the app may close before it saves the success response. The worker may try again. Give the upload a stable ID and make the server ignore duplicate uploads with the same ID. This is called **idempotency**: repeating the same request does not create a second result.
+
+## 7. How to test these cases
+
+Rotation testing is not the same as process-death testing. Test each case separately:
+
+1. **UI update:** change state and check that the screen updates correctly.
+2. **Rotation:** recreate the Activity and check that ViewModel state is still there.
+3. **Process death:** close the app process while it is in the background, reopen it, and check that saved screen details and database data are restored.
+4. **Deep link:** open a link when the app is closed and when it is already open. Check Back behavior.
+5. **Interrupted background work:** stop the process while a worker is running. Check that it can safely try again.
+6. **No network:** turn off the network and check which actions still work.
+
+Do not only check that the app does not crash. Check the important user result. For example, the order note should still be there, and retrying an upload should not create a second upload.
+
+## 8. Common bugs and how to avoid them
+
+| Bug | Why it happens | Better approach |
+|---|---|---|
+| Draft disappears after the app is closed | It was only in a ViewModel | Save the draft in Room or on the server |
+| Old Activity leaks after rotation | A long-lived object holds the old Activity or View | Keep Activity and View references out of ViewModels |
+| Payment or upload happens twice | The app retries without a stable request ID | Use an idempotency key and check the server result |
+| Notification opens the wrong screen | Cold and warm launch behavior was not tested | Test both cases and decide the Back behavior |
+| Screen shows old data | It restores an old copy instead of loading current data | Save the ID and load the latest data from the repository |
+| Background task is lost | It was started only as an in-process coroutine | Use WorkManager when the work must be saved and retried |
+
+## 9. Interview questions and simple answers
+
+**Q: How would you make a screen survive process death?**
+
+I would first decide what data must come back. I would save small screen details, such as the selected tab or order ID, using saved state. I would save important user data in Room or on the server. When the screen opens again, the ViewModel loads the data through the repository. I would test rotation and process death separately.
+
+**Q: Why not save the whole screen model in SavedStateHandle?**
+
+Saved state is meant for small values that help rebuild the screen. It is not a database. I would save the order ID and load the order from Room or the server. This avoids saving a large, possibly old copy of the order.
+
+**Q: Can WorkManager run a job exactly once?**
+
+No. A job can be tried again. I make the worker safe to run more than once. For a server change, I send a stable request ID so the server can ignore a duplicate.
+
+**Q: Does onStop() mean Android is about to kill the app?**
+
+No. It only means the Activity is no longer visible. The process may stay alive, or Android may kill it later. Important data must already be saved.
 
 ## 10. Practice exercise
 
-Build an order-details flow with a deep link to an order ID, filter and selected tab, locally persisted editable note, retryable send operation, and notification that opens the same order. Demonstrate rotation, cold launch, warm launch, process recreation, offline editing, duplicate worker execution, and expired authentication. Explain which state is saved where and why.
+Build an order screen that has a deep link that opens an order, a selected tab and filter, a note the user can edit, a button that sends the note to the server, and a notification that opens the same order.
+
+Test rotation, app restart, process death, no network, and retrying the send action. Be ready to explain where each value is saved and why.
 
 ## References
 
