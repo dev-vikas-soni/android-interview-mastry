@@ -66,3 +66,14 @@ Define SLIs/SLOs for startup, critical checkout, sync freshness, and crash/ANR h
 - [App quality](https://developer.android.com/quality)
 - [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)
 - [SRE workbook: SLOs](https://sre.google/workbook/implementing-slos/)
+
+## Senior-level release quality answers
+
+### “What makes a release gate useful?”
+It catches a meaningful class of customer-impacting regressions with acceptable signal/noise and feedback time. I combine static checks, unit/integration/device tests, artifact validation, staged rollout and production telemetry. A gate that is flaky or unrelated to user risk gets ignored or bypassed.
+
+### “Why do you need observability if tests are good?”
+Tests cover known scenarios; production includes device, network, account and usage combinations that are hard to reproduce. I instrument user journeys with privacy-safe dimensions, correlate client/backend events, and monitor crash, ANR, latency, freshness and business success. Observability closes the gap between test assumptions and real usage.
+
+### “How do you avoid logging sensitive data?”
+Define a data classification/redaction policy, use allowlisted structured fields, avoid tokens/PII in URLs and breadcrumbs, and test logging paths. Sampling and retention should be explicit. Debug logging that is safe locally can become a production disclosure when build flags or remote configuration change.
