@@ -50,7 +50,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 Core deep-dive chapters go beyond definitions: mechanism-level explanations, practical examples, platform/runtime caveats, debugging and failure analysis, testing strategy, interview answer signals, Senior/Staff scenarios, and practice exercises. Topic landing pages and resource indexes remain concise by design; use them as navigation into detailed chapters.
 
-## Quality and resource policy
+## Writing style\n\nAll learning chapters follow the [Plain English writing guide](WRITING_STYLE.md). The explanations should be easy to read and easy to say out loud in an interview. Technical depth stays; difficult wording does not.\n\n## Quality and resource policy
 
 - Prefer official platform and language documentation for normative behavior.
 - Label community articles and talks as supplementary, not specifications.
