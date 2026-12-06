@@ -85,3 +85,14 @@ Build a stateful form and feed. Test reducer invariants, ViewModel cancellation,
 - [Compose accessibility](https://developer.android.com/develop/ui/compose/accessibility)
 - [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
 - [Testing Kotlin coroutines](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
+
+## Senior-level Compose testing answers
+
+### “What should a Compose UI test assert?”
+Assert user-visible semantics and behavior: labels, roles, state, actions, navigation outcome and accessibility-relevant semantics. Avoid brittle assertions against implementation details or exact node trees that are not part of the UX contract. Use test tags only when semantics cannot provide a stable selector.
+
+### “Why did my test click fail when the node is visible?”
+The visible drawing is not necessarily the semantics node the test queries. Inspect the semantics tree, merged/unmerged semantics, enabled state, clipping and pointer input. Tests should interact through the same accessible semantics users rely on where possible.
+
+### “Can screenshot tests replace interaction tests?”
+No. Screenshots detect visual regressions under a controlled environment but do not prove actions, state transitions, accessibility or navigation. Combine semantics-driven UI tests, screenshot coverage for high-value visual surfaces, and device tests for platform integration.
