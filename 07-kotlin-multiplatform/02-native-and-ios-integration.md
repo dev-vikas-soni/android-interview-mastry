@@ -1,5 +1,10 @@
 # Kotlin/Native & iOS Integration
 
+## In simple terms
+
+Kotlin/Native turns shared Kotlin code into native code for platforms such as iOS. It does not run on the JVM on an iPhone. Swift calls the shared code through the framework or library that Kotlin exports. You must test both the Kotlin build and a real Swift app that imports and uses the result.
+
+
 ## 1. Compilation and runtime mental model
 
 Kotlin/Native compiles Kotlin code to native binaries for supported targets. The compiler, runtime, memory management, and Objective-C/Swift interop are distinct concerns. Do not describe Kotlin/Native as Kotlin running on the JVM; there is no JVM on iOS.
