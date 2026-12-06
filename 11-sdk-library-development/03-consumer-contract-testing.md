@@ -111,3 +111,11 @@ Project dependencies and composite builds can substitute local outputs and hide 
 
 ### “What should a contract fixture cover?”
 Kotlin and Java source usage, supported Android variants, transitive dependency resolution, manifest/resources, minified release behavior, documented minimum SDK/JDK, and runtime behavior for callbacks/errors/threading. For KMP, include native compilation and Swift import where promised.
+
+## 11. Release-blocking consumer scenarios
+
+### “The SDK works in a sample app but fails for a customer using R8. What do you change?”
+I reproduce the exact published coordinates in a separate minified host, inspect the mapping/usage reports and missing classes, and check whether reflection, JNI, serialization or generated registration creates dynamic reachability. I add the narrowest required consumer rules and a regression fixture. I avoid broad keep-all rules because they inflate size and hide the actual contract. I test the final AAR and its transitive metadata, not a project dependency.
+
+### “Why isn't a Kotlin compile test enough?”
+Compilation does not prove runtime classpath completeness, manifest merging, resources, native libraries, R8 behavior, ABI loading or callback threading. The contract fixture should exercise the artifact through the same resolution and packaging path as a real consumer.
