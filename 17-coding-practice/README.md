@@ -53,4 +53,4 @@ Practise product-style timed tasks in [Android machine-coding exercises](android
 
 ### Executable validation
 
-Solutions 11–15 have a Kotlin/JVM fixture under [labs/07-coding-practice](../labs/07-coding-practice/README.md). It compiles the algorithms and runs deterministic tests for cycles, pagination deduplication, rate-limit boundaries, graph ordering and deep-link validation. Solutions 01–10 are not yet all compiled in a shared fixture; their Markdown snippets remain interview examples until separately validated.
+Solutions 01–15 have Kotlin/JVM counterparts under [labs/07-coding-practice](../labs/07-coding-practice/README.md). The fixtures exercise Unicode code-point windows, interval boundaries, deterministic top-K ties, LRU promotion/eviction, debounced cancellation, bounded concurrency, TTL expiry, anagram ordering, retry cancellation, tree traversal, rate-limit boundaries, pagination deduplication, graph cycles and deep-link validation. These fixtures validate JVM counterparts and selected edge cases; they do not replace Android instrumentation, Swift consumer tests, distributed-system tests or fuzz/property testing.
