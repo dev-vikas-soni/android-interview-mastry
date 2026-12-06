@@ -11,7 +11,7 @@ This file tracks topics discovered in AB nay's public Medium profile and how we 
 **Series index:** [Android Interview Prep — Complete Index](https://abhinay212.medium.com/android-interview-prep-complete-index-1a07cfc24b6d)  
 **Part 1:** [Kotlin Language Fundamentals](https://medium.com/stackademic/part-1-kotlin-language-fundamentals-16f2b0ca8b8e)
 
-The series index advertises 452 topics across 28 parts. This pass opened Parts 2, 3, and 4 individually from the index; the public pages expose the introduction and first topic, while the rest is member-only. Parts 16–20 were also opened through profile links, and searchable excerpts were inspected for Parts 21, 24–28. Part 23's title was found in the author's Android Testing tag archive, but its direct article page has not yet been retrieved. Parts 5–15 and 22–23 still need article-by-article review. A title or search excerpt is not counted as a full review.
+The series index advertises 452 topics across 28 parts. This pass opened Parts 2, 3, and 4 individually from the index; the public pages expose the introduction and first topic, while the rest is member-only. Parts 16–20 were also opened through profile links, and searchable excerpts were inspected for Parts 21, 24–28. Part 23 was opened and its public excerpts reviewed. Parts 5–15 and 22 still need article-by-article review. A title or search excerpt is not counted as a full review.
 
 ### Verified topic map so far
 
@@ -67,7 +67,7 @@ Later parts found through the author's profile and indexed articles:
 | 27 | System Design | 18-mobile-system-design/04-image-loading-library.md | Image request pipeline, memory/disk cache, cache keys, decode sizing, target reuse, cancellation, lifecycle, testing, metrics — reviewed and independently expanded |
 | 28 | RxJava | 02-coroutines-flow/06-rxjava-for-android-engineers.md | Observable types, subscribeOn/observeOn, operators, backpressure, Disposable, errors, and Flow/coroutine migration — reviewed and independently expanded |
 
-Parts 2–8, 11–13, 15, and 22 still need individual article retrieval and inspection. Part 23 has now been opened; only the publicly visible excerpts were reviewed. Part 23’s title is confirmed, but its content is not yet reviewed. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
+Parts 2–8, 11–13, 15, and 22 still need individual article retrieval and inspection. Part 23 has been opened; only publicly visible excerpts were reviewed, not the full article. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
 
 ## Other discovered posts
 
@@ -135,3 +135,12 @@ The following three series articles have been opened and their visible topic out
 Opened [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba). The publicly visible excerpt confirms a ViewModel test setup using InstantTaskExecutorRule and a test Main dispatcher, and includes sections on Robolectric versus instrumented tests. The excerpt is not the full article, so the status is limited to the visible sections.
 
 Added [09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md](../09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md). The new chapter explains ViewModel tests with fakes, replacing Dispatchers.Main, virtual time with kotlinx-coroutines-test, collecting hot Flows, fakes versus mocks, Robolectric versus device tests, Compose UI tests, common flaky-test causes, and interview answers. It is original handbook material, not a reproduction of the source article.
+
+
+### Latest review update — Flow output-prediction article
+
+Reviewed the publicly indexed [What Does This Print? 70+ Android Interview Puzzles](https://abhinay212.medium.com/what-does-this-print-70-android-interview-puzzles-coroutines-flow-kotlin-compose-19f7f1c81bee), including its Flow examples on cold collection, sequential operator execution, buffer/conflate, collectLatest, StateFlow conflation, SharedFlow replay, flowOn, and catch exception direction. This is a searchable public excerpt, not a claim that all 70+ puzzles or the complete article were read.
+
+Added [Kotlin Flow output-prediction drills](../02-coroutines-flow/07-flow-output-prediction.md), with original exercises and step-by-step traces. The chapter deliberately calls out timing-dependent behavior and distinguishes conflate from collectLatest. It is linked from the Coroutines & Flow index.
+
+Part 5 — Kotlin Flow remains unverified as an individual source page. The existing handbook Flow semantics chapter plus the new drills cover the confirmed Flow topic area, but this does not count as reading Part 5.
