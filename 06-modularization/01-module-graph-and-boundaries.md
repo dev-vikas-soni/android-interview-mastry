@@ -86,3 +86,14 @@ A 100-module app has slow sync builds and circular feature dependencies. Establi
 ## 11. Practice lab
 
 Create app, two feature modules, domain contracts, data implementation, and design system. Add a forbidden-dependency test. Introduce a feature-to-feature dependency and make CI fail. Compare api and implementation with a small compile experiment and record the resulting public surface.
+
+## Senior-level modularization answers
+
+### “Does more modules mean faster builds?”
+Not necessarily. Modules add configuration and dependency-graph overhead. Parallelism can improve when independent work is well partitioned, but excessive tiny modules can increase configuration, classpath and coordination cost. I measure configuration time, task execution, cache hit rate and critical path before changing module count.
+
+### “What is a healthy module boundary?”
+A boundary owns a cohesive capability, exposes a small stable API and hides implementation dependencies. I look for dependency direction, change frequency, team ownership, build impact and testability. A module split that creates circular dependencies or a large shared API is not a successful boundary.
+
+### “Should feature modules depend on one another?”
+Usually avoid direct feature-to-feature dependencies because they couple release and ownership. Shared contracts/navigation abstractions or an application composition layer can coordinate features. If a direct dependency is necessary, make the dependency explicit and verify the graph remains acyclic.
