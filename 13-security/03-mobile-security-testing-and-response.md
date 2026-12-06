@@ -99,3 +99,11 @@ Create a test app with a deep link to an account resource, token refresh, local 
 - [OWASP MASVS](https://mas.owasp.org/MASVS/)
 - [OWASP MASTG](https://mas.owasp.org/MASTG/)
 - [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
+
+## Senior-level security validation answers
+
+### “What is the difference between static and dynamic mobile testing?”
+Static analysis inspects source, dependencies and artifacts without executing the app. Dynamic testing exercises runtime behavior such as storage, network trust, exported components, WebView bridges, authentication and tampering. Neither alone proves security; combine both with threat-model-driven tests and backend authorization checks.
+
+### “What do you do after a credential leak?”
+Contain first: revoke/rotate the credential, disable affected integration if needed, assess access logs and blast radius, and prevent further distribution. Preserve evidence, notify incident owners, remove the secret from source/history where feasible, and add secret scanning plus least-privilege controls. Deleting the visible string alone does not invalidate a leaked credential.
