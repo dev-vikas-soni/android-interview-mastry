@@ -213,3 +213,24 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 - Expanded the Staff technical-strategy chapter with a worked cross-platform adoption decision and an evidence-based answer example.
 - Audited the section README indexes against their chapter files. Found two performance chapters that existed but were omitted from the learning path; restored both links. Fixed a duplicate numbered step in the recorded Staff mock-interview guide.
 - Latest Markdown link-check run passed. Coroutine ownership lab, offline SQLite sync lab, Gradle convention plugin/TestKit lab, and real-time messaging reducer lab have green CI runs. Compose Android unit tests/debug APK assembly are green. Compose emulator UI/Macrobenchmark and Android Room instrumentation jobs were still running; their results are not claimed as passed.
+
+
+## Chapter-by-chapter continuation and CI follow-up — 2026-12-06
+
+### Individual chapter improvements in this continuation
+
+- [Properties, delegation and initialization](01-kotlin-advanced/06-properties-delegation-and-initialization.md): added senior-level model answers for property/field distinction, initialization order, `lateinit`/lazy/nullability, Fragment binding ownership, delegated-property lowering and interface-delegation dispatch. Added precision notes on lazy modes, delegate overhead and binding cleanup.
+- [JVM bytecode and library compatibility](01-kotlin-advanced/08-jvm-bytecode-and-library-compatibility.md): added concrete binary-compatibility investigation steps, Java default-argument behavior, value-class boxing caveats, release-only R8/reflection diagnosis, SDK compatibility gates and descriptor/bridge precision.
+- [Compose stability and performance](04-compose/02-stability-and-performance.md): added model answers that prioritize traces over recomposition counts, clarify stability annotations as correctness contracts, explain strong skipping, derivedStateOf trade-offs and Macrobenchmark evidence. Added compiler/version and state-lifetime guardrails.
+- [Android background work](03-android-internals/02-background-work.md): added model answers on WorkManager's at-least-once execution, remote idempotency, cancellation semantics, account isolation and unique-work policy. Added force-stop, scheduling, foreground-service and Worker Data constraints.
+
+### CI recheck and failure classification
+
+- Markdown local-link workflow passed on commit `6782bae0418520841d5dbd563dc62aaea08e8920` (run 47623052075). Subsequent commits in this continuation still need a fresh link-check result.
+- Android Room instrumentation run 47622427468 failed before tests because the configured emulator never appeared as `emulator-5554`; ADB repeatedly reported that the device was not found and the action timed out waiting for boot. This is an emulator provisioning/boot failure, not evidence of a Room assertion failure. The instrumentation suite remains unvalidated.
+- Offline-first Compose feed run 47622195282 had a successful Android build/unit-test job, but its device UI/Macrobenchmark job failed for the same missing-emulator/boot-timeout symptom. Device UI and benchmark behavior remain unvalidated.
+- The latest confirmed JVM lab successes remain coroutine ownership/Flow, offline SQLite sync, Gradle convention plugin/TestKit, and real-time messaging reducer tests. KMP boundary validation had passed in an earlier workflow. Compose Android build/unit tests and debug APK assembly passed; do not infer emulator behavior from that result.
+
+### Remaining scope
+
+This is still a targeted chapter-by-chapter continuation, not a complete line-by-line audit of all 135 Markdown files. Code snippets outside runnable labs remain examples unless compiled in a dedicated fixture. Continue the review through the remaining Kotlin, Compose, architecture, modularization, KMP, quality, build, SDK, security, AI, leadership and production chapters. Keep platform guarantees distinct from implementation details and recommendations. A new link-check and targeted executable tests are required after each batch of edits.
