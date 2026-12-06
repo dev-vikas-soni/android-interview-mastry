@@ -81,3 +81,11 @@ Create a sample screen that performs a blocking operation while holding a shared
 - [Android ANR guidance](https://developer.android.com/topic/performance/vitals/anr)
 - [Android threading](https://developer.android.com/topic/performance/threads)
 - [Perfetto](https://perfetto.dev/docs/)
+
+## Senior-level ANR follow-ups
+
+### “The main thread is waiting on a background thread. Is the fix just to add more threads?”
+No. Identify why the main thread waits and why the worker is delayed. It may be lock contention, synchronous join/get, Binder, CPU starvation or a dependency doing blocking I/O. Remove the synchronous dependency from the UI path and bound background concurrency; adding threads can worsen contention.
+
+### “How do you prove the fix?”
+Reproduce the same journey and cohort conditions, compare traces and ANR rate after staged rollout, and add a regression test or startup/frame benchmark for the identified path. A local run without an ANR is not enough evidence.
