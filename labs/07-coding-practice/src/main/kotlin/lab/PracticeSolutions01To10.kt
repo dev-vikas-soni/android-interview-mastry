@@ -7,6 +7,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Semaphore
@@ -93,7 +94,7 @@ class SearchCoordinator<T>(
             job = null
             return
         }
-        job = scope.launchSearch {
+        job = scope.launch {
             delay(debounceMillis)
             val result = search(query)
             synchronized(this@SearchCoordinator) {
@@ -109,9 +110,6 @@ class SearchCoordinator<T>(
         job = null
     }
 }
-
-private fun CoroutineScope.launchSearch(block: suspend () -> Unit): Job =
-    kotlinx.coroutines.launch(this, block = { block() })
 
 suspend fun <A, B> mapBounded(
     values: List<A>,
