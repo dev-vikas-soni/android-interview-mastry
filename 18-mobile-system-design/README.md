@@ -11,6 +11,10 @@ These case studies help you design the Android side of a real product. Do not dr
 6. Name the metrics, alerts, release steps, and rollback plan.
 7. Explain which other designs you considered and why you did not choose them.
 
+## Case studies
+
+- [Design an Android image loading library](04-image-loading-library.md) — request pipeline, memory/disk cache, decoding, cancellation, lifecycle, testing, and metrics.
+
 ## Case 1 — Ride-hailing app
 
 Think about a rider and driver app, live location, battery use, poor network, permission changes, and app process death.
