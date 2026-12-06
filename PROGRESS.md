@@ -202,3 +202,14 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 - Android emulator jobs are required to validate device UI/instrumentation behavior; JVM unit tests alone do not prove rendering, WorkManager scheduling, Room instrumentation, or performance.
 - KMP Swift consumer validation requires the macOS/Xcode workflow; JVM success alone is insufficient.
 - Continue file-by-file review of all remaining chapters, especially version-sensitive APIs, code samples, incomplete model answers, duplicated concepts, and cross-chapter terminology. Record each confirmed defect and its test evidence rather than marking a whole directory complete based on its README.
+
+
+## Follow-up corrections from executable validation — 2026-12-06
+
+- Added a compiled coroutine Flow test fixture for debounce and cancellation in the coroutine ownership lab. The first CI attempt caught an invalid import of TestScope.backgroundScope; removed the import (it is a TestScope property), reran the workflow, and the corrected coroutine lab passed.
+- Updated the matching Coroutines & Flow testing chapter so its examples use the correct backgroundScope access pattern.
+- Added Flow opt-in annotations to the latest-query ViewModel example for compatibility with coroutines versions where debounce/flatMapLatest remain preview/experimental.
+- Strengthened the coroutine interview scenario chapter with model answers covering latest-wins search, optional dashboard panels, duplicate cold-flow collection, durable uploads, cancellation, and event delivery semantics.
+- Expanded the Staff technical-strategy chapter with a worked cross-platform adoption decision and an evidence-based answer example.
+- Audited the section README indexes against their chapter files. Found two performance chapters that existed but were omitted from the learning path; restored both links. Fixed a duplicate numbered step in the recorded Staff mock-interview guide.
+- Latest Markdown link-check run passed. Coroutine ownership lab, offline SQLite sync lab, Gradle convention plugin/TestKit lab, and real-time messaging reducer lab have green CI runs. Compose Android unit tests/debug APK assembly are green. Compose emulator UI/Macrobenchmark and Android Room instrumentation jobs were still running; their results are not claimed as passed.
