@@ -1,24 +1,22 @@
 # Coroutines & Flow
 
-Coroutines are not merely syntax for background work. At senior/staff level, reason about ownership, cancellation, exception propagation, resource lifetime, concurrency limits, stream semantics, and deterministic tests.
+Coroutines help us run work without blocking a thread while that work is waiting. Flow lets us work with values that arrive over time. In interviews, you should be able to explain who starts the work, who cancels it, what happens when it fails, and how you test it.
 
-## Topic map
-- [Mental model and structured concurrency](01-mental-model-and-structured-concurrency.md)
-- [Flow semantics and operators](02-flow-semantics.md)
-- [Android lifecycle integration](03-android-lifecycle-integration.md)
+## Read these chapters
+- [Coroutine basics and structured concurrency](01-mental-model-and-structured-concurrency.md)
+- [How Flow and its operators work](02-flow-semantics.md)
+- [Using coroutines with Android lifecycle](03-android-lifecycle-integration.md)
 - [Testing and debugging](04-testing-and-debugging.md)
-- [Interview scenarios](05-interview-scenarios.md)
-- [Official resources](resources.md)
-- [Videos and talks](videos-and-talks.md)
+- [Interview questions and scenarios](05-interview-scenarios.md)
+- [Official resources](resources.md) · [Talks and videos](videos-and-talks.md)
 
-## Core interview questions
-1. What does suspend guarantee, and what does it not guarantee?
-2. How does the Job hierarchy determine cancellation and failure?
-3. When should a function be main-safe, and who owns dispatcher selection?
-4. What changes when a cold Flow becomes StateFlow or SharedFlow?
-5. How do buffering, conflation, and collectLatest change delivery semantics?
-6. How do you test time, cancellation, retries, and hot streams?
+## Questions to practise
+1. Does `suspend` mean the code runs on a background thread?
+2. Who owns a coroutine and what cancels it?
+3. What happens when a child coroutine fails?
+4. How are `Flow`, `StateFlow`, and `SharedFlow` different?
+5. What changes when you use `buffer`, `conflate`, or `collectLatest`?
+6. How do you test cancellation, delays, retries, and streams?
 
-## Staff-level lens
-
-A coroutine design is a resource-lifetime design. Identify who owns the scope, what cancels work, whether concurrency is bounded, what happens when a child fails, and how behavior is observed and tested.
+## A simple way to explain a design
+Say where the coroutine starts, which scope owns it, which dispatcher it uses, what can cancel it, and how errors are handled. Then explain how you test those cases.
