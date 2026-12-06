@@ -2,6 +2,9 @@
 
 Performance work starts with a real user problem and a measurement. Do not guess that a screen is slow because a composable runs often or because a function looks expensive. Measure the user journey, find the slow part, make one change, and measure again.
 
+## Read these chapters
+- [Memory management, garbage collection, and leak debugging](04-memory-management-and-leak-debugging.md) — heap areas, GC reachability, Activity/Fragment leaks, inner classes, bitmap sizing, allocation churn, and heap-dump investigation.
+
 ## Topics covered
 - App startup: cold, warm, and hot starts; initialization; Baseline Profiles.
 - UI speed: frame time, jank, main-thread work, Compose and View rendering.
