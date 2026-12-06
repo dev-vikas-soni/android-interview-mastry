@@ -30,14 +30,22 @@ object MessagingReducer {
                 val existing = state.messages.firstOrNull {
                     (incoming.serverId != null && it.serverId == incoming.serverId) || it.clientId == incoming.clientId
                 }
-                val merged = if (existing != null && existing.clientId == incoming.clientId)
-                    incoming.copy(localCreatedAtMillis = existing.localCreatedAtMillis) else incoming
+                val isOwnEcho = existing?.senderId == state.selfId &&
+                    existing.clientId == incoming.clientId && incoming.senderId == state.selfId
+                val merged = if (isOwnEcho) {
+                    incoming.copy(
+                        localCreatedAtMillis = existing!!.localCreatedAtMillis,
+                        state = DeliveryState.SENT,
+                    )
+                } else incoming
                 val retained = state.messages.filterNot {
                     (incoming.serverId != null && it.serverId == incoming.serverId) ||
                         (existing != null && it.clientId == existing.clientId)
                 }
-                state.copy(messages = sort(retained + merged),
-                    lastServerSequence = maxOf(state.lastServerSequence, incoming.serverSequence ?: 0))
+                state.copy(
+                    messages = sort(retained + merged),
+                    lastServerSequence = maxOf(state.lastServerSequence, incoming.serverSequence ?: 0),
+                )
             }
             is MessagingEvent.SendFailed -> state.copy(messages = state.messages.map {
                 if (it.clientId == event.clientId && it.state == DeliveryState.PENDING) it.copy(state = DeliveryState.FAILED) else it
