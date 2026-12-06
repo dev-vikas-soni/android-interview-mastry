@@ -144,3 +144,17 @@ A reasonable design may use an ordered list of IDs plus a map of ID to item. But
 - [Kotlin collections overview](https://kotlinlang.org/docs/collections-overview.html)
 - [Kotlin sequences](https://kotlinlang.org/docs/sequences.html)
 - [Kotlin collection operations](https://kotlinlang.org/docs/collection-operations.html)
+
+## Senior-level performance answers
+
+### “Are sequences faster than collections?”
+Not automatically. Sequences can avoid intermediate collections in multi-stage pipelines, but add iterator/delegation overhead and can be slower for small collections or simple transformations. Eager collection operations may benefit from optimized loops and predictable allocation. I benchmark the real input size and pipeline rather than replacing every chain with asSequence.
+
+### “When is a mutable collection appropriate?”
+When mutation is local, ownership is clear and the API does not expose aliases that can mutate it unexpectedly. I often build a result with a local mutable buffer and return an immutable/read-only view or copy. Kotlin's List is a read-only interface, not a guarantee that the underlying object is immutable.
+
+### “How do you avoid accidental quadratic work?”
+Inspect nested scans, repeated contains on lists, repeated sorting, string concatenation in loops and repeated transformations. Choose a data structure based on access/update complexity and memory trade-offs; for repeated membership checks a set may be appropriate. Profile before optimizing and test ordering and duplicate behavior.
+
+### “Does List<T> guarantee thread safety?”
+No. Read-only access through the interface does not make the backing object immutable or safe for concurrent mutation. Publish immutable snapshots or synchronize ownership explicitly.
