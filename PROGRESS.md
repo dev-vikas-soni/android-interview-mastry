@@ -94,3 +94,31 @@ A lab is not complete merely because source files exist. CI evidence is scoped t
 - Reworked [the Kotlin advanced index](01-kotlin-advanced/README.md) into a recommended learning order and made the depth standard explicit.
 - Scope of this reset: six new substantive chapters plus a rebuilt index. The original foundation chapters remain in place and still need a further editorial/deepening pass; this update does not claim exhaustive coverage of every Kotlin language feature.
 - Validation: documentation-only changes were committed directly to `main`. No Kotlin compilation or CI workflow was run for these Markdown chapters; no CI pass is claimed.
+
+
+## Cross-folder quality audit and expansion — 2026-12-06
+
+The user asked for a quality reset beyond Kotlin. I inventoried the Markdown tree and inspected representative full chapters in Coroutines/Flow, Android internals, modularization, KMP, performance, testing, Gradle, SDK engineering, LLM/AI, security, leadership, production ownership, Staff scenarios, coding practice, and mobile system design. The content is not uniformly shallow: several of the larger chapters already contain useful implementation details, failure modes, exercises, and interview prompts. The gaps were concentrated in a few narrow tracks and in the depth of some indexes.
+
+### Added chapters
+
+- [Kotlin collections, sequences and performance](01-kotlin-advanced/11-collections-sequences-and-performance.md): implementation trade-offs, complexity, eager vs lazy pipelines, mutability/ownership, Android traps, benchmarking and interview questions.
+- [SDK consumer contract testing](11-sdk-library-development/03-consumer-contract-testing.md): external Kotlin/Java/Android/Swift consumers, published artifact validation, R8, binary compatibility, variants, release gates.
+- [Mobile security testing and incident response](13-security/03-mobile-security-testing-and-response.md): threat-to-test mapping, deep links, backup/storage, TLS, token lifecycle, third-party SDK review and response to possible exposure.
+- [Staff influence, mentoring and execution](14-leadership-ownership/02-influence-mentoring-and-execution.md): influence without authority, mentoring vs rescuing, delegation, mechanisms, communication and behavioral story practice.
+- [Staff architecture and organization-scale cases](16-staff-engineer-scenarios/01-architecture-and-org-scale-cases.md): modularization, KMP adoption, SDK bottlenecks, CI, data loss, cross-team API and performance scenarios.
+- [ANR and main-thread investigation](19-production-debugging/01-anr-and-main-thread-investigation.md): trace reading, lock/Binder/I/O/CPU stalls, investigation sequence and prevention.
+- [Memory leaks and growth](19-production-debugging/02-memory-leaks-and-growth-investigation.md): retaining paths, heap dumps, allocation churn, native memory, caches and lifecycle ownership.
+- [Network, sync and stale-state debugging](19-production-debugging/03-network-sync-and-stale-state-investigation.md): operation tracing, retry ownership, idempotency, response ordering, offline recovery and account isolation.
+
+### Index updates
+
+- Rebuilt the Kotlin, SDK, Security, Leadership, Staff Scenarios, and Production Debugging indexes to give a clear learning order and link the new chapters.
+- The root README already linked all 19 subject areas and did not need a new top-level directory entry.
+
+### Audit findings and remaining work
+
+- Coroutines/Flow, Android internals, Compose, architecture/offline-first, modularization, KMP, performance, testing, Gradle, LLM/AI and mobile system design contain substantive chapters. They still deserve a later line-by-line accuracy and consistency review, but the inventory did not justify rewriting them merely because their directories are parallel to Kotlin.
+- The next highest-value gaps are deeper Compose architecture/performance labs, Android internals exercises around Binder/process death, a fuller leadership interview question bank, and additional mobile system-design cases with explicit capacity/failure analysis.
+- This was a targeted quality expansion, not a claim that every file in all 19 directories has been exhaustively edited or independently verified.
+- Validation: changes are Markdown documentation and index updates. No application build or test suite was run for these edits. A Markdown link-check should be run on the latest commit; no new CI pass is claimed until the workflow reports success.
