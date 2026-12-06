@@ -25,6 +25,7 @@ Last updated: 2026-12-06
 - Started a topic-by-topic review of AB nay's public Medium profile and the Android Interview Prep 28-part series.
 - Added [the article review and topic map](research/AB-NAY-ARTICLE-REVIEW.md). This is an audit log, not a claim that every article has been reviewed; parts 6–22 and several standalone posts remain to be checked.
 - Added [Android Runtime, DEX, APK and AAB](03-android-internals/05-runtime-dex-apk-aab.md) in plain English. It covers the build-to-runtime path, DEX, 64K method references, multidex, APK/AAB, D8/R8, desugaring, startup, release-only crashes, exercises, and interview answers.
+- Reviewed the accessible outlines for series Parts 26–28 and added [Android design patterns](05-architecture-system-design/04-android-design-patterns.md), [image-loading library system design](18-mobile-system-design/04-image-loading-library.md), and [RxJava for Android engineers](02-coroutines-flow/06-rxjava-for-android-engineers.md), with plain-English explanations, examples, trade-offs, interview questions, and exercises.
 
 ## Interview preparation assets
 
