@@ -158,3 +158,34 @@ For every behavioral answer, prepare evidence for:
 - What you learned and would do differently.
 
 Avoid invented metrics, generic “we collaborated” summaries, and stories where the only impact is code shipped. Staff-level leverage should be visible in improved decisions, autonomy, reliability or outcomes beyond one implementation.
+
+
+## 12. Worked answer structure: disagreement that changes the plan
+
+Use this as a rehearsal scaffold, not a story to claim as your own. Replace every bracket with a real event and evidence.
+
+**Question: Tell me about a time you changed your recommendation after a senior engineer challenged it.**
+
+> “We were deciding [specific decision] because [customer or delivery problem]. I initially recommended [option A] based on [evidence/assumption]. [Person/team] challenged [specific assumption] and made the case for [option B]. I asked what evidence would distinguish the options, and we found [new evidence, prototype result, production data or compatibility constraint].
+>
+> I changed [part of the proposal] but retained [non-negotiable requirement], because [reason]. I made the decision owner and trade-off explicit, then agreed on [small experiment or rollout] with [guardrail and stop condition]. My contribution was [your actual action]; [other people] owned [their contributions].
+>
+> The outcome was [measured result or honest qualitative evidence]. The downside was [cost/compromise]. In retrospect, I would [specific improvement]. The lasting change was [decision mechanism, test, ownership model or reusable learning], not just the implementation.”
+
+**Interviewer probes to prepare:**
+- What was your original assumption, and why was it reasonable at the time?
+- What exact evidence changed your mind?
+- Did you disagree with the final decision? How did you commit?
+- What did you stop doing or de-scope?
+- What metric could have shown the decision was wrong?
+- What would the other engineer say about your behavior?
+
+**Scoring:** a strong answer contains a real reversal or meaningful adjustment, gives the opposing view its strongest form, distinguishes your work from the team's, and names a measurable revisit trigger. “I listened and we aligned” is not enough.
+
+## 13. Worked answer structure: failure with accountability
+
+**Question: Tell me about a decision you owned that caused a production problem.**
+
+Cover the decision and the information available at the time; the missed assumption; how you detected customer impact; the immediate containment; who you informed and when; how you separated confirmed facts from hypotheses; the technical and process changes; and the evidence that recurrence risk fell. Do not claim that adding a test “prevents” the whole class of failures unless the test covers the relevant boundary. State residual risk.
+
+A credible answer can include a decision that was reasonable but incomplete. Avoid blaming a teammate, vendor, or “communication issue” without explaining what you personally could have changed.
