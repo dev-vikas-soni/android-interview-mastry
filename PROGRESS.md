@@ -153,3 +153,14 @@ The next editorial pass should prioritize:
 ### Validation
 
 These are documentation changes. The Markdown link-check workflow is configured to run on pushes, but its result for the latest commit must be checked before claiming validation. No Android build, benchmark, or application test is implied by these documentation commits.
+
+
+## Additional parallel-track completion — 2026-12-06
+
+Added three further senior-level chapters after identifying narrow coverage in architecture, mobile AI client engineering, and production release ownership:
+
+- [Consistency, caching, and resilient data flows](05-architecture-system-design/05-consistency-caching-and-resilient-data-flows.md): source-of-truth decisions, cache freshness, outbox states, idempotency, conflict handling, account isolation, retry policy, and failure-oriented tests.
+- [Mobile LLM client architecture and streaming](12-llm-ai-mobile/03-mobile-llm-client-architecture-and-streaming.md): backend trust boundary, typed stream protocol, transport choices, UI state machine, cancellation, reconnect, tool authorization, privacy, and deterministic tests.
+- [Release rollout and incident command](15-production-ownership/03-release-rollout-and-incident-command.md): app/backend compatibility, staged rollout, feature flags, user-facing SLOs, incident roles, mitigation, timeline, and blameless follow-up.
+
+Updated the three section indexes. These are documentation additions only. No Android build, provider integration test, backend contract test, or production rollout was run; no such validation is claimed. A repository-wide technical fact-check and link-check remain separate work.
