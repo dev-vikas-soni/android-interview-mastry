@@ -316,3 +316,18 @@ Solutions 01–10 are **not yet all compiled** in this new fixture. Their Markdo
 - Coding-practice fixture: [run 47624490615](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624490615) — passed; Kotlin/JVM compilation and JUnit tests succeeded.
 - Latest repository Markdown/local-reference check: [run 47624601105](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624601105) — passed on the current progress commit.
 - An intermediate link-check run 47624477966 failed because the labs index linked to the new lab README one commit before that README was created. The README was added, and subsequent link checks 47624490679, 47624502458, 47624534673 and 47624601105 passed.
+
+## Continued chapter audit and executable coding coverage — 2026-12-06
+
+This pass targeted individual chapters whose remaining material needed more interview depth or sharper platform contracts:
+
+- **Android design patterns** (`05-architecture-system-design/04-android-design-patterns.md`): added production scenarios for payment-provider strategies, repository boundaries, state/event delivery, upload state machines and decorators; added a decision table that makes the cost/selection criteria explicit.
+- **Staff behavioral question bank** (`14-leadership-ownership/03-staff-behavioral-question-bank.md`): added rehearsal scaffolds for a recommendation changed by evidence and for a production failure with personal accountability. The templates explicitly require real examples and prohibit invented metrics.
+- **Performance** (`08-performance/05-performance-investigation-and-startup.md`): corrected the claim that WorkManager guarantees background execution. It schedules persistent, deferrable work subject to constraints; it does not promise exact execution or unconditional completion.
+- **Release/incident ownership** (`15-production-ownership/03-release-rollout-and-incident-command.md`): clarified mobile recovery semantics. Stopping a staged rollout is not the same as downgrading installed apps; practical recovery is usually halt expansion, server-side mitigation/flag, compatible backend rollback, or a forward app fix.
+- **Coding practice 01–10**: added compiled Kotlin/JVM counterparts and tests for Unicode sliding window, closed interval merging, deterministic top-K, LRU, debounced search, bounded concurrency, TTL expiry, anagram grouping, first unique character and cancellation-safe retry. Tests also cover a cancellation-ignoring stale search dependency and non-retryable failures.
+- **Coding practice 11–15**: strengthened the rate limiter's clock contract in both implementation and chapter snippet: a non-negative monotonic clock is required and regressions are rejected. Added a regression test.
+
+The shared [coding-practice JVM lab](labs/07-coding-practice/README.md) now covers solutions 01–15. It remains a JVM algorithm fixture, not a substitute for Android instrumentation, Swift consumer validation, distributed rate limiting, or fuzz/property testing. The first expanded 01–10 CI run passed at commit ec5859c8248006482a764e0ec145aed1c00203cc (run [47624993795](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624993795)); later tests were added for stale completion and clock regression, and the final expanded run is being checked separately.
+
+This is a targeted chapter continuation, not a claim that every Markdown file or every code sample in the 135-file repository has received a line-by-line audit. Existing Android emulator UI/benchmark and Room instrumentation limitations remain as recorded above.
