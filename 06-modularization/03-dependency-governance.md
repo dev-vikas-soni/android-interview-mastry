@@ -64,3 +64,11 @@ A critical CVE appears in a transitive dependency used by multiple apps and a KM
 ## 10. Practice lab
 
 Create a sample multi-module project with a version catalog, dependency locking, verification metadata, and dependencyInsight report. Introduce a vulnerable transitive dependency, trace its origin, upgrade the owner, and prove the release graph no longer contains the affected artifact.
+
+## Senior-level dependency governance answers
+
+### “How do you prevent dependency drift?”
+Centralize versions and repository policy, use dependency locking/verification where appropriate, and automate dependency updates with review and CI. A version catalog centralizes declarations but does not by itself lock resolved transitive versions or verify artifact checksums.
+
+### “How do you decide whether to upgrade a major dependency?”
+Assess security fixes, API/ABI changes, toolchain compatibility, transitive graph changes, runtime behavior and migration cost. Upgrade in a branch with targeted regression tests and a rollback path. Do not equate latest with safest for a production release.
