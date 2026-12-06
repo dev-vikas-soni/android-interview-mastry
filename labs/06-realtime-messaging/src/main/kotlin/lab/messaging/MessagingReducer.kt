@@ -28,7 +28,7 @@ object MessagingReducer {
                 val incoming = event.message
                 if (incoming.conversationId != state.conversationId) return state
                 val existing = state.messages.firstOrNull {
-                    (incoming.serverId != null && it.serverId == incoming.serverId) || it.clientId == incoming.clientId
+                    (incoming.serverId != null && it.serverId == incoming.serverId) || (it.senderId == incoming.senderId && it.clientId == incoming.clientId)
                 }
                 val isOwnEcho = existing?.senderId == state.selfId &&
                     existing.clientId == incoming.clientId && incoming.senderId == state.selfId
@@ -40,7 +40,7 @@ object MessagingReducer {
                 } else incoming
                 val retained = state.messages.filterNot {
                     (incoming.serverId != null && it.serverId == incoming.serverId) ||
-                        (existing != null && it.clientId == existing.clientId)
+                        (existing != null && it.senderId == existing.senderId && it.clientId == existing.clientId)
                 }
                 state.copy(
                     messages = sort(retained + merged),
@@ -72,6 +72,6 @@ object MessagingReducer {
     }
 
     private fun sort(messages: List<Message>): List<Message> =
-        messages.distinctBy { it.serverId ?: "client:${it.clientId}" }
+        messages.distinctBy { it.serverId?.let { id -> "server:$id" } ?: "client:${it.senderId}:${it.clientId}" }
             .sortedWith(compareBy<Message>({ it.serverSequence ?: Long.MAX_VALUE }, { it.localCreatedAtMillis }))
 }
