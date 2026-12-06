@@ -59,3 +59,28 @@ Run a tabletop incident: a staged release causes login loops for a subset of use
 ## References
 - [Android vitals](https://developer.android.com/topic/performance/vitals)
 - [Google SRE Workbook: SLOs](https://sre.google/workbook/implementing-slos/)
+
+## 11. Senior-level incident interview answers
+
+### “Why mitigate before root cause?”
+
+The priority is to reduce ongoing customer harm. I confirm impact and scope, assign clear roles, and choose the safest reversible mitigation—halt rollout, disable a feature, roll back or route around a dependency. I preserve logs and evidence while mitigating, then investigate contributing causes after recovery is verified. Waiting for a perfect explanation can turn a contained defect into a larger incident.
+
+### “How do you define a useful mobile SLI?”
+
+I define it from a user journey, not an internal component metric. For example, successful sync completion within a freshness window, login success, or app responsiveness for eligible sessions. I document numerator, denominator, exclusions, app-version/device cohorts, time window and telemetry source. I check whether offline sessions, old versions or low-end devices are silently excluded.
+
+### “What does error-budget exhaustion change?”
+
+It triggers an agreed policy rather than a debate during an incident: pause risky rollout, prioritize reliability work, reduce change volume, or require stronger validation. The policy should define who can halt releases and what evidence restores normal delivery. An error budget is a decision tool for balancing change and reliability, not an individual performance score.
+
+### “What makes a postmortem actionable?”
+
+It links customer impact to a timeline, contributing conditions, detection/mitigation gaps and specific corrective actions with owners and due dates. Actions should change the system—alerts, rollout gates, architecture, tests, runbooks—not simply tell people to be more careful. I track completion and later effectiveness.
+
+## 12. Reliability precision
+
+- An SLI is a measured indicator; an SLO is a target over a defined window/population. An SLA is an external commitment with consequences and is not interchangeable with an SLO.
+- Crash-free sessions alone do not measure responsiveness, correctness, sync freshness or successful user journeys.
+- Segment mobile telemetry by app version, OS, device class and cohort while minimizing privacy-sensitive identifiers.
+- Recovery must be verified from user outcome metrics, not merely that the deployment or service returned to green.
