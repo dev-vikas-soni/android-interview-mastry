@@ -14,6 +14,7 @@ These case studies help you design the Android side of a real product. Do not dr
 ## Case studies
 
 - [Design an Android image loading library](04-image-loading-library.md) — request pipeline, memory/disk cache, decoding, cancellation, lifecycle, testing, and metrics.
+- [Design an OTT video streaming app](05-ott-video-streaming.md) — HLS/DASH, adaptive bitrate, Media3, DRM, downloads, playback lifecycle, and quality metrics.
 
 ## Case 1 — Ride-hailing app
 
