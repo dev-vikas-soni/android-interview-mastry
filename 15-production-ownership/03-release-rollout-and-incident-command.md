@@ -102,3 +102,14 @@ Follow-ups: When is rollback unsafe? What if only one OEM is affected? What if t
 | Ownership | Release and incident roles are assigned |
 
 A release is not safe because the team feels confident. It is safe when likely failure modes are understood, impact can be limited, and recovery can be verified.
+
+## Senior-level rollout and incident-command answers
+
+### “What are rollout guardrails?”
+Predefined user-impact metrics and thresholds that determine whether to expand, pause or roll back. Include client and backend signals, cohort segmentation, minimum observation time and an explicit decision owner. A rollout percentage alone is not a safety strategy.
+
+### “When do you roll back versus use a feature flag?”
+Rollback when the artifact itself is unsafe or the regression is broad; disable a feature when the issue is isolated and the flag is reliable. Both need compatibility and data-migration considerations. A flag cannot undo already committed data changes or repair an incompatible persisted schema.
+
+### “What should incident command do?”
+Maintain a shared timeline, assign investigation/mitigation/communications roles, state confirmed impact and hypotheses separately, make decisions explicit, and verify recovery against user outcomes. The incident lead coordinates; they should not become the only person debugging.
