@@ -3,7 +3,7 @@
 ## Requirements
 
 - JDK 17
-- Gradle 8.13 (or the version configured by your team)
+- Gradle 8.13 (the version used by the GitHub Actions workflow)
 - Network access to resolve Gradle Plugin Portal and Maven Central dependencies
 
 Open this directory in IntelliJ IDEA/Android Studio as a Gradle project, or run from the repository root:
@@ -28,6 +28,8 @@ Plugin ID: com.example.kotlin-library
 - Applies the plugin to an isolated fixture and compiles/tests a Kotlin class.
 - Verifies the Kotlin compile and test tasks execute.
 - Runs the configuration-cache command twice and checks that the second invocation reuses the cache.
+
+The GitHub Actions workflow runs both commands above. A green TestKit task proves the fixture behavior on the CI toolchain; it does not establish compatibility with Gradle versions outside the declared matrix or validate a published plugin artifact in a separate repository.
 
 ## Production extension exercises
 
