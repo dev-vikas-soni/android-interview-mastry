@@ -8,6 +8,7 @@ Coroutines help us run work without blocking a thread while that work is waiting
 - [Using coroutines with Android lifecycle](03-android-lifecycle-integration.md)
 - [Testing and debugging](04-testing-and-debugging.md)
 - [Interview questions and scenarios](05-interview-scenarios.md)
+- [RxJava for Android engineers](06-rxjava-for-android-engineers.md)
 - [Official resources](resources.md) · [Talks and videos](videos-and-talks.md)
 
 ## Questions to practise
