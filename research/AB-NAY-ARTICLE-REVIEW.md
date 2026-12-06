@@ -31,7 +31,6 @@ The series index advertises 452 topics across 28 parts. The profile list and ind
 | Part 19 — Threading & Concurrency Fundamentals | Thread pools, Looper/Handler, synchronization, wait/notify, volatile, atomics, deadlocks/races, ThreadLocal, concurrency vs parallelism | 02-coroutines-flow/ and 03-android-internals/; cross-check pool queueing/rejection, memory visibility and lock safety | Article opened; opening topic and selected excerpts reviewed |
 | Part 20 — Collections & Java Interop | Read-only vs mutable collection interfaces, backing views, Java interop and collection behavior | 01-kotlin-advanced/03-functions-collections-and-compiler.md and new Part 1 guide; compare Java platform types, mutability and collection performance | Article opened; opening topic and selected excerpts reviewed |
 | Part 21 — Memory Management | Android heap/Zygote, GC reachability, leaks, bitmap/native memory, image caching, heap dumps and LeakCanary | Added [Android memory management and leak debugging](../08-performance/04-memory-management-and-leak-debugging.md) | Search-indexed article excerpt reviewed; handbook chapter added |
-| Part 21 — Memory Management | Android heap/Zygote, GC reachability, leaks, bitmap/native memory, image caching, heap dumps and LeakCanary | 08-performance/, 03-android-internals/, and 19-production-debugging/; verify detailed coverage and add gaps | Search-indexed excerpt reviewed |
 
 ### Review limits
 
@@ -88,11 +87,11 @@ The following three series articles have been opened and their visible topic out
 
 | Article | Topics to extract | Handbook destination |
 |---|---|---|
-| [Clean Architecture in Android: The Complete Interview Guide](https://medium.com/codetodeploy/the-complete-interview-guide-35c5e1821d03) | Boundaries, dependency direction, use cases, repository role, testing and trade-offs | 05-architecture-system-design/ |
+| [Clean Architecture in Android: The Complete Interview Guide](https://medium.com/@abhinay212) | Boundaries, dependency direction, use cases, repository role, testing and trade-offs | 05-architecture-system-design/ |
 | [Cracking Android Interviews: The Questions That Actually Matter](https://medium.com/codetodeploy/cracking-android-interviews-the-questions-that-actually-matter-with-real-answers-9a29a66cd878) | Practical question selection and interview answer structure | All topic question sections |
 | [Android Interview Mastery: Kotlin Flow and Parallel Execution](https://medium.com/codetodeploy/android-interview-mastery-15-essential-questions-about-kotlin-flow-and-parallel-execution-32eab8ca3555) | Flow, concurrency, parallel work, cancellation and ordering | 02-coroutines-flow/ |
 | [APK vs AAB interview guide](https://medium.com/codetodeploy/android-developer-interview-gold-mastering-apk-vs-aab-questions-that-actually-matter-5daf65a8689e) | Installable package vs publishing format, device splits, delivery | 03-android-internals/05-runtime-dex-apk-aab.md |
-| [StateFlow vs SharedFlow](https://abhinay212.medium.com/) | State vs events, replay, buffering, collector lifecycle | 02-coroutines-flow/02-flow-semantics.md |
+| [StateFlow vs SharedFlow: The Complete Interview Guide Every Android Developer Needs](https://abhinay212.medium.com/) | State vs events, replay, buffering, collector lifecycle | 02-coroutines-flow/02-flow-semantics.md |
 | [Kotlin collections: Java vs Kotlin](https://medium.com/codetodeploy/the-android-interview-that-changed-my-perspective-collections-in-java-vs-kotlin-d1b48d4328e7) | Read-only vs mutable interfaces, Java interop, equality and collection behavior | 01-kotlin-advanced/03-functions-collections-and-compiler.md |
 | [Room Database with Kotlin Flow](https://abhinay212.medium.com/room-database-with-kotlin-flow-9a9777c3f1a7) | Observable DAO queries, state conversion, local source of truth | 05-architecture-system-design/02-offline-first-and-sync.md |
 | [Android OTT Video Streaming Interview Guide](https://abhinay212.medium.com/android-ott-video-streaming-interview-guide-questions-answers-real-implementation-a60a1562d86e) | Media3/ExoPlayer, HLS/DASH, adaptive bitrate, DRM, downloads, playback lifecycle | 18-mobile-system-design/ and a future media chapter |
