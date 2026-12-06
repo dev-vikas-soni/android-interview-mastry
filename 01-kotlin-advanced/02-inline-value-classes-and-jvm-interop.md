@@ -68,3 +68,17 @@ Create a Java consumer for a Kotlin library containing default arguments, value 
 - [Inline functions](https://kotlinlang.org/docs/inline-functions.html)
 - [Value classes](https://kotlinlang.org/docs/inline-classes.html)
 - [Calling Kotlin from Java](https://kotlinlang.org/docs/java-to-kotlin-interop.html)
+
+## 9. Senior-level Java/Kotlin API answers
+
+### “When would you not inline?”
+I avoid inlining large bodies or APIs where code-size growth and implementation coupling outweigh call overhead. Public inline code is copied into consumers, so implementation changes may require consumer recompilation and internal declarations can become part of the effective ABI through PublishedApi. I inline for semantics such as reified parameters/non-local returns or measured hot paths, not as a reflex.
+
+### “Can a value class be treated as a primitive everywhere?”
+No. It has an underlying representation in eligible contexts, but boxing and name mangling can appear at nullable, generic, interface, reflection and interop boundaries. I inspect the generated ABI and profile the exact call path. For a public Java SDK I provide a Java-friendly facade and compile a real Java consumer.
+
+### “What breaks when adding a default parameter to a public Kotlin API?”
+Kotlin source callers can often omit it, but Java callers do not automatically get a normal overload. Existing compiled callers also depend on JVM descriptors. I use explicit overloads or JvmOverloads when appropriate, check overload collisions and compile Java/Kotlin fixtures against the published artifact.
+
+### “Why can changing an inline function be a behavioral compatibility issue?”
+The caller may already contain the old inlined body. Updating the library does not rewrite that bytecode. I treat public inline changes as requiring consumer recompilation or a compatibility plan.
