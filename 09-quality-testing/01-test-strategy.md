@@ -109,3 +109,14 @@ Coverage shows which lines/branches executed, not whether assertions detect inco
 - Room migration tests should use exported schemas and realistic historical data, not just instantiate the newest in-memory database.
 - UI tests do not replace accessibility review with TalkBack, and screenshot tests do not prove semantics or behavior.
 - Macrobenchmarks need controlled devices/build modes and repeated measurements; unit-test success is not performance evidence.
+
+## 14. Staff test-strategy drills
+
+### “A migration test passes on the latest schema. Is the database upgrade safe?”
+No. I need exported historical schemas and representative data from supported prior versions, then run the full migration chain and assert schema, indexes, foreign keys and data invariants. I also test interrupted/failed upgrade behavior where the platform and migration design make it relevant. A test that creates only the newest schema proves creation, not upgrade compatibility.
+
+### “How do you test a retrying coroutine deterministically?”
+Inject the dispatcher/clock/backoff policy where appropriate, use one shared TestCoroutineScheduler, advance virtual time explicitly, and assert attempt count and terminal state. Test cancellation separately: cancellation should propagate and should not be classified as a retryable business failure. Avoid real sleeps and wall-clock assertions.
+
+### “When is a fake better than a mock?”
+When the contract has meaningful state or behavior—such as a repository, clock, transport or database boundary—a small fake often makes the scenario and invariant clearer. Mocks are useful for narrow interaction contracts, but verifying every internal call couples tests to implementation. Choose the test double that proves the externally meaningful behavior.
