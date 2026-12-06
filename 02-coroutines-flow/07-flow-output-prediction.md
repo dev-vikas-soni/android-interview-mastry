@@ -232,3 +232,11 @@ No. It handles upstream failures. It does not catch exceptions thrown by downstr
 ## Practice
 
 For each drill, close the answer and say the output aloud. Then change one operator and predict what changes. Write a test with kotlinx-coroutines-test for any example that depends on timing. Avoid Thread.sleep() and avoid asserting thread names.
+
+## Additional precision for output-prediction interviews
+
+- A cold flow builder executes per collection; a hot StateFlow/SharedFlow has an independently owned producer and subscriber semantics.
+- flowOn creates an upstream context boundary; do not infer a particular thread name or scheduling interleaving.
+- catch is position-sensitive and does not convert cancellation into a normal error.
+- conflate preserves the currently executing collector action; collectLatest cancels that action when a new value arrives, subject to cooperative cancellation.
+- Timing snippets that use delay are deterministic only when the coroutine test scheduler controls both emissions and actions. Use runTest and virtual time rather than wall-clock sleeps.
