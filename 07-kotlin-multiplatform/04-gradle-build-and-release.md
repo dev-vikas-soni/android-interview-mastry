@@ -97,3 +97,14 @@ The release pipeline should stage outputs and publish only after all required ta
 - Native compilation and linking are toolchain-sensitive. Cache keys must include relevant compiler, SDK, architecture and build-mode inputs.
 - A successful XCFramework assembly does not itself prove a consumer app links, embeds, signs, launches, or handles runtime callbacks correctly.
 - Release gates should validate immutable published artifacts from a separate consumer project, not rely only on project dependency substitution.
+
+## 12. Release-readiness interview drills
+
+### “The Android target passes but the iOS framework fails on a clean machine. What do you inspect?”
+I compare the exact Kotlin/Native, Xcode, SDK, architecture and linker versions; inspect the failing task and compiler/linker diagnostics; and verify the framework target and binary distribution settings. I check whether a developer's local derived data or Gradle cache masked a missing input. Then I reproduce in a clean CI environment and test the produced XCFramework from a separate Xcode consumer. I do not infer Swift usability from successful Kotlin compilation.
+
+### “Can a KMP library promise a stable Swift API?”
+Only if the exported surface is deliberately designed and tested. Kotlin declarations, generics, suspend functions, sealed hierarchies and Flow do not all map to idiomatic Swift constructs automatically. I define a narrow facade where needed, document ownership and cancellation, and compile a Swift consumer fixture against the published framework. I version the Swift-facing contract separately from internal shared implementation assumptions.
+
+### “What is the difference between a framework build and a release?”
+A build proves that a target produced an artifact in that environment. A release additionally requires the complete target matrix, symbols, metadata, signing/notarization where applicable, immutable publication, checksums/provenance, consumer integration and a tested rollback/forward-release procedure.
