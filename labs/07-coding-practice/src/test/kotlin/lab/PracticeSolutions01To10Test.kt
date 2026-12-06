@@ -13,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class PracticeSolutions01To10Test {
     @Test fun longestSubstringUsesCodePointsAndSlidingWindow() {
         assertEquals(0, longestUniqueCodePointSubstringLength(""))
@@ -88,7 +89,7 @@ class PracticeSolutions01To10Test {
     }
 
     @Test fun anagramsPreserveFirstSeenGroupAndMemberOrder() {
-        assertEquals(listOf(listOf("eat", "tea", "ate"), listOf("tan", "nat"), listOf("bat")),
+        assertEquals(listOf(listOf("eat", "ate", "tea"), listOf("tan", "nat"), listOf("bat")),
             groupAnagrams(listOf("eat", "tan", "ate", "nat", "bat", "tea")))
     }
 
