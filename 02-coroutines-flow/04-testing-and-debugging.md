@@ -5,6 +5,15 @@
 Use kotlinx-coroutines-test to control scheduling and virtual time. Inject dispatchers and replace Main in tests that use viewModelScope.
 
 ~~~kotlin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
     val dispatcher: TestDispatcher = StandardTestDispatcher(),
@@ -19,35 +28,87 @@ class MainDispatcherRule(
 }
 ~~~
 
-Use one shared test scheduler for test dispatchers in a test. runTest provides a test scope and scheduler; use advanceUntilIdle, advanceTimeBy, and runCurrent intentionally.
+Register it with JUnit using @get:Rule. Set Main before constructing a ViewModel that uses viewModelScope. Use one shared test scheduler for test dispatchers in a test; runTest provides a test scope and scheduler.
 
 ## 2. Test virtual time, not wall-clock time
 
-~~~kotlin
-@Test
-fun searchWaitsForDebounce() = runTest {
-    viewModel.onQueryChanged("k")
-    advanceTimeBy(299)
-    runCurrent()
-    // Assert the debounced operation has not run.
+This is a complete debounce test that does not depend on a ViewModel implementation:
 
-    advanceTimeBy(1)
-    runCurrent()
-    // Assert the query has now been processed.
+~~~kotlin
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.backgroundScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+class DebounceTest {
+    @Test
+    fun emitsOnlyAfterQuietWindow() = runTest {
+        val query = MutableStateFlow("")
+        val emitted = mutableListOf<String>()
+
+        val collector = backgroundScope.launch {
+            query.debounce(300)
+                .filter { it.isNotBlank() }
+                .toList(emitted)
+        }
+        runCurrent()
+
+        query.value = "k"
+        advanceTimeBy(299)
+        runCurrent()
+        assertTrue(emitted.isEmpty())
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf("k"), emitted)
+
+        collector.cancel()
+    }
 }
 ~~~
 
-Adapt assertions to the actual state contract. Avoid sleeps: they make tests slow and flaky.
+Depending on the kotlinx-coroutines version, debounce may require the FlowPreview opt-in; keep the annotation if the selected dependency version requires it. Avoid sleeps: they make tests slow and flaky.
 
 ## 3. Testing hot flows
 
 StateFlow is conflated; assert current state or use a collector when intermediate emissions are part of the contract. For SharedFlow, explicitly test replay, buffer capacity, and behavior with no subscribers when those settings matter.
 
-A test collector can keep a WhileSubscribed upstream active. Ensure the collector setup matches the behavior being tested.
+A test collector can keep a WhileSubscribed upstream active. Ensure the collector setup matches the behavior being tested. For a non-replaying SharedFlow, start the collector and run its subscription setup before emitting.
 
 ## 4. Cancellation tests
 
 Verify cancellation reaches the underlying operation and cleanup executes. Test cancellation separately from ordinary failure; they are different control-flow outcomes.
+
+~~~kotlin
+@Test
+fun cancellationReachesSuspendingDependency() = runTest {
+    var dependencyCancelled = false
+    val job = backgroundScope.launch {
+        try {
+            awaitCancellation()
+        } finally {
+            dependencyCancelled = true
+        }
+    }
+
+    runCurrent()
+    job.cancel()
+    runCurrent()
+    assertTrue(dependencyCancelled)
+}
+~~~
+
+For production adapters, also test the actual HTTP/database client cancellation contract. A fake that uses awaitCancellation proves structured cancellation reaches the fake; it does not prove a third-party blocking API stops its underlying work.
 
 ## 5. Debugging checklist
 
