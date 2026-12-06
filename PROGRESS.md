@@ -72,3 +72,7 @@ Last updated: 2026-12-06
 ## Scope freeze\n\nThe current preparation build-out is documented and considered sufficient for this phase. No additional implementation or CI expansion is planned in this pass. The outstanding items below are transparently recorded as future practice/validation opportunities, not as claims that the repository is production-ready.\n\n## Quality standard
 
 A lab is not complete merely because source files exist. CI evidence is scoped to the checks listed above. Device-level behavior, backend contracts, distribution, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
+
+
+- Continued the AB nay profile audit: opened [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba). Public excerpts cover ViewModel/coroutine test setup and Robolectric vs instrumented testing; this is recorded as a partial review, not a full article read.
+- Added [ViewModel, coroutine and Compose testing](09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md) and linked it from the quality/testing index. It covers fakes, test Main dispatchers, virtual time, hot Flow collection, Robolectric, instrumented tests, Compose UI tests, flaky-test causes, and natural interview answers.
