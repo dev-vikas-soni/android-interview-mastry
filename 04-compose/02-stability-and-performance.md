@@ -101,3 +101,33 @@ Build a 2,000-item feed with images, selection state, and live counters. Capture
 - [Compose stability](https://developer.android.com/develop/ui/compose/performance/stability)
 - [Fix stability issues](https://developer.android.com/develop/ui/compose/performance/stability/fix)
 - [Compose best practices](https://developer.android.com/develop/ui/compose/performance/bestpractices)
+
+## 12. Senior interview answers: diagnose, don't cargo-cult
+
+### “A composable recomposes thousands of times. Is that the bug?”
+
+Not necessarily. Recomposition is expected when observed state changes; the cost depends on the work and the invalidated scope, and skipping may still occur for eligible children. I first correlate the count with frame-time traces and a reproducible interaction. I identify whether time is spent in composition, measurement, placement, drawing, main-thread work, or GPU execution. I only change state ownership, parameter stability, or read phase when the trace shows that it addresses the bottleneck.
+
+### “What does @Stable promise?”
+
+It is a contract to Compose, not a request to optimize a class. The type must expose changes in a way Compose can observe and maintain consistent equality semantics. Mutable state should be snapshot-observable; immutable public properties must not secretly change. @Immutable is stronger: all publicly observable state is immutable, including transitively reachable values. If I cannot uphold the contract, I do not annotate the type. A false promise can make UI stale rather than merely slower.
+
+### “How does strong skipping change the advice?”
+
+Strong skipping changes compiler-generated skipping behavior for restartable composables with unstable parameters and can memoize lambdas in more cases. It is enabled by default from Kotlin 2.0.20 with the Compose compiler plugin. This reduces the value of old blanket advice that every parameter must be stable to permit skipping. It does not make mutation safe, eliminate expensive composition, or replace measurement. I verify the Kotlin/compiler plugin combination and inspect compiler reports before drawing conclusions.
+
+### “When would you use derivedStateOf?”
+
+When one or more inputs change frequently but the derived value changes less frequently, and downstream work should only be invalidated when that derived value changes—for example, whether a scroll position is past a threshold. It adds its own tracking/management overhead, so I do not wrap every derived expression in it. For an inexpensive value used by one composable, a direct calculation is often clearer.
+
+### “What does a good performance regression test prove?”
+
+A Macrobenchmark should reproduce a meaningful user journey in a release-like app and collect stable metrics such as startup time or frame timing on controlled hardware. A benchmark is not a universal guarantee: device, OS, thermal state, compilation mode, data volume and network conditions matter. I keep benchmark setup deterministic, compare distributions across repeated runs, and use thresholds only after understanding noise and baseline variance. Unit tests can validate correctness but cannot prove frame performance.
+
+## 13. Version and correctness guardrails
+
+- Stability inference and skipping behavior depend on the Compose compiler/plugin and Kotlin version. Record both in performance investigations.
+- Strong skipping does not mean every composable is skippable; non-restartable functions, parameter changes, state reads and compiler/runtime rules still matter.
+- Stable keys must be unique among the items in the lazy layout and should represent logical identity, not position.
+- `remember` is composition-scoped caching, not durable storage. It does not survive removal from composition or process death; use saveable state or a state holder when the requirement demands it.
+- A performance claim should include the workload, device/build configuration, metric, sample count and before/after evidence.
