@@ -1,26 +1,19 @@
 # Architecture & System Design
 
-## Topic map
-- [Data flow and architecture boundaries](01-data-flow-and-boundaries.md)
-- [Offline-first and synchronization](02-offline-first-and-sync.md)
-- [Mobile system design cases](03-system-design-cases.md)
+This section teaches you how to design an Android app that can grow without becoming difficult to change. It covers app layers, module boundaries, local data, server communication, offline use, and recovery from failures.
 
-## Coverage plan
-- Requirements discovery, functional/non-functional requirements, scale, constraints, and SLOs.
-- Layering, dependency direction, unidirectional data flow, state ownership, and boundaries.
-- Repository/data-source responsibilities and source-of-truth policy.
-- Offline-first architecture, caching, synchronization, conflict resolution, and idempotency.
-- Modularization, feature ownership, API contracts, and migration strategy.
-- Resilience, observability, rollout, rollback, and operational ownership.
+## Read these chapters
+- [Data flow and app boundaries](01-data-flow-and-boundaries.md)
+- [Offline use and data sync](02-offline-first-and-sync.md)
+- [Mobile system design examples](03-system-design-cases.md)
 
-## System-design answer framework
-1. Clarify users, use cases, constraints, and success metrics.
-2. Define scale and reliability assumptions explicitly.
-3. Draw major components and data/control flows.
-4. Identify persistence, consistency, caching, and failure semantics.
-5. Discuss security, privacy, observability, and operational cost.
-6. Compare alternatives and propose an incremental migration/rollout plan.
+## A simple interview plan
+1. Ask what users need to do and what limits the system has.
+2. Agree on what matters most: speed, reliability, offline use, privacy, or cost.
+3. Draw the main app parts and show how data moves between them.
+4. Explain what is saved locally and what comes from the server.
+5. Walk through failures such as no network, duplicate requests, and app restart.
+6. Compare options and explain why you chose one.
+7. Explain how you would test, release, monitor, and roll back the change.
 
-## Starting resources
-- [Android guide to app architecture](https://developer.android.com/topic/architecture)
-- [Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations)
+Do not just name patterns or libraries. Explain what problem each part solves.
