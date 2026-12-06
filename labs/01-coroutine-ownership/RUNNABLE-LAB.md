@@ -5,7 +5,7 @@ This directory is a standalone Kotlin/JVM Gradle project, separate from the Andr
 ## Requirements
 
 - JDK 17
-- Gradle 8.10+ installed locally (or import the directory in IntelliJ IDEA and use its Gradle integration)
+- Gradle 8.14 (the same Gradle version used by the GitHub Actions workflow)
 - Network access on first build to resolve Maven Central dependencies
 
 ## Run
@@ -13,7 +13,7 @@ This directory is a standalone Kotlin/JVM Gradle project, separate from the Andr
 From this directory:
 
 ~~~bash
-gradle test
+gradle test --no-daemon
 ~~~
 
 The project intentionally does not check in a Gradle wrapper binary. If you prefer a wrapper, generate it with your team's approved Gradle distribution after reviewing the version and checksum policy.
@@ -26,6 +26,8 @@ The project intentionally does not check in a Gradle wrapper binary. If you pref
 - Caller cancellation reaches cooperative in-flight fetches.
 - Invalid parallelism is rejected.
 - A child failure fails the operation and structured concurrency cancels sibling work.
+
+The CI workflow runs this same Gradle test task on JDK 17. A successful CI run proves this JVM lab compiles and its tests pass on that runner; it does not prove Android lifecycle integration, iOS/Kotlin-Native behavior, or device performance.
 
 ## Review questions
 
