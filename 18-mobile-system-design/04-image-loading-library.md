@@ -222,3 +222,14 @@ Useful metrics:
 - [Coil documentation](https://coil-kt.github.io/coil/)
 - [Glide documentation](https://bumptech.github.io/glide/)
 - [OkHttp documentation](https://square.github.io/okhttp/)
+
+## Senior-level image pipeline answers
+
+### “What belongs in an image cache key?”
+Every input that changes the rendered result: source identity/version, requested dimensions, transformation/crop, decode config, and relevant account/privacy scope. A URL alone may be insufficient if content changes behind a stable URL or authorization differs by account.
+
+### “Why not decode the full image and scale in Compose?”
+Large decoded bitmaps consume substantial memory and can trigger GC/jank. Decode near target dimensions, account for density and transformations, and bound memory/disk caches. Measure decode time, cache hit rate, memory and scroll frame metrics.
+
+### “How do you prevent stale image results in a recycled/list item?”
+Associate requests with stable item identity and cancel obsolete work when the target changes. Ensure completion is applied only to the current request/key. Stable lazy-list keys and request identity solve different parts of the problem.
