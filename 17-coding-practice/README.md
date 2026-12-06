@@ -1,49 +1,47 @@
-# Kotlin Coding Practice Bank
+# Kotlin Coding Practice
 
-Senior Android coding rounds reward correctness, clear invariants, idiomatic Kotlin, tests, and production judgment—not puzzle volume.
+These problems prepare you for Android coding interviews. The goal is not to solve as many puzzles as possible. The goal is to write correct, readable Kotlin, explain your choices, and test the cases that can break your solution.
 
-## Practice index
+## Problem list
 
-| # | Problem | Signal |
+| # | Problem | What it practises |
 |---|---|---|
-| 01 | Longest substring without repeating characters | Sliding window, Unicode |
-| 02 | Merge overlapping intervals | Sorting, boundary semantics |
-| 03 | Top K frequent elements | Hashing, heap/bucket trade-off |
-| 04 | LRU cache | Data structures, API invariants |
-| 05 | Debounced search coordinator | Cancellation, stale results |
-| 06 | Bounded concurrent mapper | Structured concurrency, ordering |
-| 07 | TTL cache | Monotonic time, expiry |
-| 08 | Group anagrams | Canonical keys |
-| 09 | First non-repeating character | Counting and ordering |
-| 10 | Retry with backoff | Cancellation, retry classification |
-| 11 | Flatten nested comments | Iterative traversal, cycles |
-| 12 | Sliding-window rate limiter | Monotonic time, concurrency |
-| 13 | Paginated accumulator | Duplicate pages, cursor invariants |
-| 14 | Detect dependency cycle | DFS/topological reasoning |
-| 15 | Parse and normalize deep links | Validation, security |
+| 01 | Longest substring without repeating characters | Sliding window and Unicode |
+| 02 | Merge overlapping intervals | Sorting and boundary cases |
+| 03 | Top K frequent elements | Maps, heaps, and buckets |
+| 04 | LRU cache | Data structures and API rules |
+| 05 | Debounced search coordinator | Cancellation and stale results |
+| 06 | Bounded concurrent mapper | Coroutines, limits, and ordering |
+| 07 | TTL cache | Time and expiry |
+| 08 | Group anagrams | Map keys |
+| 09 | First non-repeating character | Counting and order |
+| 10 | Retry with backoff | Cancellation and retry rules |
+| 11 | Flatten nested comments | Tree traversal and cycles |
+| 12 | Sliding-window rate limiter | Time and concurrency |
+| 13 | Paginated accumulator | Duplicate pages and cursors |
+| 14 | Detect dependency cycle | Graph traversal |
+| 15 | Parse and normalize deep links | Input checks and security |
 
-Reference implementations for 01–10: [solutions](solutions-01-10.md). Additional reference implementations for 11–15: [solutions](solutions-11-15.md). Solve each prompt before reading the solution and add your own tests.
+Solutions: [Problems 01–10](solutions-01-10.md) · [Problems 11–15](solutions-11-15.md). Try each problem before reading the solution. Add tests for empty input, duplicates, boundaries, and failures.
 
-## Practice protocol
+## Suggested timing
+Spend about 5 minutes clarifying the problem, 20–30 minutes coding, 10 minutes testing, and 5 minutes explaining complexity and other options. Say your assumptions out loud. Agree on how nulls, duplicates, ordering, overflow, Unicode, and thread-safety should work before coding.
 
-Spend 5 minutes clarifying requirements, 20–30 minutes implementing, 10 minutes testing, and 5 minutes discussing complexity and alternatives. Clarify nullability, duplicates, ordering, overflow, Unicode semantics, and thread-safety. State an invariant before coding. Prefer immutable APIs unless mutation is part of the contract.
+For Android problems, also explain who owns the work, which thread it uses, what happens when the screen closes, and how you test it without needing a real device.
 
-For Android-facing exercises, explain lifecycle ownership, dispatcher choice, main-safety, cancellation, and how the logic is tested without Android dependencies.
+## Score yourself (20 points)
 
-## Scoring rubric (20 points)
-
-| Dimension | Points | Evidence |
+| Area | Points | What a good answer shows |
 |---|---:|---|
-| Correctness and edge cases | 0–6 | Contract, duplicates, boundaries, failures |
-| Algorithm/data structure | 0–4 | Appropriate complexity and invariant |
-| Kotlin quality | 0–3 | Readable, idiomatic, explicit contracts |
-| Tests | 0–3 | Deterministic meaningful coverage |
-| Communication | 0–2 | Clarifies and responds to probes |
-| Production judgment | 0–2 | Concurrency, memory, lifecycle, observability |
+| Correctness | 0–6 | Handles the stated rules and edge cases |
+| Algorithm | 0–4 | Uses a suitable approach and explains its cost |
+| Kotlin | 0–3 | Clear names, simple code, clear contracts |
+| Tests | 0–3 | Useful tests that can be repeated reliably |
+| Communication | 0–2 | Asks questions and explains decisions |
+| Production thinking | 0–2 | Considers concurrency, memory, lifecycle, and monitoring |
 
-A Senior-ready performance is consistently 15+/20 with no correctness or cancellation failure. Staff-level performance also explains API design, migration, operational behavior, and cross-team consequences.
-
+A Senior-level answer should usually score 15 or more, with no major correctness or cancellation issue. A Staff-level answer should also cover API design, rollout, team ownership, and long-term maintenance.
 
 ## Android machine coding
 
-Practice product-shaped timed exercises in [Android machine-coding exercises](android-machine-coding.md): search, offline feed, cart/checkout, and messaging. The offline-first feed has a runnable Compose reference project.
+Practise product-style timed tasks in [Android machine-coding exercises](android-machine-coding.md): search, offline feed, cart/checkout, and messaging.
