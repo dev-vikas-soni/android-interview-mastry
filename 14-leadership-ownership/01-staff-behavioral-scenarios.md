@@ -53,3 +53,33 @@ Prepare six evidence-backed stories: cross-team influence, ambiguous technical d
 ## Evaluation rubric
 
 Strong answers demonstrate agency without ego, clarity under ambiguity, measurable impact, healthy conflict, learning, and repeatable mechanisms. Weak answers stay abstract, describe only team activity, blame others, or claim success without evidence.
+
+## 11. Strong answer patterns for Staff follow-ups
+
+### “Tell me about a time you disagreed with a senior leader.”
+
+I would state the business goal first, then the evidence and constraints that made the proposed approach risky. I would present at least one viable alternative, quantify cost and reversibility, and make clear what evidence would change my recommendation. If the decision owner chose differently, I would commit to execution while documenting the risk and defining checkpoints. I would not frame disagreement as winning an argument; the outcome and relationship matter more.
+
+### “How do you know your mentoring worked?”
+
+I look for increased independence and scope: the engineer can make decisions, explain trade-offs, unblock others, and own outcomes without me in the loop. I agree on a growth goal, provide context and feedback, delegate real authority, and create a safe escalation path. I avoid taking the work back at the first mistake. I can cite the engineer's later ownership or team-level capability, not just the tasks completed during pairing.
+
+### “What if the project you led missed its target?”
+
+I own my part without rewriting history. I explain the original hypothesis, leading indicators, decision points, when evidence changed, and what I did to reduce impact. I distinguish execution mistakes from external changes, describe what I would change earlier next time, and name a mechanism that prevents recurrence. I do not blame the team or present a missed goal as a success because we learned something.
+
+### “How do you create leverage beyond your own code?”
+
+I identify recurring bottlenecks—unclear ownership, repeated integration defects, slow decisions, fragile releases—and create a mechanism such as a paved path, decision record, contract test, migration playbook or ownership model. I measure adoption and outcomes, then transfer maintenance to the teams closest to the problem. Staff leverage is a system that keeps working when I am not present.
+
+## 12. Evidence checklist before an interview
+
+For each story, prepare:
+- The customer/business problem and why it mattered.
+- Your decision rights and personal contribution.
+- The options considered and the trade-off you accepted.
+- Who disagreed and how you handled it.
+- A measurable outcome or honest qualitative evidence.
+- A failure, surprise or changed assumption.
+- The mechanism that made the improvement repeatable.
+- What you would do differently now.
