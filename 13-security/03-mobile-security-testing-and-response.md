@@ -107,3 +107,11 @@ Static analysis inspects source, dependencies and artifacts without executing th
 
 ### “What do you do after a credential leak?”
 Contain first: revoke/rotate the credential, disable affected integration if needed, assess access logs and blast radius, and prevent further distribution. Preserve evidence, notify incident owners, remove the secret from source/history where feasible, and add secret scanning plus least-privilege controls. Deleting the visible string alone does not invalidate a leaked credential.
+
+## 11. Incident-response drills
+
+### “A refresh token appears in crash breadcrumbs. What do you do first?”
+Treat it as compromised: revoke or rotate it server-side, assess affected sessions and access logs, stop further collection/distribution, and coordinate incident response. Then remove/redact the logging path and validate the fix in release builds. Cleaning the breadcrumb or deleting a log does not invalidate the credential. Preserve required evidence under the incident process without copying the token into tickets or chat.
+
+### “Can certificate pinning stop a compromised device from accessing the backend?”
+No. Pinning can reduce exposure to some network interception scenarios, but a rooted/instrumented client can alter runtime behavior, extract data after decryption or invoke APIs directly. Backend authentication, authorization, abuse controls and server-side risk decisions remain mandatory. Pinning also introduces rotation and availability failure modes that must be planned.
