@@ -63,3 +63,33 @@ Implement a resumable upload with WorkManager, constraints, progress persistence
 - [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
 - [Background tasks overview](https://developer.android.com/develop/background-work/background-tasks)
 - [Foreground services](https://developer.android.com/develop/background-work/services/foreground-services)
+
+## 10. Senior interview answers and platform guardrails
+
+### “Should I use WorkManager for every operation that must finish?”
+
+No. I start with the user-visible execution contract. WorkManager is for persistent, deferrable work that should be scheduled under constraints; it is not an exact-time scheduler and execution time is not guaranteed. An in-memory coroutine is appropriate when cancellation with its owner is correct. A foreground service is appropriate only for qualifying ongoing, user-noticeable work under current platform policy. Exact alarms and specialized APIs have narrower use cases and access requirements. I clarify reboot, force-stop, app standby, battery restrictions, timing, and user visibility before choosing.
+
+### “Can WorkManager guarantee exactly-once delivery?”
+
+No. Work may be retried or rescheduled, and a process can die after the server commits but before the worker records success. I design at-least-once execution with an idempotent server operation key, persist the operation before enqueueing, and make local state transitions transactional. Unique work controls scheduling collisions; it does not make a remote side effect exactly once. The server must enforce deduplication for the operation identity.
+
+### “How do you handle cancellation of an upload?”
+
+I define cancellation semantics explicitly. Stopping a Worker does not necessarily undo bytes already accepted by the server. I persist the upload session and state, attempt a best-effort remote abort if the protocol supports it, and record whether the operation is cancelled locally, remotely aborted, or resumable. The UI must not claim the server-side object was deleted unless the backend confirms it.
+
+### “How do you prevent a queued operation from crossing accounts?”
+
+Every durable operation stores the account/tenant identity and a stable operation ID. Before execution, the worker verifies that the intended account is still valid and obtains credentials for that same identity; it must never silently use whichever account happens to be active. On logout, policy decides whether to cancel, retain encrypted pending work for the same account, or delete it. Tests should switch accounts between enqueue and execution.
+
+### “What does unique work actually guarantee?”
+
+It provides coordination around WorkManager's named work chains and a selected ExistingWorkPolicy such as KEEP, REPLACE, APPEND, or APPEND_OR_REPLACE. Those policies have different semantics and affect only WorkManager scheduling. They do not deduplicate requests already accepted by a backend or guarantee one execution across every external side effect.
+
+### Platform caveats
+
+- WorkManager is not guaranteed to run immediately; constraints, quotas, system health and scheduling policy affect timing.
+- Force-stop places an app in a stopped state; do not promise that scheduled work will execute while the package remains force-stopped.
+- Foreground-service start restrictions, service types, permissions and notification behavior vary by Android release and target SDK. Verify current requirements for the exact service use case.
+- Worker input Data is size-limited and intended for small values. Store large payloads in durable storage and pass identifiers/URIs.
+- Retry only transient failures. Return failure for permanent errors only when retry is not appropriate; use backoff and server guidance to avoid retry storms.
