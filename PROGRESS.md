@@ -122,3 +122,34 @@ The user asked for a quality reset beyond Kotlin. I inventoried the Markdown tre
 - The next highest-value gaps are deeper Compose architecture/performance labs, Android internals exercises around Binder/process death, a fuller leadership interview question bank, and additional mobile system-design cases with explicit capacity/failure analysis.
 - This was a targeted quality expansion, not a claim that every file in all 19 directories has been exhaustively edited or independently verified.
 - Validation: changes are Markdown documentation and index updates. No application build or test suite was run for these edits. A Markdown link-check should be run on the latest commit; no new CI pass is claimed until the workflow reports success.
+
+
+## Follow-up quality completion — 2026-12-06
+
+The next set of previously identified gaps has now been addressed with dedicated chapters and updated indexes.
+
+### New deep-dive chapters
+
+- [Advanced Compose state, effects and performance lab](04-compose/05-advanced-state-effects-and-performance-lab.md): snapshot-state mutation pitfalls, state ownership, effect keys, remember/rememberSaveable/ViewModel boundaries, stability contracts, lazy-list identity, trace-led performance investigation, and four hands-on labs.
+- [Binder, process death and memory pressure](03-android-internals/06-binder-process-death-and-memory-pressure.md): IPC behavior, Binder threading/reentrancy, remote process death, transaction payload design, durable restoration and memory-pressure handling.
+- [Mobile system design — capacity, failure and rollout](18-mobile-system-design/06-capacity-failure-and-rollout.md): explicit traffic estimates, latency decomposition, retries/idempotency, offline consistency, backpressure, degraded modes, SLOs, rollout/rollback and worked upload/chat designs.
+- [Staff behavioral question bank](14-leadership-ownership/03-staff-behavioral-question-bank.md): realistic prompts, strong-answer signals, challenging follow-ups, evidence checklist and scoring rubric.
+
+### Navigation updated
+
+Updated the Compose, Android internals, Mobile System Design and Leadership indexes with recommended reading order and Senior/Staff expectations.
+
+### Editorial review status
+
+The repository tree contains 128 Markdown files at the prior inventory point, before these additions. This pass reviewed the subject-level structure and targeted the outstanding gaps identified in the previous audit. It did **not** complete a line-by-line technical fact-check and editorial rewrite of every Markdown file. That requires reviewing each chapter against its Kotlin/Android/toolchain version and testing code snippets; it must not be represented as complete based on a directory inventory.
+
+The next editorial pass should prioritize:
+1. Version-sensitive claims and code examples (Kotlin, Compose compiler, Android APIs, Gradle, KMP, Media3 and AI APIs).
+2. Broken local links and stale external references.
+3. Duplicate explanations and inconsistent terminology across chapters.
+4. Code snippets that need runnable tests or compiler verification.
+5. Clear separation between platform guarantees, implementation details and recommendations.
+
+### Validation
+
+These are documentation changes. The Markdown link-check workflow is configured to run on pushes, but its result for the latest commit must be checked before claiming validation. No Android build, benchmark, or application test is implied by these documentation commits.
