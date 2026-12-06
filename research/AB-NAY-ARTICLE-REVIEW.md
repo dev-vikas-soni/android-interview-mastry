@@ -32,7 +32,7 @@ The series index advertises 452 topics across 28 parts. This pass opened Parts 2
 | Part 20 — Collections & Java Interop | Read-only vs mutable collection interfaces, backing views, Java interop and collection behavior | 01-kotlin-advanced/03-functions-collections-and-compiler.md and new Part 1 guide; compare Java platform types, mutability and collection performance | Article opened; opening topic and selected excerpts reviewed |
 | Part 21 — Memory Management | Android heap/Zygote, GC reachability, leaks, bitmap/native memory, image caching, heap dumps and LeakCanary | Added [Android memory management and leak debugging](../08-performance/04-memory-management-and-leak-debugging.md) | Search-indexed article excerpt reviewed; handbook chapter added |
 | Part 22 — Performance topic (exact published title still to verify) | Parts 24–25 and 27 cross-reference startup, Baseline Profiles, Android vitals, battery, and performance monitoring; the Part 22 article itself has not yet been located/read | Added [Performance investigation and startup](../08-performance/05-performance-investigation-and-startup.md) as a handbook gap-fill, not as a claim of full Part 22 review | Topic cross-references reviewed; source article pending |
-| Part 23 — Testing | Profile listing confirms the title “Part 23 — Testing”; full article content not yet retrieved | 09-quality-testing/ and 04-compose/; compare coroutine, Compose, integration, and device testing when article is accessible | Title confirmed from profile; article content pending |
+| [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba) | ViewModel tests, coroutine test dispatchers/virtual time, fakes vs mocks, Robolectric vs instrumented tests, Compose UI tests; public excerpt includes ViewModel/coroutine testing and Robolectric sections | Added [ViewModel, coroutine and Compose testing](../09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md) | Direct article opened; publicly visible sections reviewed; not a full-text review |
 
 ### Review limits
 
@@ -67,7 +67,7 @@ Later parts found through the author's profile and indexed articles:
 | 27 | System Design | 18-mobile-system-design/04-image-loading-library.md | Image request pipeline, memory/disk cache, cache keys, decode sizing, target reuse, cancellation, lifecycle, testing, metrics — reviewed and independently expanded |
 | 28 | RxJava | 02-coroutines-flow/06-rxjava-for-android-engineers.md | Observable types, subscribeOn/observeOn, operators, backpressure, Disposable, errors, and Flow/coroutine migration — reviewed and independently expanded |
 
-Parts 2–8, 11–13, 15, and 22–23 still need individual article retrieval and inspection. Part 23’s title is confirmed, but its content is not yet reviewed. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
+Parts 2–8, 11–13, 15, and 22 still need individual article retrieval and inspection. Part 23 has now been opened; only the publicly visible excerpts were reviewed. Part 23’s title is confirmed, but its content is not yet reviewed. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
 
 ## Other discovered posts
 
@@ -128,3 +128,10 @@ The following three series articles have been opened and their visible topic out
 - Add realistic follow-ups, failure cases, tests, and spoken interview answers.
 - Avoid duplicating an existing explanation; add a cross-link or a focused question instead.
 - Keep a review checklist so the handbook never claims an article/topic was audited before it was actually reviewed.
+
+
+### Latest review update — Part 23
+
+Opened [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba). The publicly visible excerpt confirms a ViewModel test setup using InstantTaskExecutorRule and a test Main dispatcher, and includes sections on Robolectric versus instrumented tests. The excerpt is not the full article, so the status is limited to the visible sections.
+
+Added [09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md](../09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md). The new chapter explains ViewModel tests with fakes, replacing Dispatchers.Main, virtual time with kotlinx-coroutines-test, collecting hot Flows, fakes versus mocks, Robolectric versus device tests, Compose UI tests, common flaky-test causes, and interview answers. It is original handbook material, not a reproduction of the source article.
