@@ -301,3 +301,11 @@ Solutions 01–10 are **not yet all compiled** in this new fixture. Their Markdo
 - Android Room instrumentation and Compose emulator UI/Macrobenchmark remain unvalidated because the hosted emulator failed to boot in the earlier runs. Android build/unit tests are not a substitute for emulator validation.
 - Documentation edits do not imply security penetration tests, live model/provider evaluations, Swift consumer validation for every KMP change, or production rollout exercises.
 - This batch is still not a full line-by-line audit of all 135 Markdown files. Some chapters received targeted answer additions; other chapters, code examples, external references and cross-chapter duplication remain to be audited individually.
+
+
+### Additional remaining chapters covered in this continuation
+
+- [Modularization interview scenarios](06-modularization/02-modularization-interview-scenarios.md): feature-to-feature coupling, build-time diagnosis and incremental monolith extraction.
+- [Staff architecture and organization-scale cases](16-staff-engineer-scenarios/01-architecture-and-org-scale-cases.md): decision ownership, migration, reversible experiments, rollout and leverage beyond an individual team.
+- [Network, sync and stale-state debugging](19-production-debugging/03-network-sync-and-stale-state-investigation.md): ambiguous server commit/timeouts and account-bound queued work.
+- [Coroutine/Flow output prediction coding drills](17-coding-practice/04-kotlin-coroutines-flow-output-prediction.md): parent-child failure, async/await, StateFlow/SharedFlow, cancellation and virtual-time precision.
