@@ -44,7 +44,8 @@ abstract class NotesDao {
     open suspend fun renameOffline(account: String, id: String, title: String, nowMillis: Long): OutboxEntity {
         require(account.isNotBlank() && title.isNotBlank())
         val next = (revision(account, id) ?: error("Note not found: $id")) + 1
-        val key = "$id:$next"
+        // Persist a fresh opaque key with this logical mutation; retries reuse the stored key.
+        val key = java.util.UUID.randomUUID().toString()
         check(updateLocalNote(account, id, title, next) == 1)
         return OutboxEntity(account, key, id, title, next, nowMillis).also { insertOutbox(it) }
     }
