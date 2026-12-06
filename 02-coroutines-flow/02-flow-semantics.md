@@ -151,3 +151,17 @@ Build a search pipeline with debounce, distinctUntilChanged, flatMapLatest, retr
 - [Kotlin Flow documentation](https://kotlinlang.org/docs/flow.html)
 - [Android Kotlin Flow guide](https://developer.android.com/kotlin/flow)
 - [Android lifecycle-aware coroutine APIs](https://developer.android.com/topic/libraries/architecture/coroutines)
+
+## Senior-level Flow answers
+
+### “Is Flow always cold?”
+The Flow interface does not itself guarantee coldness. The flow builder creates a cold flow, while SharedFlow and StateFlow are hot shared flows; callback/channel adapters have their own behavior. I state the source contract and ownership rather than equating every Flow with cold work.
+
+### “What does flowOn move?”
+It changes the context of upstream operators before that flowOn boundary. The downstream collector remains in its own context. Context preservation and flow invariants mean a normal flow builder should not emit from an arbitrary different context; use channelFlow or an appropriate builder when concurrent sends are required.
+
+### “Why is catch not a global try/catch?”
+catch handles upstream exceptions relative to its position and is transparent to downstream collector failures and cancellation. Operator placement changes which failures it can see. I keep cancellation separate from domain errors and place recovery close to the boundary whose failures I understand.
+
+### “When do you use buffer, conflate or collectLatest?”
+buffer decouples producer/consumer with a channel and can increase concurrency/queued work; conflate allows the current collector action to finish while retaining the latest pending value; collectLatest cancels the previous action when a new value arrives. I choose based on whether every item matters, whether in-flight work is cancellable and what ordering the product requires.
