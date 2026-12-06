@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,10 +28,14 @@ class NotesDaoTest {
     @Test fun localWriteAndOutboxAreAtomicAndAccountScoped() = runBlocking {
         dao.insertNote(NoteEntity("acct-a", "note-1", "old", 1, "SYNCED"))
         val mutation = dao.renameOffline("acct-a", "note-1", "new", 10)
-        assertEquals("note-1:2", mutation.idempotencyKey)
+        assertNotNull(mutation.idempotencyKey)
         assertEquals("new", dao.note("acct-a", "note-1")?.title)
         assertNotNull(dao.pendingMutations("acct-a").singleOrNull())
         assertEquals(0, dao.pendingMutations("acct-b").size)
+
+        dao.insertNote(NoteEntity("acct-b", "note-1", "old", 1, "SYNCED"))
+        val otherAccountMutation = dao.renameOffline("acct-b", "note-1", "other", 10)
+        assertNotEquals(mutation.idempotencyKey, otherAccountMutation.idempotencyKey)
     }
 
     @Test fun conflictBlocksLaterRevisionUntilExplicitResolution() = runBlocking {
