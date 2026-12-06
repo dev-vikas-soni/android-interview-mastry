@@ -1,58 +1,48 @@
-# Production Debugging and Incident Drills
+# Android Production Debugging Practice
 
-Use these as 20–30 minute interview exercises. Establish impact, preserve evidence, form competing hypotheses, isolate the layer, mitigate safely, and verify recovery. Do not jump from one symptom to a favorite fix.
+Use these exercises as 20–30 minute interview questions. Start by understanding how many users are affected. Look at evidence before choosing a fix. Explain how you will reduce the impact, find the cause, and check that the problem is gone.
 
-## 01 — ANR spike after release
+## 1. ANR increase after a release
 
-**Signal:** Android vitals shows input-dispatch ANRs concentrated on one version/device cohort.
+**What you see:** Android vitals shows more apps freezing, mainly on one app version or device group.
 
-**Triage:** confirm rollout correlation and impact; compare stack clusters/traces; inspect main-thread blocked time, lock contention, binder calls, synchronous I/O, startup work, and expensive frame work. Check safe feature-flag mitigation.
+**What to check:** Compare the affected version with the previous one. Read ANR traces. Look for disk or network work on the main thread, lock waits, slow startup work, or a busy callback. Check whether a feature flag can safely reduce the impact.
 
-**Hypotheses:** main thread waits on disk/network or monitor; initialization moved into startup/first-frame path; synchronous callback performs expensive parsing/database/Compose work; thread-pool starvation blocks progress indirectly.
+**How to fix and verify:** Move blocking work away from the main thread, limit parallel work, and avoid holding locks while waiting. Add a test or trace for the slow path. Check ANR rate, startup time, and whether the feature still works.
 
-**Fix and verify:** disable/defer risky path if safe; move blocking work behind main-safe boundary; bound concurrency; never hold locks across suspension. Add trace sections and regression tests. Verify ANR rate by version/device, startup/frame metrics, and feature success.
+## 2. Slow scrolling in Compose
 
-## 02 — Compose scrolling jank
+Reproduce the issue in a release-like build on a representative mid-range or low-end phone. Use Macrobenchmark and a system trace. Find out whether the UI thread, GPU, image loading, layout, memory allocation, or disk work is causing the delay.
 
-Reproduce with release-like build on representative mid/low-tier hardware. Capture Macrobenchmark/frame timing and system trace. Separate UI-thread work, RenderThread/GPU pressure, image decode, layout/measure, allocations, and I/O. Recomposition count is a clue, not proof of cost.
+A high recomposition count does not prove that recomposition is the cause. Fix the part that the trace shows is slow. For example, load images at the size they are shown, avoid expensive work while drawing the screen, and give list items stable keys. Measure again on the same device.
 
-Investigate unstable parameters, broad state reads, expensive derived values, missing lazy-list keys, oversized images, and synchronous work in composition. Fix only the measured bottleneck: cache expensive transformations with correct keys, decode to display size, narrow state reads, preserve stable item identity. Do not add @Stable/@Immutable unless the contract is true.
+## 3. Memory keeps growing
 
-Verify frame-time distribution and memory on the same device/build; average FPS alone can hide tail jank.
+Check managed memory, native memory, images, and graphics memory separately. Take heap dumps and compare them after repeating the same navigation steps. Look for old Activity references, listeners that were not removed, long-lived coroutines, large image caches, and lists that keep growing.
 
-## 03 — Memory growth and process death
+Fix the owner or cleanup rule, set cache limits, cancel work, or reduce image sizes. Repeat the same steps and compare memory use. Decide whether the memory is a real leak or a cache with a safe limit.
 
-Distinguish managed heap, native allocations, graphics/bitmap memory, and OS cache. Capture heap dumps/allocation traces; compare retained paths after repeated navigation. Inspect Activity/View/context references, long-lived coroutine scopes, listeners, image caches, and unbounded collections. Decide whether retention is a leak or a bounded cache.
+## 4. Too many requests or retries
 
-Fix owner lifecycle, unregister callbacks, cancel jobs, cap caches, downsample images, and keep UI objects out of repositories/singletons. Repeat identical navigation workload; compare retained heap/PSS and constrained-device behavior.
+Group requests by ID, app version, API, and retry count. Check whether more than one layer is retrying, whether a screen starts the same request more than once, or whether too many requests run at the same time.
 
-## 04 — Duplicate requests and retry storm
+Use one owner for each operation. Add a retry limit, wait longer between retries, and add random variation so all clients do not retry together. Important write requests need a stable ID so the server can ignore duplicates. Check request volume, server load, user wait time, and duplicate writes after the fix.
 
-Correlate request IDs, app versions, endpoint, retry count, timeout distribution, and connectivity. Look for retries at multiple layers, unbounded fan-out, collectors re-subscribing, and requests launched by recomposition.
+## 5. Old results appear after account or search changes
 
-Use one owner per operation, in-flight deduplication where valid, exponential backoff with jitter, retry budgets, deadline propagation, and explicit retry classification. Mutations need idempotency keys. Request initiation belongs in lifecycle/use-case ownership, not composable bodies.
+Follow the request from start to result display. Check cancellation, cache keys, and whether an older request can update the screen after a newer request finishes. Make sure cached data is separated by account.
 
-Verify request amplification, retry distribution, backend saturation, user latency, and duplicate mutation rate.
+Cancel work that is no longer needed and check the request generation before showing a result. Test by making an older request finish after a newer one.
 
-## 05 — Stale UI after account/query changes
+## Incident answer template
 
-Trace request generation, cancellation, cache key, and publication. Check dependencies that ignore cancellation, old work writing shared state, cache partitioning by account/tenant, and logout cleanup.
+1. **Impact:** Which users, app versions, and regions are affected?
+2. **Evidence:** Which dashboards, traces, logs, or test steps show the problem?
+3. **Possible causes:** What are the most likely explanations, and what would prove each one wrong?
+4. **Mitigation:** What safe, reversible step reduces the impact now?
+5. **Root cause:** What actually happened inside the system?
+6. **Prevention:** What code, test, alert, or process should change?
+7. **Verification:** Which numbers show that the issue is fixed?
+8. **Learning:** What should the team change to avoid a repeat?
 
-Use generation/version checks at publication, cancellation-aware dependencies, account-scoped cache keys, and tests with deliberately reordered completions.
-
-## Incident response template
-
-1. Impact: users, versions, geography, severity, start time, trend.
-2. Evidence: dashboards, traces, logs, stack clusters, reproduction.
-3. Hypotheses: ranked, falsifiable, evidence-linked.
-4. Mitigation: reversible action, owner, expected side effects.
-5. Root cause: mechanism, not merely a line of code.
-6. Corrective actions: prevention, detection, recovery, owner, due date.
-7. Verification: metrics back to baseline and recurrence guard.
-8. Learning: blameless timeline and system/process changes.
-
-## Scoring (15 points)
-
-Impact/evidence 0–3; hypothesis quality/isolation 0–3; safe mitigation 0–2; mechanism-level root cause 0–3; verification/prevention 0–2; communication/ownership 0–2.
-
-Never claim root cause from correlation alone. State what evidence would falsify your leading hypothesis.
+Do not call a guess a root cause. Say what evidence you still need.
