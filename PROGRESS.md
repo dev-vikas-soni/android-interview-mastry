@@ -309,3 +309,10 @@ Solutions 01–10 are **not yet all compiled** in this new fixture. Their Markdo
 - [Staff architecture and organization-scale cases](16-staff-engineer-scenarios/01-architecture-and-org-scale-cases.md): decision ownership, migration, reversible experiments, rollout and leverage beyond an individual team.
 - [Network, sync and stale-state debugging](19-production-debugging/03-network-sync-and-stale-state-investigation.md): ambiguous server commit/timeouts and account-bound queued work.
 - [Coroutine/Flow output prediction coding drills](17-coding-practice/04-kotlin-coroutines-flow-output-prediction.md): parent-child failure, async/await, StateFlow/SharedFlow, cancellation and virtual-time precision.
+
+
+### Final validation refresh for this batch
+
+- Coding-practice fixture: [run 47624490615](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624490615) — passed; Kotlin/JVM compilation and JUnit tests succeeded.
+- Latest repository Markdown/local-reference check: [run 47624601105](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624601105) — passed on the current progress commit.
+- An intermediate link-check run 47624477966 failed because the labs index linked to the new lab README one commit before that README was created. The README was added, and subsequent link checks 47624490679, 47624502458, 47624534673 and 47624601105 passed.
