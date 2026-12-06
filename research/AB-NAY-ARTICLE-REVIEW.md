@@ -58,7 +58,8 @@ The following three series articles have been opened and their visible topic out
 - [ ] Add output-prediction drills with exact traces, including cases where scheduling or Compose behavior depends on assumptions.
 - [x] Add an RxJava-to-Flow comparison with disposal/cancellation and scheduler/dispatcher differences.
 - [x] Add a design-pattern chapter focused on Android examples and when Kotlin language features make a pattern unnecessary.
-- [x] Add an image-loading library system-design case with cache, decode, lifecycle, cancellation, and metrics. [ ] Add OTT/media streaming design.
+- [x] Add an image-loading library system-design case with cache, decode, lifecycle, cancellation, and metrics.
+- [x] Add an OTT video streaming design covering HLS/DASH, adaptive bitrate, Media3, DRM, offline downloads, lifecycle, and playback metrics.
 - [ ] Audit every discovered standalone article and all remaining series parts, then map each question to an existing chapter or a genuinely new one.
 
 ## Quality rules for enrichment
