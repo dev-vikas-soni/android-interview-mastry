@@ -204,3 +204,14 @@ A strong answer:
 - [Android Studio Memory Profiler](https://developer.android.com/studio/profile/memory-profiler)
 - [LeakCanary](https://square.github.io/leakcanary/)
 - [Android graphics and bitmap memory](https://developer.android.com/topic/performance/graphics)
+
+## Senior-level memory answers
+
+### “Is a large heap always a leak?”
+No. It may be a deliberate cache, high transient allocation, native memory or retained objects. A leak is memory retained beyond its intended lifetime. I compare heap growth across repeated equivalent journeys, inspect dominator/retainer paths, and correlate Java heap with native/PSS metrics.
+
+### “Why can a Fragment leak after onDestroyView?”
+The Fragment may remain alive while its View lifecycle ends. A binding, adapter callback, listener or coroutine retaining the old view tree can keep it reachable. I clear view references at onDestroyView, unregister listeners, and bind collection to viewLifecycleOwner.
+
+### “Does WeakReference fix a leak?”
+Not necessarily. It can hide ownership problems and introduce unexpected disappearance. I fix the retaining reference and lifecycle ownership first; weak references are appropriate only when the relationship is genuinely non-owning.
