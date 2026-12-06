@@ -31,6 +31,8 @@ The series index advertises 452 topics across 28 parts. The profile list and ind
 | Part 19 — Threading & Concurrency Fundamentals | Thread pools, Looper/Handler, synchronization, wait/notify, volatile, atomics, deadlocks/races, ThreadLocal, concurrency vs parallelism | 02-coroutines-flow/ and 03-android-internals/; cross-check pool queueing/rejection, memory visibility and lock safety | Article opened; opening topic and selected excerpts reviewed |
 | Part 20 — Collections & Java Interop | Read-only vs mutable collection interfaces, backing views, Java interop and collection behavior | 01-kotlin-advanced/03-functions-collections-and-compiler.md and new Part 1 guide; compare Java platform types, mutability and collection performance | Article opened; opening topic and selected excerpts reviewed |
 | Part 21 — Memory Management | Android heap/Zygote, GC reachability, leaks, bitmap/native memory, image caching, heap dumps and LeakCanary | Added [Android memory management and leak debugging](../08-performance/04-memory-management-and-leak-debugging.md) | Search-indexed article excerpt reviewed; handbook chapter added |
+| Part 22 — Performance topic (exact published title still to verify) | Parts 24–25 and 27 cross-reference startup, Baseline Profiles, Android vitals, battery, and performance monitoring; the Part 22 article itself has not yet been located/read | Added [Performance investigation and startup](../08-performance/05-performance-investigation-and-startup.md) as a handbook gap-fill, not as a claim of full Part 22 review | Topic cross-references reviewed; source article pending |
+| Part 23 — Testing | Profile listing confirms the title “Part 23 — Testing”; full article content not yet retrieved | 09-quality-testing/ and 04-compose/; compare coroutine, Compose, integration, and device testing when article is accessible | Title confirmed from profile; article content pending |
 
 ### Review limits
 
@@ -58,14 +60,14 @@ Later parts found through the author's profile and indexed articles:
 
 | Part | Topic | Handbook destination | Review focus |
 |---|---|---|---|
-| 23 | Testing | 09-quality-testing/, 04-compose/ | Unit vs UI vs integration tests, coroutine/Flow testing, test doubles, reliability |
+| 22 | Performance topic (exact published title still to verify) | 08-performance/ | Startup, frame performance, Baseline Profiles, battery, Android vitals; topic cross-references only so far |
 | 24 | Build, Release & Tooling | 10-build-gradle-cicd/, 03-android-internals/ | Lint, Gradle tasks, annotation processing, release pipeline, APK/AAB |
 | 25 | Runtime Internals | 03-android-internals/, 08-performance/ | DEX, ART, method references, multidex, startup and runtime behavior |
 | 26 | Design Patterns | 05-architecture-system-design/04-android-design-patterns.md | Builder, Factory, Singleton/DI, Adapter, Decorator, Facade, Strategy, Observer, State, Command, and Kotlin alternatives — reviewed and independently expanded |
 | 27 | System Design | 18-mobile-system-design/04-image-loading-library.md | Image request pipeline, memory/disk cache, cache keys, decode sizing, target reuse, cancellation, lifecycle, testing, metrics — reviewed and independently expanded |
 | 28 | RxJava | 02-coroutines-flow/06-rxjava-for-android-engineers.md | Observable types, subscribeOn/observeOn, operators, backpressure, Disposable, errors, and Flow/coroutine migration — reviewed and independently expanded |
 
-Parts 6–15 and 22–23 still need title-by-title discovery and article inspection. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
+Parts 2–8, 11–13, 15, and 22–23 still need individual article retrieval and inspection. Part 23’s title is confirmed, but its content is not yet reviewed. Parts 16–20 have been opened through profile links; selected openings and excerpts were reviewed, not every question in full. Parts 21 and 24–28 have searchable outlines or excerpts. Do not treat a search result as a complete article read.
 
 ## Other discovered posts
 
@@ -81,13 +83,13 @@ The public profile also groups posts under #Libraries, #firebase, #Debugging, #p
 | [Is it possible to force Garbage Collection in Android?](https://abhinay212.medium.com/is-it-possible-to-force-the-garbage-collection-in-android-9227d4029042) | System.gc is a request, not a guarantee | Covered in 08-performance/04-memory-management-and-leak-debugging.md |
 | [Android Binder Transaction Size — 1 MB Limit You Should Know](https://abhinay212.medium.com/%EF%B8%8F-android-binder-transaction-size-1-mb-limit-you-should-know-d0886f3acf30) | Binder transaction limits and oversized Bundle/Intent payloads | Map to 03-android-internals and 18-mobile-system-design; verify current limit semantics and safer payload handoff |
 
-Also found a standalone [Android OTT video streaming interview guide](https://abhinay212.medium.com/android-ott-video-streaming-interview-guide-questions-answers-real-implementation-a60a1562d86e), [Kotlin Flow and parallel execution guide](https://medium.com/codetodeploy/android-interview-mastery-15-essential-questions-about-kotlin-flow-and-parallel-execution-32eab8ca3555), and [APK vs AAB guide](https://medium.com/codetodeploy/android-developer-interview-gold-mastering-apk-vs-aab-questions-that-actually-matter-5daf65a8689e). These are mapped above; individual subtopic review remains in progress.
+Also found the pinned [Clean Architecture in Android: The Complete Interview Guide](https://medium.com/codetodeploy/clean-architecture-in-android-the-complete-interview-guide-35c5e1821d03). Its direct URL is now verified; map its boundaries, dependency direction, use cases, repository role, testing, and trade-offs to 05-architecture-system-design/. Also found a standalone [Android OTT video streaming interview guide](https://abhinay212.medium.com/android-ott-video-streaming-interview-guide-questions-answers-real-implementation-a60a1562d86e), [Kotlin Flow and parallel execution guide](https://medium.com/codetodeploy/android-interview-mastery-15-essential-questions-about-kotlin-flow-and-parallel-execution-32eab8ca3555), and [APK vs AAB guide](https://medium.com/codetodeploy/android-developer-interview-gold-mastering-apk-vs-aab-questions-that-actually-matter-5daf65a8689e). These are mapped above; individual subtopic review remains in progress.
 
 The following three series articles have been opened and their visible topic outlines reviewed in this pass: [Part 26 — Design Patterns](https://abhinay212.medium.com/part-26-design-patterns-ace30c06a007), [Part 27 — System Design](https://abhinay212.medium.com/part-27-system-design-582130163148), and [Part 28 — RxJava](https://abhinay212.medium.com/part-28-rxjava-74630556773b). Their concepts have been independently rewritten in the linked handbook chapters. The publicly visible page excerpts are not the full article text, so this review is limited to the accessible outline and examples.
 
 | Article | Topics to extract | Handbook destination |
 |---|---|---|
-| [Clean Architecture in Android: The Complete Interview Guide](https://medium.com/@abhinay212) | Boundaries, dependency direction, use cases, repository role, testing and trade-offs | 05-architecture-system-design/ |
+| [Clean Architecture in Android: The Complete Interview Guide](https://medium.com/codetodeploy/clean-architecture-in-android-the-complete-interview-guide-35c5e1821d03) | Boundaries, dependency direction, use cases, repository role, testing and trade-offs | 05-architecture-system-design/ |
 | [Cracking Android Interviews: The Questions That Actually Matter](https://medium.com/codetodeploy/cracking-android-interviews-the-questions-that-actually-matter-with-real-answers-9a29a66cd878) | Practical question selection and interview answer structure | All topic question sections |
 | [Android Interview Mastery: Kotlin Flow and Parallel Execution](https://medium.com/codetodeploy/android-interview-mastery-15-essential-questions-about-kotlin-flow-and-parallel-execution-32eab8ca3555) | Flow, concurrency, parallel work, cancellation and ordering | 02-coroutines-flow/ |
 | [APK vs AAB interview guide](https://medium.com/codetodeploy/android-developer-interview-gold-mastering-apk-vs-aab-questions-that-actually-matter-5daf65a8689e) | Installable package vs publishing format, device splits, delivery | 03-android-internals/05-runtime-dex-apk-aab.md |
@@ -102,7 +104,10 @@ The following three series articles have been opened and their visible topic out
 - [x] Add a plain-English Android runtime and packaging chapter covering DEX, ART, 64K method references, multidex, APK/AAB, D8/R8, desugaring, and release-only failures.
 - [x] Add a practical memory-management and leak-debugging chapter covering GC reachability, Activity/Fragment retention, inner classes, bitmap sizing, heap dumps, and allocation churn.
 - [ ] Add focused output-prediction exercises from the author's 70+ puzzle article; trace scheduling rather than memorising output.
+- [x] Add a plain-English performance investigation chapter covering startup, Baseline Profiles, frame budgets, jank, battery, and production metrics. This fills a handbook gap; it does not count as a review of Part 22.
 - [ ] Review R8/reflection, Kotlin inline visibility, serialization/IPC, Binder payload-size, and collection/Java interop standalone posts against existing chapters.
+- [ ] Review the full Part 23 Testing article once its individual page can be retrieved; the profile currently confirms only its title.
+- [ ] Review Part 22 itself; its performance topics are visible only through cross-references in other articles.
 - [ ] Add output-prediction drills with exact traces, including cases where scheduling or Compose behavior depends on assumptions.
 - [x] Add an RxJava-to-Flow comparison with disposal/cancellation and scheduler/dispatcher differences.
 - [x] Add a design-pattern chapter focused on Android examples and when Kotlin language features make a pattern unnecessary.
