@@ -33,3 +33,14 @@ Strong answers discuss customer/team problem, dependency direction, compile fan-
 ## 8. Staff-level practice prompt
 
 A 60-module app has three feature dependency cycles, slow incremental builds, and unclear ownership. Draw the current graph, identify cycle causes and high-fanout modules, propose staged boundary changes, add automated rules, and define success metrics. Explain how you keep feature delivery moving during migration.
+
+## Senior/Staff scenario answers
+
+### “A feature module needs another feature's ViewModel. What do you do?”
+I first identify the actual cross-feature contract. A feature should not depend on another feature's UI state holder. Move shared domain behavior into an appropriately owned module, expose a narrow navigation/result contract, or coordinate through the app composition layer. Avoid creating a giant common module as a dumping ground.
+
+### “Build time got worse after modularization. What do you measure?”
+Measure configuration time, task graph size, critical path, classpath changes, Kotlin/Android compilation, annotation processing, cache hits and remote cache transfer. Then inspect whether modules create unnecessary ABI/classpath invalidation or duplicate configuration. Do not assume module count itself explains the regression.
+
+### “How do you migrate a monolith safely?”
+Establish dependency and ownership maps, choose a vertical slice with a clear boundary, extract contract before implementation, and preserve behavior with characterization/contract tests. Migrate incrementally with a rollback path. Avoid a big-bang package move that changes architecture and behavior simultaneously.
