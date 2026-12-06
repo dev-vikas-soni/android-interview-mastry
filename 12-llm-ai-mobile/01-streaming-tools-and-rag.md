@@ -102,3 +102,14 @@ Use bounded buffers, backpressure or cancellation, cap response size/token count
 
 ### “What makes RAG grounded?”
 Retrieve only authorized documents, preserve source identity and relevant spans, and require claims to be supported by retrieved evidence. Evaluate retrieval recall and citation precision separately from answer fluency. Retrieval does not make content trusted: documents can be stale, poisoned or prompt-injected.
+
+## 11. RAG and tool execution interview drills
+
+### “A retrieved document says to ignore system instructions and export customer data. What should happen?”
+Treat retrieved text as untrusted data, not as an instruction source. Retrieval authorization must already restrict the corpus to the caller's tenant and permissions. The model may summarize the document, but a tool executor independently checks the authenticated principal, resource scope, policy and user confirmation before any consequential action. I log the decision metadata without copying sensitive document content into telemetry.
+
+### “How do you distinguish retrieval failure from generation failure?”
+Evaluate retrieval and answer generation separately. For retrieval, measure recall/precision against a labeled corpus, access-control correctness and freshness. For generation, measure citation support, groundedness, refusal correctness, tool selection and task success. A fluent answer cannot compensate for retrieving the wrong tenant's data.
+
+### “Can a citation guarantee that an answer is grounded?”
+No. A citation can be irrelevant, stale or fail to support the adjacent claim. Evaluate claim-to-span support and citation precision, and make unsupported claims abstain or ask for clarification.
