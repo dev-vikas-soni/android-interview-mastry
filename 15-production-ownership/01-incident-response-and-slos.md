@@ -84,3 +84,11 @@ It links customer impact to a timeline, contributing conditions, detection/mitig
 - Crash-free sessions alone do not measure responsiveness, correctness, sync freshness or successful user journeys.
 - Segment mobile telemetry by app version, OS, device class and cohort while minimizing privacy-sensitive identifiers.
 - Recovery must be verified from user outcome metrics, not merely that the deployment or service returned to green.
+
+## 13. Incident-command interview drills
+
+### “The dashboard is green but customer support reports checkout failures. What do you do?”
+I do not treat the dashboard as ground truth. I validate the customer report, define the affected journey and cohort, inspect business-success and client-side completion signals, and compare them with backend availability. I establish an incident owner, communicate known facts and uncertainty, and mitigate the customer impact while improving instrumentation. A service can be healthy while the end-to-end journey is broken.
+
+### “When do you declare an incident?”
+Use the organization's severity policy, but do not wait for perfect attribution. Declare when credible evidence shows material customer, security, data-integrity or availability impact, or when coordinated response is needed. Record the trigger, impact hypothesis, owner and next update time; adjust severity as evidence changes.
