@@ -119,3 +119,20 @@ Implement a typed event bus with a covariant event source and contravariant hand
 - What does type erasure mean for runtime checks?
 - When does a sealed hierarchy become a maintenance problem?
 - How can variance reduce unsafe casts in an API?
+
+## 10. Senior-level interview answers
+
+### “Does Kotlin non-null mean a value can never be null at runtime?”
+It is a compile-time contract within Kotlin's type system, not a security boundary. Java platform types, reflection, JNI, unsafe deserialization and incorrect external annotations can violate assumptions. I validate and normalize data at those boundaries, then keep the internal domain model non-null where absence is not meaningful.
+
+### “Explain variance using a real API.”
+A producer can safely be covariant because callers only receive T; a consumer can safely be contravariant because callers only pass T. A source of Dogs can be used as a source of Animals, while a handler that accepts any Animal can handle Dogs. A mutable collection is invariant because it both reads and writes. I use declaration-site variance when it is true for the whole abstraction, and use-site projections when only one call needs a restricted view.
+
+### “What does reified actually give you?”
+It gives inline code access to the substituted type for supported operations such as type checks and class references. On the JVM it does not reconstruct erased nested generic arguments, so List<String> cannot be fully validated with a single is check. I use serializers, explicit type tokens or element validation when the schema matters.
+
+### “Would you expose a sealed interface from a library?”
+Only if the set of direct implementations is intentionally closed and the compatibility consequences are acceptable. Adding a new subtype can affect exhaustive when expressions in consumers. For an extension point, I prefer an open interface or a documented fallback strategy.
+
+### “Why use Nothing in a result type?”
+Nothing has no values and is a subtype of every Kotlin type. A failure branch with no success payload can therefore implement a covariant Result<T> as Result<Nothing>, which can be used as Result<T>. It does not mean Unit: Unit represents normal completion with one value, while Nothing represents no normal return.
