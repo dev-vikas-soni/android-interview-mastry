@@ -26,6 +26,14 @@ class PracticeSolutionsTest {
         assertTrue(limiter.allow("a"))
     }
 
+    @Test fun limiterRejectsClockRegression() {
+        var now = 50L
+        val limiter = SlidingWindowRateLimiter(2, 10) { now }
+        assertTrue(limiter.allow("a"))
+        now = 49L
+        assertFailsWith<IllegalArgumentException> { limiter.allow("a") }
+    }
+
     @Test fun pageAccumulatorDeduplicatesAndRejectsRepeatedCursor() {
         val pages = PageAccumulator<String, String> { it }
         pages.reset(CursorPage(listOf("a", "b"), "c1"))
