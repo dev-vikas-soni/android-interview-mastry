@@ -12,6 +12,8 @@ From this directory:
 gradle test --no-daemon
 ~~~
 
+The repository's offline-sync GitHub Actions workflow runs this same JVM test task. The separate `android-room/` project has its own emulator-backed instrumentation workflow; passing this SQLite/JDBC lab does not validate the Room adapter or WorkManager scheduling.
+
 ## What is executable
 
 This Kotlin/JVM project uses SQLite through JDBC to demonstrate a durable local mutation outbox:
