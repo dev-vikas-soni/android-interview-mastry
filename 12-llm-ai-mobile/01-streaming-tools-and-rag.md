@@ -91,3 +91,14 @@ Build a fake streaming backend that emits deltas, tool proposals, usage, and ter
 ## References
 - [OpenAI API documentation](https://platform.openai.com/docs/)
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+
+## Senior-level streaming and RAG answers
+
+### “How do you handle partial streaming output?”
+Model the response as an incremental state machine: connecting, streaming, completed, interrupted, failed and cancelled. Append only validated deltas, bound accumulated content, and distinguish partial text from a completed answer. Reconnect/resume requires a server-supported cursor or request identity; do not assume a broken HTTP stream can resume transparently.
+
+### “How do you prevent a slow client from consuming unbounded memory?”
+Use bounded buffers, backpressure or cancellation, cap response size/token count, and stop generation when the user cancels or the owner is destroyed. Define whether intermediate deltas may be coalesced. Persist only what the product needs to resume or audit.
+
+### “What makes RAG grounded?”
+Retrieve only authorized documents, preserve source identity and relevant spans, and require claims to be supported by retrieved evidence. Evaluate retrieval recall and citation precision separately from answer fluency. Retrieval does not make content trusted: documents can be stale, poisoned or prompt-injected.
