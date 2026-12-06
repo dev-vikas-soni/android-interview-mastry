@@ -1,5 +1,10 @@
 # Coroutine Mental Model & Structured Concurrency
 
+## In simple terms
+
+A coroutine is work that can pause while it waits and continue later. It does not need to block a thread while it waits. A scope is the place that starts and owns coroutines. When that scope is cancelled, its child coroutines are cancelled too. Keep these three questions in mind: who starts the work, who stops it, and what happens if it fails.
+
+
 ## 1. The mental model
 
 A coroutine is a unit of suspendable computation. It can pause at suspension points and resume later without requiring a thread to remain blocked for the entire suspended interval.
