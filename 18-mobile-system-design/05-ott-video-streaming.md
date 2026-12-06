@@ -240,3 +240,14 @@ Do not rely only on a happy-path emulator test. Codec, DRM, and hardware behavio
 - [Media3 download support](https://developer.android.com/media/media3/exoplayer/downloading-media)
 - [Android picture-in-picture](https://developer.android.com/develop/ui/views/picture-in-picture)
 - [Android audio focus](https://developer.android.com/media/optimize/audio-focus)
+
+## Senior-level OTT streaming answers
+
+### “What is adaptive bitrate streaming optimizing?”
+It selects a representation based on estimated bandwidth, buffer health, device capability and playback policy to balance startup time, rebuffering and visual quality. A high average bitrate is not the goal if it increases stalls. Evaluate startup latency, rebuffer ratio, bitrate switches and playback failures.
+
+### “How do you debug playback stalls?”
+Correlate player state, buffer duration, segment request latency/errors, CDN/region, selected bitrate, device decoder capability and network changes. Separate manifest/license failures from media segment delivery and decoder/rendering issues. Reproduce with controlled bandwidth and packet loss.
+
+### “What does offline download require?”
+Durable download state, storage budgeting, encryption/DRM policy, license expiry, resumable segments, account/device authorization and cleanup. A downloaded file is not automatically playable offline if its license or metadata is unavailable.
