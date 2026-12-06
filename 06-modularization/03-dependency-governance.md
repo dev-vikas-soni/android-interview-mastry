@@ -72,3 +72,14 @@ Centralize versions and repository policy, use dependency locking/verification w
 
 ### “How do you decide whether to upgrade a major dependency?”
 Assess security fixes, API/ABI changes, toolchain compatibility, transitive graph changes, runtime behavior and migration cost. Upgrade in a branch with targeted regression tests and a rollback path. Do not equate latest with safest for a production release.
+
+## 11. Architecture-review drills
+
+### “A shared :core module now has 40 dependencies and every feature depends on it. What do you do?”
+I do not split it by package name. I inspect the dependency graph and ownership: which APIs are genuinely cross-cutting, which implementations have leaked, and which dependencies are pulled only by a few consumers. I separate stable contracts from implementations, move feature-specific dependencies closer to their owners, and use architecture tests to prevent new reverse edges. I migrate one consumer slice at a time and compare build impact and API churn. A large core module is a symptom to investigate, not proof that it must be divided.
+
+### “Should every module publish an interface?”
+No. An interface is useful when it expresses a stable boundary, multiple implementations, independent testing, or a consumer-owned abstraction. An interface that mirrors a single implementation without hiding volatility can add indirection and make navigation harder. I decide based on expected change and ownership, then verify that the dependency direction is actually enforced.
+
+### “How do you handle a dependency used by only one feature but declared in the root?”
+Move the declaration to the narrowest owning module or convention plugin that genuinely owns the policy. Root build logic should centralize versions and common configuration, not make every dependency available to every module. Verify the resolved graph, not just the declarations.
