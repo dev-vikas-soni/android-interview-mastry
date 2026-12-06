@@ -6,6 +6,7 @@ This section explains what Android does when screens open, close, move to the ba
 - [Process, task, and Activity lifecycle](01-process-task-lifecycle.md)
 - [Background work and Android limits](02-background-work.md)
 - [Rendering, storage, and threads](04-rendering-storage-and-threading.md)
+- [Runtime, DEX, APK and AAB](05-runtime-dex-apk-aab.md)
 - [Interview questions and scenarios](03-interview-scenarios.md)
 - [Official resources](resources.md)
 
