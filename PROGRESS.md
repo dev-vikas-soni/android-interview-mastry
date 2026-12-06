@@ -80,3 +80,17 @@ A lab is not complete merely because source files exist. CI evidence is scoped t
 
 - Continued the AB nay audit using the public excerpt from [What Does This Print? 70+ Android Interview Puzzles](https://abhinay212.medium.com/what-does-this-print-70-android-interview-puzzles-coroutines-flow-kotlin-compose-19f7f1c81bee). Added [Kotlin Flow output-prediction drills](02-coroutines-flow/07-flow-output-prediction.md), covering cold Flow collection, operator order, collectLatest, conflate, flowOn, catch direction, and StateFlow conflation. This is based on the publicly indexed Flow section, not a claim that all 70+ puzzles were reviewed.
 - Part 5 — Kotlin Flow remains individually unverified; the handbook's existing Flow semantics chapter and new drills cover the known topic area, but are not counted as a full source review.
+
+
+## Kotlin advanced section quality reset — 2026-12-06
+
+- The previous `01-kotlin-advanced` section was too shallow for the stated Senior/Staff interview goal. This was acknowledged and corrected with a deeper learning path rather than simply adding more short revision notes.
+- Added [Functions, lambdas and dispatch](01-kotlin-advanced/05-functions-lambdas-and-dispatch.md): function types, receiver lambdas, static extension resolution, overloads/default arguments, inline control flow, contracts, callable references and API design.
+- Added [Properties, delegation and initialization](01-kotlin-advanced/06-properties-delegation-and-initialization.md): backing fields, initialization order, lateinit/lazy, delegates, interface delegation, Fragment view lifecycle and JVM accessors.
+- Added [Type system deep dive](01-kotlin-advanced/07-type-system-deep-dive.md): Any/Unit/Nothing, smart-cast stability, declaration/use-site variance, star projections, bounds, erasure, reified types and platform boundaries.
+- Added [JVM bytecode and library compatibility](01-kotlin-advanced/08-jvm-bytecode-and-library-compatibility.md): Kotlin-to-JVM-to-DEX pipeline, boxing, descriptors, bridges, Java interop, R8/reflection and compatibility testing.
+- Added [Kotlin compiler and code generation](01-kotlin-advanced/09-kotlin-compiler-and-code-generation.md): compilation stages, K2, IR/lowering, compiler plugins, KSP/KAPT, generated-code debugging and build reproducibility.
+- Added [Senior Kotlin interview drills](01-kotlin-advanced/10-senior-kotlin-interview-drills.md): worked output-prediction examples, Fragment leak and release-only failure diagnosis, API design, compatibility scenarios and answer rubric.
+- Reworked [the Kotlin advanced index](01-kotlin-advanced/README.md) into a recommended learning order and made the depth standard explicit.
+- Scope of this reset: six new substantive chapters plus a rebuilt index. The original foundation chapters remain in place and still need a further editorial/deepening pass; this update does not claim exhaustive coverage of every Kotlin language feature.
+- Validation: documentation-only changes were committed directly to `main`. No Kotlin compilation or CI workflow was run for these Markdown chapters; no CI pass is claimed.
