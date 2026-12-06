@@ -92,3 +92,32 @@ Build a KMP library exposing one suspend operation and one Flow. Consume both fr
 - [Kotlin/Native overview](https://kotlinlang.org/docs/native-overview.html)
 - [Objective-C and Swift interoperability](https://kotlinlang.org/docs/native-objc-interop.html)
 - [Kotlin Multiplatform documentation](https://kotlinlang.org/docs/multiplatform.html)
+
+## 11. Senior-level answers and interop traps
+
+### “Does Kotlin/Native use ARC?”
+
+No. Kotlin/Native manages Kotlin objects with its tracing garbage collector; Swift/Objective-C objects are managed by ARC. Interop references bridge the two memory-management domains. The important engineering consequence is not to assume identical lifetime or prompt deallocation semantics. A Kotlin object that retains a Swift closure can keep a Swift owner alive if that closure captures the owner and the owner retains the Kotlin object. I expose explicit unregister/close operations, tie subscriptions to lifecycle, and test repeated create/cancel/release cycles on iOS.
+
+### “Is the modern Kotlin/Native memory manager fully thread-safe?”
+
+No. A shared heap and removal of mandatory freezing do not make arbitrary mutable state safe for concurrent access. I define actor/queue confinement or synchronization, document callback threading, and avoid assuming that a callback arrives on the main queue. I test race-sensitive boundaries on the native target.
+
+### “Can Swift consume Flow as AsyncSequence automatically?”
+
+Do not assume so. The exported API and Swift concurrency integration depend on Kotlin version and the interop mechanism. I provide an explicit adapter with a defined subscription lifetime, cancellation propagation, error mapping, completion behavior, and callback executor. Then I test the adapter from Swift. A Kotlin-side Flow test cannot prove Swift Task cancellation reaches the collector.
+
+### “What is the minimum evidence before publishing an XCFramework?”
+
+A successful Kotlin Gradle task proves only the build stages it ran. I verify device and simulator architectures, minimum deployment target, generated headers, transitive frameworks, clean Xcode integration, signing/embedding, and a Swift sample that imports and exercises the public API. I preserve matching dSYM files and artifact provenance. CI must use a clean DerivedData state so cached local products cannot mask a missing slice or dependency.
+
+### “How do you evolve a Swift-facing API?”
+
+I treat generated Objective-C headers and Swift import names as a public contract. I expose a small facade with stable names and domain-level errors, avoid leaking internal generic graphs, and keep implementation types internal. I compile a Swift consumer against both the current and candidate artifact, document source/binary compatibility expectations, and deprecate before removal where possible.
+
+## 12. Version-sensitive precision
+
+- Kotlin/Native memory-management behavior changed materially with the new memory manager; avoid applying legacy freezing rules to modern projects.
+- Suspend and Flow interop capabilities evolve. State the Kotlin version, export mechanism and adapter library when describing Swift concurrency support.
+- Framework/XCFramework packaging and Xcode integration options vary by Kotlin Gradle plugin and distribution setup. Verify generated artifacts rather than assuming one universal output path.
+- ARC/GC interop does not guarantee immediate reclamation when one runtime still holds a reference. Explicitly end callback/subscription lifetimes.
