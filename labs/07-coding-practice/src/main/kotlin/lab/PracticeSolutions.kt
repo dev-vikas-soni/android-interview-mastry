@@ -27,11 +27,13 @@ class SlidingWindowRateLimiter(
 ) {
     init { require(limit > 0); require(windowMillis > 0) }
     private val events = HashMap<String, ArrayDeque<Long>>()
+    private var lastObservedNow = 0L
 
     @Synchronized
     fun allow(key: String): Boolean {
         val now = nowMillis()
-        require(now >= 0) { "clock must be non-negative" }
+        require(now >= lastObservedNow) { "clock must be monotonic and non-negative" }
+        lastObservedNow = now
         val cutoff = now - windowMillis
         val queue = events.getOrPut(key) { ArrayDeque() }
         while (queue.isNotEmpty() && queue.first() <= cutoff) queue.removeFirst()
