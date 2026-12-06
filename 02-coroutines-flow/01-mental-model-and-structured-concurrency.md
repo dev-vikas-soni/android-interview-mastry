@@ -155,3 +155,17 @@ A screen starts three requests. One is mandatory, two are optional, and a user c
 - [Kotlin coroutine documentation](https://kotlinlang.org/docs/coroutines-overview.html)
 - [Android coroutines guidance](https://developer.android.com/kotlin/coroutines)
 - [Cancellation and timeouts](https://kotlinlang.org/docs/cancellation-and-timeouts.html)
+
+## Senior-level structured-concurrency answers
+
+### “What happens when a child coroutine fails?”
+Under a regular Job hierarchy, an uncaught child failure cancels its parent and siblings; the failure propagates according to the Job hierarchy. A SupervisorJob/supervisorScope isolates sibling failures, but it does not automatically handle or log exceptions. I choose supervision based on whether child tasks are independent, and still define how each failure reaches state, logs or a retry policy.
+
+### “Does cancellation stop work immediately?”
+Cancellation is cooperative. Suspending coroutine APIs generally check cancellation, but CPU loops and blocking calls must cooperate or be isolated in an interruptible/blocking boundary where supported. I do not swallow CancellationException. For external side effects, cancellation cannot undo work already committed remotely.
+
+### “When should a scope be created?”
+At the owner whose lifetime should bound the work: a request, ViewModel, lifecycle, application component or durable worker. I avoid GlobalScope because it removes structured ownership. A custom scope needs an explicit owner, dispatcher/context policy, cancellation point and failure handling.
+
+### “What does withContext guarantee?”
+It switches coroutine context for the block and suspends the caller until the block completes; it does not create an unstructured fire-and-forget task. Cancellation propagates through the structured call.
