@@ -19,13 +19,17 @@ class MessagingReducerTest {
         assertEquals(DeliveryState.SENT, ack.messages.single().state)
     }
 
-    @Test fun websocketEchoBeforeAckDoesNotDuplicateOptimisticMessage() {
+    @Test fun websocketEchoBeforeAckConfirmsOptimisticMessage() {
         val queued = MessagingReducer.reduce(initial, MessagingEvent.SendQueued(msg("client-x")))
         val echo = msg("client-x", "server-x", seq = 2)
         val afterEcho = MessagingReducer.reduce(queued, MessagingEvent.Incoming(echo))
+        assertEquals(1, afterEcho.messages.size)
+        assertEquals("server-x", afterEcho.messages.single().serverId)
+        assertEquals(DeliveryState.SENT, afterEcho.messages.single().state)
+
         val afterAck = MessagingReducer.reduce(afterEcho, MessagingEvent.SendAcknowledged("client-x", "server-x", 2))
         assertEquals(1, afterAck.messages.size)
-        assertEquals("server-x", afterAck.messages.single().serverId)
+        assertEquals(DeliveryState.SENT, afterAck.messages.single().state)
     }
 
     @Test fun duplicateServerEventsAreIgnoredAndMessagesStayOrdered() {
