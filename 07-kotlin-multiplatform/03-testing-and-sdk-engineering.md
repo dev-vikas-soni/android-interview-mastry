@@ -69,3 +69,14 @@ Publish a KMP library locally, then consume it from a clean Android sample and a
 - [Kotlin Multiplatform testing](https://kotlinlang.org/docs/multiplatform-run-tests.html)
 - [Objective-C and Swift interoperability](https://kotlinlang.org/docs/native-objc-interop.html)
 - [Kotlin library authors' guidelines](https://kotlinlang.org/docs/api-guidelines-intro.html)
+
+## Senior-level KMP testing answers
+
+### “Does commonTest prove the SDK works on iOS?”
+No. It validates common tests on the targets where they actually execute. Native compilation/linking, Objective-C export, Swift naming, ARC/GC lifetime, callback threading and Xcode integration need native and Swift consumer tests.
+
+### “How do you test expect/actual behavior?”
+Keep shared contract tests in commonTest and add platform-specific tests for implementation details and platform invariants. Run them on each supported target in CI. Do not let a JVM-only test stand in for a native implementation.
+
+### “What is your SDK compatibility gate?”
+Compile clean consumers for each promised platform against the produced artifact, test public API evolution, and verify transitive dependencies, symbols, packaging and documented minimum toolchains. A successful library build is not the same as a usable SDK.
