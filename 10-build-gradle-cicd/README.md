@@ -1,11 +1,14 @@
 # Build Systems, Gradle & CI/CD
 
-## Topic map
-- [Gradle lifecycle and caching](01-gradle-lifecycle-and-caching.md)
+This section explains how Android builds work, how to make them faster, and how to check code automatically before it is merged or released.
+
+## Read these chapters
+- [Gradle build steps and caching](01-gradle-lifecycle-and-caching.md)
 - [Convention plugins and CI](02-convention-plugins-and-ci.md)
-- [Custom Gradle plugin development](03-custom-gradle-plugin-development.md)
-- [Gradle performance resources](videos-and-talks.md)
+- [Building a custom Gradle plugin](03-custom-gradle-plugin-development.md)
+- [Gradle talks and resources](videos-and-talks.md)
 
-## Interview focus
+## Questions to practise
+What happens during Gradle initialization, configuration, and execution? What is the difference between the build cache and configuration cache? Why should tasks declare their inputs and outputs? How do convention plugins keep build rules consistent? How do you test a plugin and find a slow build?
 
-Explain configuration versus execution, lazy task configuration, configuration cache versus build cache, task inputs/outputs, convention plugin architecture, TestKit, CI trust boundaries, and build performance measurement.
+Use a small example to explain each answer. Avoid explaining Gradle only by listing terms.
