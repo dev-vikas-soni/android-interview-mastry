@@ -13,17 +13,17 @@ This is a deep interview track, not a quick syntax cheat sheet. Study the langua
 7. [Inline functions, value classes and JVM interop](02-inline-value-classes-and-jvm-interop.md) — boxing, reified, name mangling, Java callers and binary compatibility.
 8. [JVM bytecode and library compatibility](08-jvm-bytecode-and-library-compatibility.md) — class files, bridges, descriptors, D8/R8, reflection and compatibility testing.
 9. [Compiler and code generation](09-kotlin-compiler-and-code-generation.md) — K2, IR, lowering, compiler plugins, KSP/KAPT and generated-code debugging.
-10. [Senior interview drills](10-senior-kotlin-interview-drills.md) — output prediction, debugging scenarios, API design and answer-quality rubric.
-11. [Official learning resources](resources.md).
+10. [Collections, sequences and performance](11-collections-sequences-and-performance.md) — collection implementation trade-offs, complexity, lazy pipelines, ownership, mutability and Android performance.
+11. [Senior interview drills](10-senior-kotlin-interview-drills.md) — output prediction, debugging scenarios, API design and answer-quality rubric.
+12. [Official learning resources](resources.md).
 
 ## How to study each topic
 
-For every feature, be able to do all of the following:
-
+For every feature, be able to:
 - Explain the language rule in plain English.
 - Write a small example without looking it up.
 - Predict output and identify compile-time errors.
-- Explain what is guaranteed by Kotlin versus what depends on JVM/compiler/toolchain versions.
+- Separate Kotlin language guarantees from JVM/compiler/toolchain details.
 - Describe a real Android or SDK use case.
 - Explain the trade-off, failure mode, and alternative.
 - Show how you would test or inspect the behavior.
@@ -34,4 +34,4 @@ Do not stop at definitions. Be ready to discuss API compatibility, Java consumer
 
 ## Coverage note
 
-The original four chapters remain useful as concise foundations. Chapters 05–10 deepen areas that were previously too compressed. Continue improving the foundations when a topic needs a worked example or more edge cases; the presence of a chapter is not proof that every possible Kotlin feature is covered.
+The original four chapters provide the foundations. Chapters 05–11 deepen specific areas with additional examples and exercises. This is a broad interview track, not a claim that every Kotlin compiler feature or every platform target is covered. Verify version-sensitive behavior against the Kotlin version used by the project.
