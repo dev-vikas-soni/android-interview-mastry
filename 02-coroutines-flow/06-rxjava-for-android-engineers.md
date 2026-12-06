@@ -246,3 +246,14 @@ No. They have different execution, cancellation, context, buffering, and backpre
 - [Kotlin Coroutines guide](https://kotlinlang.org/docs/coroutines-guide.html)
 - [Kotlin Flow documentation](https://kotlinlang.org/docs/flow.html)
 - [Android coroutine best practices](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)
+
+## 12. Senior migration answers and caveats
+
+### “Does disposing an Rx subscription equal cancelling a coroutine?”
+They are analogous ownership controls, not identical contracts. Disposal prevents further downstream observation and requests upstream disposal; cancellation propagates through a coroutine Job and suspending APIs. Neither reverses a remote side effect already committed. I test resource cleanup and cancellation behavior at the adapter boundary.
+
+### “Can I replace every Observable with Flow?”
+No. Determine whether the source is hot or cold, whether multiple subscribers share one producer, whether it supports backpressure, how errors/completion work, and who owns cancellation. A cold Flow created from a callback can accidentally register a new listener for every collector; a shared hot source may need SharedFlow/StateFlow or an explicit adapter.
+
+### “What is the dangerous part of a migration?”
+The semantics that look invisible in happy-path tests: scheduler placement, ordering, buffering, disposal, replay, terminal errors and duplicate subscriptions. I migrate one boundary at a time and add tests that lock down these behaviors before changing implementation.
