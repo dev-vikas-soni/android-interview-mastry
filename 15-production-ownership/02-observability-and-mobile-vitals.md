@@ -56,3 +56,14 @@ Instrument a sample sync journey with enqueue/start/retry/ack/failure events and
 - [Android vitals](https://developer.android.com/topic/performance/vitals)
 - [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)
 - [OpenTelemetry](https://opentelemetry.io/docs/)
+
+## Senior-level observability answers
+
+### “What should mobile observability measure?”
+Measure user journeys and platform health: startup, crash/ANR, frame performance, network outcomes, sync freshness, battery/data cost and feature success. Segment by app version, OS, device class and rollout cohort where privacy permits. Server uptime alone cannot show whether a mobile user completed the task.
+
+### “How do you avoid high-cardinality telemetry?”
+Use bounded dimensions and stable categories. Do not attach arbitrary user IDs, raw URLs, search text or payloads as metric labels. Use sampled traces or privacy-reviewed correlation IDs for investigation, with explicit retention and access policy.
+
+### “What is the difference between logs, metrics and traces?”
+Metrics aggregate numeric signals and support alerting/trends; logs record discrete events with context; traces connect spans across a request journey. They complement each other. Use a correlation/trace ID to connect client and backend evidence without logging secrets.
