@@ -113,3 +113,17 @@ Implement a custom wrapping layout with RTL support and constraints, then test n
 - [Compose side effects](https://developer.android.com/develop/ui/compose/side-effects)
 - [Navigation in Compose](https://developer.android.com/develop/ui/compose/navigation)
 - [Compose accessibility](https://developer.android.com/develop/ui/compose/accessibility)
+
+## Senior-level layout and effect answers
+
+### “Why is LaunchedEffect(key) restarted?”
+The effect is cancelled and relaunched when its key changes or when it leaves composition and later re-enters. Keys must represent the identity of the work. A constant key means the effect is tied to that call site's composition lifetime; it does not mean application lifetime.
+
+### “When use rememberUpdatedState?”
+When a long-lived effect should keep running but must call the latest callback/value without restarting. It updates the value observed by the effect while preserving the effect's lifecycle. It is not a replacement for choosing correct effect keys.
+
+### “Why should composable bodies avoid side effects?”
+Composition can be repeated, skipped or abandoned. Performing I/O, navigation or one-off mutations directly in the body can duplicate or produce effects for a composition that never commits. Use effect APIs or event handlers with clear ownership and cancellation semantics.
+
+### “What is the navigation state restoration boundary?”
+Navigation state can restore the back stack and arguments according to the navigation library's saved-state behavior, but it does not persist arbitrary domain state or guarantee process-independent completion of work. Persist durable business operations separately and make destinations reconstructible from stable identifiers.
