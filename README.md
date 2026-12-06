@@ -12,7 +12,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 |---|---|
 | Kotlin advanced | [Language and runtime deep dive](01-kotlin-advanced/README.md) |
 | Coroutines & Flow | [Structured concurrency, streams, testing](02-coroutines-flow/README.md) |
-| Android internals | [Process, lifecycle, background work](03-android-internals/README.md) |
+| Android internals | [Process, lifecycle, runtime, DEX and packaging](03-android-internals/README.md) |
 | Jetpack Compose | [State, recomposition, stability, testing](04-compose/README.md) |
 | Architecture & system design | [Boundaries, offline-first, system design cases](05-architecture-system-design/README.md) |
 | Modularization | [Module boundaries and build graph](06-modularization/README.md) |
@@ -36,6 +36,10 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - [Timed mock interview rounds](interview-rounds/README.md) — four technical/leadership rounds plus a recorded five-session Senior/Staff mobile mock loop with private recording templates and an evidence-based scorecard.
 - [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests.
 - Lab CI: [coroutine ownership](.github/workflows/coroutine-lab.yml), [Compose UI + Macrobenchmark](.github/workflows/offline-feed-android.yml), [SQLite offline sync](.github/workflows/offline-sync.yml), [Room + WorkManager](.github/workflows/offline-room-sync.yml), [Gradle convention plugin](.github/workflows/gradle-convention-plugin.yml), [KMP Swift/API validation](.github/workflows/kmp-boundary.yml), and [real-time messaging](.github/workflows/realtime-messaging.yml).
+
+## External question-source review
+
+- [AB nay article review and topic map](research/AB-NAY-ARTICLE-REVIEW.md) — tracks discovered articles, maps their topics to our syllabus, and records remaining review work. Articles are used as question/topic discovery sources; explanations are independently written and checked.
 
 ## How to use this repository
 
