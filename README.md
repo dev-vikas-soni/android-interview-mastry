@@ -1,6 +1,6 @@
 # Android Interview Handbook
 
-A detailed, implementation-led handbook for Senior, Staff, and Lead Android/Kotlin engineering interviews. It teaches mechanisms—not just topic lists—with worked examples, platform behavior, trade-offs, failure analysis, testing strategies, production scenarios, and interview-quality explanations.
+A practical guide for Senior, Staff, and Lead Android/Kotlin interviews. It explains how things work, shows Kotlin examples, covers common problems, and helps you explain your decisions clearly.
 
 ## Audience
 
@@ -46,18 +46,22 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 5. Answer system design and incident scenarios aloud: clarify requirements, state assumptions, compare alternatives, define recovery, metrics, rollout, and rollback.
 6. Complete mock rounds under time limits, record locally, and score answers against the rubrics.
 
-## Expected depth standard
+## What each main chapter should teach
 
-Core deep-dive chapters go beyond definitions: mechanism-level explanations, practical examples, platform/runtime caveats, debugging and failure analysis, testing strategy, interview answer signals, Senior/Staff scenarios, and practice exercises. Topic landing pages and resource indexes remain concise by design; use them as navigation into detailed chapters.
+A full chapter should explain the idea in plain English, show how it works, include a practical Kotlin or Android example, explain the pros and cons, cover common bugs, show how to test it, and give you a clear way to explain it in an interview. Topic pages and resource lists are shorter because they help you find the right chapter.
 
-## Writing style\n\nAll learning chapters follow the [Plain English writing guide](WRITING_STYLE.md). The explanations should be easy to read and easy to say out loud in an interview. Technical depth stays; difficult wording does not.\n\n## Quality and resource policy
+## Writing style
+
+All learning chapters follow the [Plain English writing guide](WRITING_STYLE.md). The explanations should be easy to read and easy to say out loud in an interview. Technical depth stays; difficult wording does not.
+
+## Quality and resource policy
 
 - Prefer official platform and language documentation for normative behavior.
 - Label community articles and talks as supplementary, not specifications.
 - Verify external URLs and describe what each resource covers.
 - Use Mermaid for maintainable architecture, sequence, state, and decision diagrams.
 - Include practical Kotlin examples, edge cases, failure modes, testing, and observability.
-- Discuss alternatives, costs, migration, and operational ownership.
+- Explain other options, what each option costs, how to move safely, and who will maintain the result.
 - Mark version-sensitive guidance with relevant version/platform caveats.
 - Never present an unverified link, fabricated benchmark, or invented production result as fact.
 
