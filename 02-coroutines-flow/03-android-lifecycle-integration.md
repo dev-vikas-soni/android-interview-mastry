@@ -54,6 +54,8 @@ This is a complete ViewModel-level example. It assumes the repository's suspend 
 import androidx.lifecycle.ViewModel
 import java.io.IOException
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -78,6 +80,7 @@ sealed interface SearchUiState {
     data class Failure(val message: String) : SearchUiState
 }
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val repository: SearchRepository,
 ) : ViewModel() {
