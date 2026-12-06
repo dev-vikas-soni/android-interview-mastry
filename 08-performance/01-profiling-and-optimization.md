@@ -84,3 +84,14 @@ Profile cold startup, a 1,000-row feed, image-heavy scrolling, and repeated navi
 - [Perfetto](https://perfetto.dev/docs/)
 - [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
 - [Android vitals](https://developer.android.com/topic/performance/vitals)
+
+## Senior-level performance investigation answers
+
+### “What is your first step when an app feels slow?”
+Turn the symptom into a reproducible user journey and measurable metric. Capture a trace on a representative device/build, identify whether time is spent in main-thread work, scheduling, binder, I/O, layout, rendering, GC or network, then change one bottleneck and measure again. I do not optimize based only on code review intuition.
+
+### “Why is a benchmark on a developer phone weak evidence?”
+Hardware, thermal state, OS, compilation mode, background load and data shape affect results. I use repeatable workloads, controlled devices where possible, multiple iterations and distributions. I record build/device configuration and avoid claiming improvements smaller than measurement noise.
+
+### “What is the difference between latency and throughput?”
+Latency is time for an individual operation or journey; throughput is completed work per unit time. Optimizing one can hurt the other through batching, queueing or concurrency. I choose the metric that matches the user/system objective and monitor tail latency, not only averages.
