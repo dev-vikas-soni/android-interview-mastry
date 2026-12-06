@@ -90,3 +90,14 @@ Create a KMP module with common domain validation, a repository interface, and p
 - [Kotlin Multiplatform documentation](https://kotlinlang.org/docs/multiplatform.html)
 - [Expected and actual declarations](https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html)
 - [Android Developers: Kotlin Multiplatform](https://developer.android.com/kotlin/multiplatform)
+
+## Senior-level KMP boundary answers
+
+### “Should all business logic be shared?”
+No. Share logic where semantics and product behavior are genuinely common and the target APIs support it. Keep platform-specific UI, permissions, lifecycle, storage integrations and platform services behind expect/actual or injected interfaces when that preserves native behavior. The goal is shared policy, not maximum shared line count.
+
+### “What belongs in commonMain?”
+Pure domain rules, portable models, use cases and abstractions that do not require platform APIs. Dependencies must support every target in that source set. Platform implementations belong in platform source sets, with common contracts only where they add value.
+
+### “How do you avoid a lowest-common-denominator API?”
+Design around the domain contract and expose platform capabilities through narrow abstractions. Allow platform-specific extensions when necessary instead of forcing awkward universal interfaces. Validate the API from actual Android and Swift consumers.
