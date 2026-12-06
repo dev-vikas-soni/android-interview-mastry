@@ -65,3 +65,14 @@ Design a small analytics/payment-neutral SDK facade with init, configuration, su
 ## References
 - [Kotlin library authors' guidelines](https://kotlinlang.org/docs/api-guidelines-intro.html)
 - [Android library guidance](https://developer.android.com/studio/projects/android-library)
+
+## Senior-level SDK API answers
+
+### “How do you decide what is public?”
+A public symbol creates a compatibility and support obligation. I expose the smallest API that solves the consumer use case, keep implementation types internal, and avoid leaking transport/framework details unless they are part of the contract. I validate Kotlin and Java ergonomics and document threading, lifecycle, errors and ownership.
+
+### “How do you design callback APIs?”
+Specify callback thread, ordering, terminal behavior, cancellation/unregistration and whether callbacks can be concurrent or reentrant. Prefer a cancellable handle or structured suspend/Flow adapter where appropriate. A callback API without a clear unregister path can leak consumers.
+
+### “How do you evolve an API safely?”
+Use deprecation and migration guidance, preserve binary descriptors where promised, maintain API baselines and compile old consumer fixtures. Treat inline functions, constants, value classes, default arguments and generated members as special compatibility surfaces.
