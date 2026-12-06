@@ -1,6 +1,6 @@
 # Coding Practice JVM Fixture Lab
 
-This lab compiles and tests executable counterparts of coding-practice solutions 11–15. It exists to catch Kotlin compiler errors and exercise the edge cases described in the interview chapter.
+This lab compiles and tests executable counterparts of coding-practice solutions 01–15. It exists to catch Kotlin compiler errors and exercise the edge cases described in the interview chapter.
 
 ## Requirements
 
@@ -17,6 +17,8 @@ gradle test --no-daemon
 
 ## Coverage
 
+- Unicode-code-point sliding window, closed-interval merging, deterministic top-K, and LRU eviction.
+- Debounced latest-query search with cancellation, bounded concurrent mapping, monotonic TTL expiry, anagram grouping, first-unique-character lookup, and cancellation-safe retry.
 - Iterative preorder comment flattening with duplicate-ID/cycle protection.
 - Per-key sliding-window rate limiting, exact cutoff semantics and key isolation.
 - Cursor pagination with stable-ID deduplication and repeated-cursor rejection.
