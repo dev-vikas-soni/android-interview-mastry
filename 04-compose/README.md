@@ -1,16 +1,16 @@
 # Jetpack Compose
 
-## Topic map
+Compose lets us describe the screen using Kotlin functions. When the state used by a screen changes, Compose can run the affected functions again and update the UI. This section explains how that works and how to build fast, testable, accessible screens.
+
+## Read these chapters
 - [State and recomposition](01-state-and-recomposition.md)
 - [Stability and performance](02-stability-and-performance.md)
-- [Layout, effects, and navigation](04-layout-effects-and-navigation.md)
 - [Testing and interview scenarios](03-testing-and-interview-scenarios.md)
-- [Official resources](resources.md)
-- [Videos and talks](videos-and-talks.md)
+- [Layout, effects, and navigation](04-layout-effects-and-navigation.md)
+- [Official resources](resources.md) · [Talks and videos](videos-and-talks.md)
 
-## Coverage plan
-Declarative UI, composition lifecycle, state ownership, snapshots, recomposition, stability, effects, layout/measurement, modifiers, navigation, accessibility, testing, profiling, lazy layouts, Baseline Profiles, and Macrobenchmark.
+## Topics covered
+State ownership, recomposition, snapshots, stability, side effects, layout and measurement, modifiers, navigation, accessibility, UI testing, profiling, lazy lists, Baseline Profiles, and Macrobenchmark.
 
-## Interview framing
-
-Explain what triggers recomposition, what is and is not guaranteed, how state reads are tracked, and how to measure rather than guess about performance. Distinguish correctness problems from unnecessary work.
+## Questions to practise
+What makes Compose run a function again? How does state reach the UI? What causes slow scrolling? How do you test accessibility? Explain what you measured before suggesting a performance fix.
