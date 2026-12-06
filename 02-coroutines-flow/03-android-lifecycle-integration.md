@@ -52,6 +52,7 @@ This is a complete ViewModel-level example. It assumes the repository's suspend 
 
 ~~~kotlin
 import androidx.lifecycle.ViewModel
+import java.io.IOException
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,7 +95,7 @@ class SearchViewModel(
                     emit(SearchUiState.Success(repository.search(text)))
                 }.catch { failure ->
                     // Flow catch is transparent to cancellation; expected failures become UI state.
-                    emit(SearchUiState.Failure(failure.message ?: "Search failed"))
+                    if (failure is IOException) emit(SearchUiState.Failure(failure.message ?: "Network request failed")) else throw failure
                 }
             }
         }
