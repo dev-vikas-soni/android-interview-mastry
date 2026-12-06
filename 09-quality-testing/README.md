@@ -4,6 +4,7 @@ This section explains how to choose the right tests and how to know whether an a
 
 ## Read these chapters
 - [Test strategy](01-test-strategy.md)
+- [ViewModel, coroutine and Compose testing](03-viewmodel-coroutine-and-compose-testing.md) — practical fakes, test dispatchers, virtual time, hot Flow collection, Robolectric, and UI tests.
 - [Release quality and monitoring](02-release-quality-and-observability.md)
 
 ## Interview questions
