@@ -30,13 +30,15 @@ Later parts found through the author's profile and indexed articles:
 | 23 | Testing | 09-quality-testing/, 04-compose/ | Unit vs UI vs integration tests, coroutine/Flow testing, test doubles, reliability |
 | 24 | Build, Release & Tooling | 10-build-gradle-cicd/, 03-android-internals/ | Lint, Gradle tasks, annotation processing, release pipeline, APK/AAB |
 | 25 | Runtime Internals | 03-android-internals/, 08-performance/ | DEX, ART, method references, multidex, startup and runtime behavior |
-| 26 | Design Patterns | 05-architecture-system-design/, 06-modularization/ | Android examples, Kotlin alternatives, when patterns add needless complexity |
-| 27 | System Design | 18-mobile-system-design/, 05-architecture-system-design/ | Image loading, offline behavior, memory, caching, threading, lifecycle |
-| 28 | RxJava | 02-coroutines-flow/ | Observable types, schedulers, operators, disposal, error handling, Flow equivalents |
+| 26 | Design Patterns | 05-architecture-system-design/04-android-design-patterns.md | Builder, Factory, Singleton/DI, Adapter, Decorator, Facade, Strategy, Observer, State, Command, and Kotlin alternatives — reviewed and independently expanded |
+| 27 | System Design | 18-mobile-system-design/04-image-loading-library.md | Image request pipeline, memory/disk cache, cache keys, decode sizing, target reuse, cancellation, lifecycle, testing, metrics — reviewed and independently expanded |
+| 28 | RxJava | 02-coroutines-flow/06-rxjava-for-android-engineers.md | Observable types, subscribeOn/observeOn, operators, backpressure, Disposable, errors, and Flow/coroutine migration — reviewed and independently expanded |
 
-Parts 6–22 still need to be checked against the series index/profile as their article pages become discoverable. Do not infer their titles from numbering.
+Parts 6–22 still need to be checked against the series index/profile as their article pages become discoverable. Do not infer their titles from numbering. Parts 26–28 have now been opened and their topic outlines reviewed; this does not mean every sub-question in the full articles has been exhaustively audited.
 
 ## Other discovered posts
+
+The following three series articles have been opened and their visible topic outlines reviewed in this pass: [Part 26 — Design Patterns](https://abhinay212.medium.com/part-26-design-patterns-ace30c06a007), [Part 27 — System Design](https://abhinay212.medium.com/part-27-system-design-582130163148), and [Part 28 — RxJava](https://abhinay212.medium.com/part-28-rxjava-74630556773b). Their concepts have been independently rewritten in the linked handbook chapters. The publicly visible page excerpts are not the full article text, so this review is limited to the accessible outline and examples.
 
 | Article | Topics to extract | Handbook destination |
 |---|---|---|
@@ -54,9 +56,9 @@ Parts 6–22 still need to be checked against the series index/profile as their 
 
 - [x] Add a plain-English Android runtime and packaging chapter covering DEX, ART, 64K method references, multidex, APK/AAB, D8/R8, desugaring, and release-only failures.
 - [ ] Add output-prediction drills with exact traces, including cases where scheduling or Compose behavior depends on assumptions.
-- [ ] Add an RxJava-to-Flow comparison with disposal/cancellation and scheduler/dispatcher differences.
-- [ ] Add a design-pattern chapter focused on Android examples and when Kotlin language features make a pattern unnecessary.
-- [ ] Expand mobile system design with image loading and media streaming designs.
+- [x] Add an RxJava-to-Flow comparison with disposal/cancellation and scheduler/dispatcher differences.
+- [x] Add a design-pattern chapter focused on Android examples and when Kotlin language features make a pattern unnecessary.
+- [x] Add an image-loading library system-design case with cache, decode, lifecycle, cancellation, and metrics. [ ] Add OTT/media streaming design.
 - [ ] Audit every discovered standalone article and all remaining series parts, then map each question to an existing chapter or a genuinely new one.
 
 ## Quality rules for enrichment
