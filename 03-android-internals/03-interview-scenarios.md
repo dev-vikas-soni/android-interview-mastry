@@ -1,29 +1,63 @@
 # Android Internals — Interview Scenarios
 
-## 1. Draft disappears after returning from another app
+These prompts test whether you understand the difference between component lifecycle, task/back-stack behavior, process lifetime, and durable work. A strong answer starts by clarifying the user-visible contract; it does not jump straight to an API name.
 
-Clarify whether Activity recreation, process death, task removal, or explicit data deletion occurred. Separate transient UI state from durable user-authored content. Keep orchestration in ViewModel, reconstruction inputs in saved state, and important drafts in persistent storage. Test backgrounding under memory pressure and cold restoration.
+## 1. A draft disappears after returning from another app
 
-## 2. Notification opens wrong screen on Back
+**Clarify:** Was the Activity recreated, was the process killed, was the task removed, or did the app explicitly clear the draft? Does the draft need to survive rotation, process death, force-stop, reinstall, or sign-out?
 
-Inspect PendingIntent identity/request code, flags, task-stack construction, deep-link destination, and launch mode. Test from launcher, an existing task, and cold process. Avoid arbitrary launch flags without defining expected back-stack behavior.
+**Investigation and design:**
+- Reproduce with "Don't keep activities" only as a recreation aid; it does not fully simulate process death.
+- Inspect Activity/Fragment lifecycle and saved-state restoration.
+- Keep small reconstruction inputs such as selected tab or item ID in saved state.
+- Keep user-authored content that must survive process death in durable storage (Room/DataStore/files as appropriate).
+- Keep ViewModel for configuration-change continuity and screen orchestration, not as the only durable copy.
+- Test cold process restoration and migration of saved drafts.
 
-## 3. Upload stops when user navigates away
+**Strong answer:** "I would first identify which lifetime the product promises. Saved state is for restoring a small UI state after system recreation; it is not a database. A ViewModel survives configuration changes but not process death. If losing the draft is unacceptable, I persist it as the user edits and restore by stable ID. Then I test rotation, background process kill, cold launch, and sign-out separately."
 
-Clarify required lifetime. ViewModel coroutine is screen-owned and should cancel when its owner is cleared. If upload must persist, store operation state and use durable work with idempotency, retry, constraints, and user-visible status.
+## 2. A notification opens the right screen, but Back goes to the wrong place
 
-## 4. State disappears without crash
+Inspect the PendingIntent's identity (component/action/data/categories/request code), mutability flag, task-stack construction, deep-link destination, and launch mode. Two PendingIntents can be considered the same when their identifying fields match even if extras differ; do not rely on extras alone to distinguish them.
 
-Check process death and restoration before assuming a framework bug. Correlate lifecycle/process events, saved-state payload, durable writes, and launch source. A missing onDestroy callback is not proof of platform failure.
+For a normal navigation destination, construct the expected parent stack (for example, with TaskStackBuilder where appropriate) and use an explicit immutable PendingIntent unless mutability is genuinely required. Test cold process, existing task, another screen already open, two notifications targeting different records, and Back/Up behavior.
 
-## 5. ANR only on low-end devices
+**Strong answer:** "I would reproduce both cold and warm task cases, inspect PendingIntent identity and flags, and verify the intended parent stack. I would not add arbitrary CLEAR_TOP or NEW_TASK flags until I can state the desired back-stack behavior."
 
-Capture ANR traces and segment by device/API/app version. Look for synchronous I/O, lock contention, binder calls, main-thread initialization, CPU contention, and excessive startup work. Reproduce on representative hardware; don't rely only on emulator. Add a regression benchmark or watchdog metric for the actual journey.
+## 3. An upload stops when the user navigates away
 
-## 6. Broadcast receiver occasionally misses work
+**Clarify:** Must it survive only navigation, Activity recreation, process death, reboot, force-stop, or all of these? Is exact start time required? Is it user-visible ongoing work?
 
-Clarify delivery guarantee and execution window. A receiver is a short callback, not a place for long-running work. Persist intent and schedule durable work when needed. Handle duplicate delivery idempotently and respect modern background restrictions.
+A ViewModel coroutine is appropriate for screen-owned work and should stop when the ViewModel is cleared. WorkManager is a fit for deferrable work that must be scheduled durably under constraints. A foreground service may be appropriate for immediate, ongoing, user-noticeable work when current platform policy permits it. Neither option removes the need for persisted operation state and idempotent server behavior.
 
-## 7. Interview evaluation rubric
+**Strong answer:** "I would persist an upload ID, file reference, byte/checkpoint state, and account owner before scheduling. I would choose WorkManager for deferrable resumable work or evaluate a foreground service if the user expects immediate visible progress. The server must tolerate retries with the same operation identity. I would test process death, network loss, duplicate scheduling, logout, and ambiguous success where the server committed but the client did not receive the response."
 
-Strong answers distinguish Activity lifecycle from process lifetime, saved state from durable data, screen work from persistent work, and callback execution windows from background scheduling. They clarify requirements before selecting APIs and include process-death/cold-start tests.
+## 4. State disappears without a crash
+
+Do not assume Android lost data. Establish whether the process died, the task was removed, the Activity was recreated, the app was force-stopped, or a saved-state payload exceeded its intended role. Correlate process/session identifiers, launch source, lifecycle callbacks, durable write completion, and restoration inputs. onDestroy is not guaranteed when the process is killed; it is not a persistence hook.
+
+**Strong answer:** "I would separate UI reconstruction state from domain data, inspect whether the write reached durable storage, and reproduce a cold start after process death. I would not depend on onDestroy to save critical information."
+
+## 5. ANRs happen only on low-end devices
+
+Start with the ANR type and traces, then segment by app version, API level, device class, memory pressure, and thermal state. Inspect the main-thread stack and what it is waiting for: disk/network I/O, lock contention, Binder, class loading, synchronous initialization, CPU contention, or a blocked dependency. Correlate with startup or user-journey traces and reproduce on representative hardware.
+
+Do not assume every ANR is a main-thread CPU loop. A thread can be blocked waiting for a lock or synchronous IPC. Fix the cause, then add a regression benchmark or production indicator for the affected journey.
+
+## 6. A broadcast receiver occasionally misses work
+
+Clarify the delivery guarantee, broadcast type, process state, target SDK, and whether the event is allowed to be deferred. A receiver callback has a short execution window; it is not a general long-running worker. Persist the intent/operation if losing it would violate the product contract, then enqueue durable work. goAsync() extends the receiver's completion window only for bounded work; it is not permission to run indefinitely. Handle duplicate delivery idempotently and respect implicit-broadcast/background restrictions.
+
+## 7. A Binder call fails with TransactionTooLargeException
+
+Inspect what is being placed in a Bundle, Intent, saved state, or IPC transaction. Do not send large object graphs, bitmaps, or entire result sets through Binder. Pass stable identifiers or content URIs and load the data from an appropriate store. Keep saved-state payloads small and reconstruct the rest from durable sources. Test realistic payload sizes and process recreation.
+
+## 8. Memory pressure kills a background process
+
+Understand that Android may kill a process without calling application cleanup callbacks. Persist important state before the process becomes disposable. Release rebuildable caches when memory callbacks are delivered, but do not treat those callbacks as guaranteed final warnings. On next launch, reconstruct from durable state and reconcile pending operations.
+
+## 9. Interview evaluation rubric
+
+Strong answers distinguish Activity/Fragment lifecycle from process lifetime and task lifetime; saved state from durable user data; screen work from persistent work; and callback execution windows from background scheduling. They clarify exact requirements before selecting APIs and include process-death, cold-start, duplicate-delivery, account-switch, and low-end-device tests.
+
+Weak answers jump to "use a Service", "save in onDestroy", or "increase the timeout" without stating the user contract or platform constraints.
