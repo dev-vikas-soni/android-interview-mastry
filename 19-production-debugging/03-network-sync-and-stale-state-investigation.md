@@ -85,3 +85,11 @@ Build a fake API that can delay, drop, duplicate, and reorder responses. Impleme
 - [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
 - [Android offline-first guidance](https://developer.android.com/topic/architecture/data-layer/offline-first)
 - [Kotlin Flow](https://kotlinlang.org/docs/flow.html)
+
+## Senior-level sync follow-ups
+
+### “The server committed but the client timed out. What is the correct retry?”
+Retry with the same server-enforced idempotency key or query operation status; do not create a new operation identity. Reconcile the server result into local state. A timeout is an unknown outcome, not a failed commit.
+
+### “How do you prove account isolation?”
+Persist account identity with every queued operation and cache namespace. Switch accounts between enqueue and execution in tests, then verify credentials and data scope remain bound to the original account or the operation is safely paused/cancelled. Never substitute the currently active account silently.
