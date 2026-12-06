@@ -93,3 +93,14 @@ Test that old request events never mutate a new request; cancellation stops coll
 ## 12. Design review checklist
 
 Are provider credentials kept off-device? Is the event contract typed and versioned? Are request IDs and terminal states explicit? Can late events corrupt the conversation? Does cancellation reach the backend? Is reconnect behavior deterministic? Are tool permissions enforced outside the model? Are latency, token usage, and failures observable without leaking content? Does the UI remain responsive for long responses?
+
+## Senior-level mobile client answers
+
+### “Should the app call a model provider directly?”
+Usually not for a production product with privileged credentials or sensitive policy. A backend should own secrets, authorization, quotas, model routing, audit and safety checks. The client can stream through an authenticated backend with bounded payloads and explicit cancellation.
+
+### “What if the app backgrounds during streaming?”
+Define whether generation continues server-side, is cancelled, or can be resumed. Persist a run ID and minimal state if recovery is required. The UI must show interrupted/partial state rather than presenting a truncated response as complete. Process death means in-memory coroutine state is gone.
+
+### “How do you secure tool calls?”
+The client should not be trusted to authorize consequential actions. Validate tool schemas and user/resource permissions on the server, enforce budgets and idempotency, and require confirmation for sensitive actions. Tool output is untrusted input when passed back to the model.
