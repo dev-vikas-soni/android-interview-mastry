@@ -79,3 +79,33 @@ Build a test matrix for an offline-first feature. Include reducer invariants, Fl
 - [Android testing fundamentals](https://developer.android.com/training/testing/fundamentals)
 - [Testing Kotlin coroutines](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
 - [Room migration testing](https://developer.android.com/training/data-storage/room/migrating-db-versions)
+
+## 12. Senior-level interview answers
+
+### “How do you choose the right test boundary?”
+
+I start from the failure mode and the cheapest test that exercises the real contract. Pure policy belongs in fast unit tests; SQL, serialization, HTTP mapping and transaction behavior need integration tests with the real adapter; consumer/provider assumptions need contract tests; lifecycle, permissions and rendering need device/UI tests. A mock-heavy unit test cannot prove a Room query or R8 rule works. I keep a small number of end-to-end tests for critical cross-system journeys and use production signals to find gaps.
+
+### “What does deterministic coroutine testing require?”
+
+All test dispatchers should share one TestCoroutineScheduler. I inject dispatchers and clocks, use virtual time instead of sleeping, and ensure hot-flow collectors are subscribed before emission. I test cancellation and exception behavior as part of the contract. Infinite collectors need an explicit lifetime—such as backgroundScope or take—and must not leak into later tests. Advancing virtual time does not validate real thread scheduling or Android lifecycle integration; those require appropriate integration tests.
+
+### “How do you test a Room migration safely?”
+
+I create a database using each supported historical schema, insert representative rows, run the migration chain, and assert both schema and data invariants. I include indexes, foreign keys, nullability, defaults and edge cases. Creating only the latest schema tests entity definitions, not upgrade safety. I also test destructive migration policy explicitly; it should never be an accidental fallback for user data.
+
+### “How do you respond to a flaky test?”
+
+I treat flakiness as evidence of an uncontrolled dependency: wall clock, scheduling race, shared state, external network, environment variation or test order. I capture enough diagnostics to reproduce it, isolate the nondeterministic boundary, and fix the cause. Quarantine is temporary containment with owner and expiry, not a permanent way to keep CI green. I track flaky rate and time-to-repair.
+
+### “Why is code coverage a weak quality target?”
+
+Coverage shows which lines/branches executed, not whether assertions detect incorrect behavior or whether important failure modes were represented. I use coverage as a gap-finding signal, then prioritize invariants, mutation-sensitive assertions, boundary conditions, and escaped-defect patterns.
+
+## 13. Test strategy precision
+
+- A fake is a controlled implementation of a boundary; a mock primarily verifies interactions. Either can be useful, but the test should validate a meaningful contract.
+- TestCoroutineScheduler controls test dispatchers using it; a separately created scheduler can make virtual-time ordering surprising.
+- Room migration tests should use exported schemas and realistic historical data, not just instantiate the newest in-memory database.
+- UI tests do not replace accessibility review with TalkBack, and screenshot tests do not prove semantics or behavior.
+- Macrobenchmarks need controlled devices/build modes and repeated measurements; unit-test success is not performance evidence.
