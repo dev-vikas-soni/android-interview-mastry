@@ -107,3 +107,14 @@ Create a bound service with a small request/response contract. Add a client that
 - [Android processes and app lifecycle](https://developer.android.com/guide/components/activities/process-lifecycle)
 - [Bound services](https://developer.android.com/develop/background-work/services/bound-services)
 - [AIDL](https://developer.android.com/develop/background-work/services/aidl)
+
+## Senior-level IPC and process answers
+
+### “Why avoid sending large objects through Binder?”
+Binder transactions have a bounded transaction buffer shared by in-flight transactions in a process; large parcel payloads can fail with TransactionTooLargeException and can create memory/latency pressure. I pass stable identifiers or content URIs and let the receiver load data through an authorized provider/repository. I do not treat the nominal buffer size as a safe payload budget.
+
+### “Does a foreground service keep the process immortal?”
+No. It raises process importance while performing qualifying user-visible work, but the process can still be killed and service starts are restricted by platform version and target SDK. Durable work must persist its state and recover independently of process lifetime.
+
+### “How do you debug memory pressure?”
+I correlate heap/native allocations, retained object paths, bitmap/large-object usage, lifecycle leaks, process PSS and system kill signals. A memory leak is retained memory that should have been released; high memory use may instead be legitimate cache growth or transient allocation pressure. I use heap dumps and allocation profiling to distinguish them.
