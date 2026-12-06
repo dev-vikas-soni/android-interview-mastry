@@ -9,7 +9,7 @@ This file tracks topics discovered in AB nay's public Medium profile and how we 
 
 The articles are a discovery checklist for interview topics and question styles. This handbook does not copy their explanations or assume every claim is correct. Each topic is rewritten in original plain English, checked against platform/language documentation where behavior is version-sensitive, and expanded with practical examples, trade-offs, tests, and debugging guidance.
 
-The author describes the main series as 452 topics across 28 parts. The index page currently exposes the first few part names and links; the profile and indexed articles expose later parts. Medium's public page does not provide a complete, stable list of every post in one response, so this inventory is a working review log, not a claim that every article has already been read.
+The author describes the main series as 452 topics across 28 parts. The public profile's AllInOneAndroidInterview list currently shows 29 stories, with additional category lists for libraries, debugging, performance, coding guidelines, Android versions, testing, security, deployment, and Jetpack components. The list page exposes category counts and story thumbnails, but not a stable, complete title/link inventory in its text. This inventory is therefore a working review log, not a claim that every post has already been read.
 
 ## Main 28-part series — review map
 
@@ -37,6 +37,8 @@ Later parts found through the author's profile and indexed articles:
 Parts 6–22 still need to be checked against the series index/profile as their article pages become discoverable. Do not infer their titles from numbering. Parts 26–28 have now been opened and their topic outlines reviewed; this does not mean every sub-question in the full articles has been exhaustively audited.
 
 ## Other discovered posts
+
+The public profile also groups posts under #Libraries, #firebase, #Debugging, #performance, #CodingGuidelines, #AndroidVersions, #Testing, #AndroidSecurity, #Deployment, and #Jetpack Components. These categories are now included in the audit scope. Their individual stories still need title-by-title discovery and review; the category count alone is not treated as evidence that a topic has been covered.
 
 The following three series articles have been opened and their visible topic outlines reviewed in this pass: [Part 26 — Design Patterns](https://abhinay212.medium.com/part-26-design-patterns-ace30c06a007), [Part 27 — System Design](https://abhinay212.medium.com/part-27-system-design-582130163148), and [Part 28 — RxJava](https://abhinay212.medium.com/part-28-rxjava-74630556773b). Their concepts have been independently rewritten in the linked handbook chapters. The publicly visible page excerpts are not the full article text, so this review is limited to the accessible outline and examples.
 
