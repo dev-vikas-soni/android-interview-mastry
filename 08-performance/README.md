@@ -3,6 +3,7 @@
 Performance work starts with a real user problem and a measurement. Do not guess that a screen is slow because a composable runs often or because a function looks expensive. Measure the user journey, find the slow part, make one change, and measure again.
 
 ## Read these chapters
+- [Performance investigation and startup](05-performance-investigation-and-startup.md) — startup, Baseline Profiles, jank, frame budgets, battery, production metrics, and a repeatable investigation process.
 - [Memory management, garbage collection, and leak debugging](04-memory-management-and-leak-debugging.md) — heap areas, GC reachability, Activity/Fragment leaks, inner classes, bitmap sizing, allocation churn, and heap-dump investigation.
 
 ## Topics covered
