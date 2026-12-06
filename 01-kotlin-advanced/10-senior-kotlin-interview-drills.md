@@ -144,3 +144,15 @@ For each prompt, answer in four steps: explain the behavior, show a minimal exam
 - Revisit weak answers after two days.
 
 The goal is not to memorize every compiler implementation detail. The goal is to know what is guaranteed by the language, what is specific to the JVM/toolchain, and how to verify behavior before making a production decision.
+
+## Staff-level answer framework
+
+For each drill, make the answer operational:
+1. State the invariant the API must preserve.
+2. Explain the language/runtime guarantee that supports it.
+3. Identify where that guarantee stops (Java boundary, concurrency, compiler version, process lifetime).
+4. Show a minimal implementation or counterexample.
+5. Describe the test that would catch a regression.
+6. State the trade-off and what evidence would change the decision.
+
+Avoid saying “Kotlin is safe” without naming the boundary. Null safety, immutability, structured concurrency and type variance are powerful constraints, but they do not replace validation, synchronization, ownership or compatibility testing.
