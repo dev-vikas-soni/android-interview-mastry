@@ -1,5 +1,10 @@
 # Compose State & Recomposition
 
+## In simple terms
+
+Compose builds the screen from the current state. When state changes, Compose may run the functions that read that state again. This is called recomposition. It does not mean the whole screen is rebuilt every time. Your code should still work if Compose runs a function more than once, skips it, or starts it again after a change.
+
+
 ## 1. Mental model
 
 Compose is declarative: composables describe UI from inputs and observable state. Recomposition re-executes affected composable scopes when observed state changes. It is optimistic and may be cancelled/restarted; composable bodies must therefore be side-effect free and safe to execute more than once.
