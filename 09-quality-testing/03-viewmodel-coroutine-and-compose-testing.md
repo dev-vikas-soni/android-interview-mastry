@@ -243,3 +243,14 @@ Then add one Room integration test and one Compose UI test. Be ready to explain 
 - [Testing Kotlin coroutines](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
 - [Testing in Jetpack Compose](https://developer.android.com/develop/ui/compose/testing)
 - [Robolectric](https://robolectric.org/)
+
+## Senior-level test design answers
+
+### “How do you test a ViewModel that collects StateFlow?”
+Use runTest with a shared TestCoroutineScheduler, replace Main when the ViewModel uses Main, and start collection before asserting emissions when needed. Assert state transitions and cancellation, not implementation-specific dispatcher threads. Restore Main after each test.
+
+### “Why can a StateFlow test miss intermediate values?”
+StateFlow represents current state and conflates updates for slow collectors. A test that expects every assignment as an event is testing the wrong contract. If every event matters, model it as an event stream with explicit buffering/delivery semantics.
+
+### “How do you test Compose with a ViewModel?”
+Prefer injecting a state/event contract and test the composable against controlled state for UI behavior; test ViewModel business/state transitions separately. Add an integration test where wiring, lifecycle collection or navigation is the risk. Avoid mocking Compose runtime internals.
