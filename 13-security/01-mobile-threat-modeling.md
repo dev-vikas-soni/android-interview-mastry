@@ -69,3 +69,14 @@ Threat-model a mobile banking-like account screen without implementing financial
 - [OWASP MASVS](https://mas.owasp.org/MASVS/)
 - [OWASP MASTG](https://mas.owasp.org/MASTG/)
 - [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices)
+
+## Senior-level threat-model answers
+
+### “How do you start a mobile threat model?”
+Identify assets, actors, trust boundaries, entry points, data flows and abuse cases. Include a rooted/jailbroken or instrumented client, malicious app, compromised dependency, hostile network, stolen device and backend credential compromise. Rank risks by likelihood and impact, then assign mitigations and owners.
+
+### “Can obfuscation protect a secret embedded in the APK?”
+No. Obfuscation raises reverse-engineering effort but does not make client-held secrets confidential. Keep service credentials and authorization policy server-side. Assume attackers can inspect app resources, runtime memory and network behavior.
+
+### “How do you prioritize findings?”
+Prioritize exploitability, affected data/actions, privilege required, scale and business impact. A threat model is a living decision record; update it when new SDKs, permissions, deep links, payment flows or data sharing boundaries are introduced.
