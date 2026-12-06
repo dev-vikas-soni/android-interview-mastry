@@ -50,3 +50,7 @@ A Senior-level answer should usually score 15 or more, with no major correctness
 ## Android machine coding
 
 Practise product-style timed tasks in [Android machine-coding exercises](android-machine-coding.md): search, offline feed, cart/checkout, and messaging.
+
+### Executable validation
+
+Solutions 11–15 have a Kotlin/JVM fixture under [labs/07-coding-practice](../labs/07-coding-practice/README.md). It compiles the algorithms and runs deterministic tests for cycles, pagination deduplication, rate-limit boundaries, graph ordering and deep-link validation. Solutions 01–10 are not yet all compiled in a shared fixture; their Markdown snippets remain interview examples until separately validated.
