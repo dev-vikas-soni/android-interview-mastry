@@ -144,3 +144,14 @@ Build a screen with a rapidly changing scroll offset, a realtime price, and a fo
 - [Thinking in Compose](https://developer.android.com/develop/ui/compose/mental-model)
 - [State and Jetpack Compose](https://developer.android.com/develop/ui/compose/state)
 - [Side-effects in Compose](https://developer.android.com/develop/ui/compose/side-effects)
+
+## Senior-level state and recomposition answers
+
+### “Where should UI state live?”
+At the lowest owner whose lifetime matches the requirement. Ephemeral interaction state can live in composition; screen state often belongs in a ViewModel; durable domain state belongs in a repository/database. I distinguish state needed only across recomposition from state needed across configuration change or process recreation.
+
+### “Does recomposition mean the whole screen redraws?”
+No. Compose tracks state reads and invalidates scopes; composition, layout and drawing are distinct phases. A state change may cause work in one or more phases depending on where it is read. I use tracing/layout inspector and frame metrics to identify the expensive phase rather than treating recomposition count as the performance metric.
+
+### “Why should state be immutable?”
+Immutable snapshots make change observation and equality predictable. Mutating a list in place may not produce a new observable state value, and shared aliases make ownership unclear. I publish new state values and keep mutable builders local to the reducer/repository.
