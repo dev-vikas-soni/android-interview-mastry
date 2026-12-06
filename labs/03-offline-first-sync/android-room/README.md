@@ -14,7 +14,7 @@ gradle :app:connectedDebugAndroidTest --no-daemon
 ## Guarantees and boundaries
 
 - The local note revision and its outbox mutation are written in one Room transaction.
-- The idempotency key is stable across worker retries. The remote API **must** enforce idempotency atomically with its mutation; client retries alone cannot provide exactly-once effects.
+- Each mutation receives a fresh opaque idempotency key that is persisted in the outbox and reused across worker retries. The remote API **must** enforce idempotency atomically with its mutation; client retries alone cannot provide exactly-once effects.
 - One unique work chain serializes one-time drains per account. Account ID is part of every local key/query and worker input; the host must only enqueue after authentication and must clear/account-retain data according to its privacy policy on sign-out.
 - Retryable failures preserve FIFO and use WorkManager exponential backoff. The finite mutation attempt budget marks a mutation FAILED; operator/user resolution is required before later revisions proceed.
 - Conflicts preserve server state on the outbox row and block later revisions. Add a product-specific conflict resolution UI before shipping.
