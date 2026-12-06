@@ -3,6 +3,7 @@
 This section explains Kotlin features that often come up in Senior Android interviews. The goal is to understand what the compiler does, how the code behaves, and when a feature is useful.
 
 ## Read these chapters
+- [Kotlin language fundamentals interview guide](04-language-fundamentals-interview-guide.md) — val/var, lateinit/lazy, equality, classes, sealed types, data-class copy, strings, annotations, OOP, exceptions, reflection, and common traps.
 - [Types and generics](01-type-system-and-generics.md)
 - [Inline functions, value classes, and Java/JVM use](02-inline-value-classes-and-jvm-interop.md)
 - [Functions, collections, and compiler topics](03-functions-collections-and-compiler.md)
