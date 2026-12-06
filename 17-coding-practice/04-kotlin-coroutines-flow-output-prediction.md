@@ -111,17 +111,21 @@ fun main() = runBlocking {
 fun main() = runBlocking {
     val state = MutableStateFlow(0)
     val values = mutableListOf<Int>()
-    val job = launch { state.take(3).toList(values) }
+    val job = launch(start = CoroutineStart.UNDISPATCHED) {
+        state.take(3).toList(values)
+    }
 
     state.value = 1
-    state.value = 1
+    yield() // let the collector observe 1
+    state.value = 1 // equal value: no new emission
+    yield()
     state.value = 2
     job.join()
     println(values)
 }
 ~~~
 
-**Answer:** The intended distinct values are 0, 1, 2.
+**Answer:** [0, 1, 2].
 
 **Why:** StateFlow suppresses consecutive equal values. It also conflates updates: a slow collector is allowed to skip intermediate values and receive the latest state. For a fully deterministic test, coordinate collector readiness and each update rather than relying on timing.
 
