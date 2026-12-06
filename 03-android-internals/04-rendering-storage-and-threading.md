@@ -53,3 +53,14 @@ Create a custom View with measured text and dynamic geometry. Profile scrolling,
 - [View rendering](https://developer.android.com/topic/performance/rendering)
 - [Room migrations](https://developer.android.com/training/data-storage/room/migrating-db-versions)
 - [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
+
+## Senior-level rendering and threading answers
+
+### “Why does work on the main thread cause jank?”
+The main thread coordinates input, lifecycle callbacks and much of UI traversal. Long synchronous work delays frame production and input handling. I use traces to distinguish application code, layout/measure/draw, lock contention, binder waits and GC rather than assuming every slow frame is caused by recomposition or drawing.
+
+### “Does moving code to Dispatchers.IO make it safe?”
+No. A dispatcher selects execution resources; it does not make shared mutable state thread-safe or make a blocking API cancellable. I define ownership/synchronization separately, use IO for blocking I/O, Default for CPU work, and inject dispatchers for tests. I also avoid unnecessary context switches for APIs that already manage their own execution.
+
+### “What is the difference between internal storage and scoped external storage?”
+Internal app-specific storage is private to the app sandbox by default and is removed on uninstall. App-specific external storage may be on shared/removable storage and has different availability/backup characteristics. Shared media/documents should use the platform's scoped access mechanisms such as MediaStore or Storage Access Framework. I choose based on user ownership, backup, privacy and retention requirements.
