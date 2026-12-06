@@ -61,6 +61,35 @@ class PracticeSolutions01To10Test {
         assertNull(coordinator.results.value)
     }
 
+    @Test fun searchDoesNotPublishLateResultFromCancellationIgnoringDependency() = runTest {
+        val coordinator = SearchCoordinator(this, 0L) { query ->
+            if (query == "old") {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    kotlinx.coroutines.delay(100)
+                }
+            } else {
+                kotlinx.coroutines.delay(1)
+            }
+            query
+        }
+        coordinator.submit("old")
+        runCurrent()
+        coordinator.submit("new")
+        advanceUntilIdle()
+        assertEquals("new", coordinator.results.value)
+    }
+
+    @Test fun retryStopsOnPermanentFailureWithoutExtraDelay() = runTest {
+        var calls = 0
+        assertFailsWith<IllegalArgumentException> {
+            retry(5, { false }, { error("must not delay") }) {
+                calls++
+                throw IllegalArgumentException("invalid input")
+            }
+        }
+        assertEquals(1, calls)
+    }
+
     @Test fun boundedMapperLimitsConcurrencyAndPreservesInputOrder() = runTest {
         var active = 0
         var peak = 0
