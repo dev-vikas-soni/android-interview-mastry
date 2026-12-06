@@ -243,3 +243,40 @@ Give a real example, the problem, the chosen pattern, alternatives, the cost, ho
 - [Android app architecture guide](https://developer.android.com/topic/architecture)
 - [Dependency injection on Android](https://developer.android.com/training/dependency-injection)
 - [Kotlin interfaces and delegation](https://kotlinlang.org/docs/interfaces.html)
+
+
+## 15. Production scenario answers: choosing patterns without cargo culting
+
+### “A screen has five repositories, each wrapping one DAO call. Is that Clean Architecture?”
+
+Not automatically. I first ask whether the repository owns a meaningful policy: combining local and remote sources, mapping persistence models, enforcing cache freshness, reconciling writes, or hiding a storage technology. If it only renames `dao.observeItems()` as `repository.observeItems()`, it may be indirection without value. I keep the boundary where it protects a change or gives a useful test seam, and I avoid one-interface-per-class rules that make navigation harder.
+
+### “How would you support several payment providers?”
+
+I define a domain-level payment contract around capabilities and outcomes, then select an implementation through an injected factory/registry based on trusted configuration. Provider-specific request/response types stay behind adapters. The backend remains authoritative for payment state; the mobile strategy selects a supported flow but does not decide whether a payment is settled. I test provider-specific errors, timeout/unknown outcomes, idempotency, and fallback eligibility. I would not silently retry a charge through another provider when the first provider's outcome is unknown.
+
+### “Would you use Observer, StateFlow, or callbacks?”
+
+I choose based on ownership and delivery semantics. A callback is suitable for a narrow one-shot response with a clear owner. StateFlow represents current state and replays the latest value to a new collector; it is not a durable event log. A database-backed stream is appropriate when updates must survive process death or be observed by multiple independent consumers. For one-time UI effects, I define what happens when the screen is stopped or recreated instead of assuming an event is delivered exactly once.
+
+### “How do you model a multi-step upload?”
+
+I model the lifecycle as explicit states and define legal transitions, terminal states, retryable failures, and persisted fields. A sealed type helps make rendering exhaustive, but it does not enforce transition validity by itself. I put transition rules in a reducer/state machine and test duplicate acknowledgements, out-of-order callbacks, cancellation racing with completion, process restart, and account changes. Durable execution belongs to a persisted operation plus a scheduler, not a composable's effect.
+
+### “When is Decorator better than inheritance?”
+
+When behavior should be layered around an implementation without creating a subclass for every combination. For example, an HTTP client can be wrapped with request tracing, metrics, or a bounded retry policy. Each wrapper must preserve the underlying contract: cancellation, error semantics, ordering, and resource closing. I avoid stacking opaque decorators whose order changes behavior without being documented.
+
+## 16. Pattern selection decision table
+
+| Symptom | Candidate | Question to ask before adding it |
+|---|---|---|
+| Many interchangeable algorithms | Strategy | Are the variants real and independently testable? |
+| Construction depends on configuration | Factory | Who owns the trusted selection policy? |
+| Many optional construction parameters | Builder | Can a typed configuration object be simpler? |
+| Cross-cutting behavior around an interface | Decorator | Does wrapper ordering preserve the contract? |
+| Different data sources and consistency policy | Repository | Is there actual source orchestration or domain policy? |
+| Durable user intent | Command/outbox | What are ordering, idempotency, expiry and failure semantics? |
+| UI needs current observable state | StateFlow/observable state | Is latest-state replay correct, or is a durable event log needed? |
+
+**Senior signal:** explain the force that makes the pattern useful, the simplest alternative, the cost it introduces, and the test that proves the boundary is doing real work.
