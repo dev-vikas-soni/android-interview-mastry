@@ -36,6 +36,8 @@ This is a complete debounce test that does not depend on a ViewModel implementat
 
 ~~~kotlin
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
@@ -90,6 +92,14 @@ A test collector can keep a WhileSubscribed upstream active. Ensure the collecto
 Verify cancellation reaches the underlying operation and cleanup executes. Test cancellation separately from ordinary failure; they are different control-flow outcomes.
 
 ~~~kotlin
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.backgroundScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.launch
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
 @Test
 fun cancellationReachesSuspendingDependency() = runTest {
     var dependencyCancelled = false
