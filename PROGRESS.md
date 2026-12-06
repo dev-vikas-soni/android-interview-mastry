@@ -263,3 +263,41 @@ No new Kotlin/Android compilation is claimed for the added Markdown-only example
 - [Incident response and SLOs](15-production-ownership/01-incident-response-and-slos.md): added mitigation-first, mobile SLI, error-budget and postmortem answers; clarified SLI/SLO/SLA distinctions.
 
 These are documentation-level editorial improvements. No security penetration test, live model evaluation, incident exercise, or executable code validation is implied by these chapter edits.
+
+
+## Chapter-by-chapter continuation and coding-practice executable fixtures — 2026-12-06
+
+### Chapters reviewed and strengthened in this batch
+
+- Kotlin type system/generics: platform-type boundaries, variance, reified erasure, sealed API evolution and Nothing.
+- Inline/value classes/JVM interop: inline ABI, Java overloads, value-class boxing and compatibility.
+- Kotlin compiler/code generation: guarantees vs implementation details, allocation profiling and consumer validation.
+- Senior Kotlin drills and collections/sequences: evidence-based answers, mutability ownership, complexity and benchmarking.
+- Coroutines structured concurrency and Flow semantics: child failure/supervision, cooperative cancellation, scope ownership, hot/cold sources, flowOn boundaries, catch direction and buffering semantics.
+- RxJava migration and Flow output prediction: disposal/cancellation distinctions, hot/cold migration hazards, scheduler/backpressure behavior and deterministic timing.
+- Android process/task lifecycle, rendering/storage/threading, DEX/APK/AAB and Binder/process/memory pressure: lifecycle durability, main-thread diagnosis, storage boundaries, build pipeline, IPC payload and memory-pressure trade-offs.
+- Compose state/recomposition, UI testing and effects/navigation: state lifetime, phase invalidation, semantics testing, effect key behavior and durable navigation boundaries.
+- Architecture/data flow and consistency/caching: meaningful dependency boundaries, one-shot vs stream contracts, freshness, offline command state and conflict policy.
+- Modularization/dependency governance, KMP source sets/testing, performance profiling/memory, test strategy, Gradle lifecycle/plugin design: build graph trade-offs, version governance, native target proof, trace-driven optimization, retained memory diagnosis, test boundaries and cache correctness.
+- SDK API design/consumer contracts, LLM streaming/client architecture, mobile threat modeling/security testing, Staff influence/question bank, observability/release command, image/OTT/capacity system design, and production ANR/memory debugging: added scenario-based answers and operational caveats.
+
+### New executable coding-practice fixture
+
+Added [Lab 07 — Coding practice JVM fixtures](labs/07-coding-practice/README.md), with Kotlin/JVM implementations and JUnit tests for coding solutions 11–15:
+
+- Iterative preorder flattening with duplicate-ID/cycle protection.
+- Per-key sliding-window rate limiter and exact expiry boundary.
+- Cursor pagination with stable-ID deduplication and cursor checks.
+- Dependency-first topological ordering, unknown-node validation and cycle reporting.
+- HTTPS deep-link allowlisting, exact host validation, user-info rejection and path traversal checks.
+
+Added the coding-practice GitHub Actions workflow to compile and run these tests on pushes/PRs. CI run [47624318338](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624318338) completed successfully. Markdown local-reference check [47624318324](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47624318324) also passed for the lab/workflow commit. Subsequent Markdown/index changes require their own link-check result.
+
+Solutions 01–10 are **not yet all compiled** in this new fixture. Their Markdown snippets remain interview examples until a corresponding executable harness is added. The new lab validates the copied implementations for 11–15, not every code block in the handbook.
+
+### Validation boundaries
+
+- Existing coroutine, SQLite sync, Gradle TestKit, messaging reducer and KMP target workflows retain their previously recorded pass evidence.
+- Android Room instrumentation and Compose emulator UI/Macrobenchmark remain unvalidated because the hosted emulator failed to boot in the earlier runs. Android build/unit tests are not a substitute for emulator validation.
+- Documentation edits do not imply security penetration tests, live model/provider evaluations, Swift consumer validation for every KMP change, or production rollout exercises.
+- This batch is still not a full line-by-line audit of all 135 Markdown files. Some chapters received targeted answer additions; other chapters, code examples, external references and cross-chapter duplication remain to be audited individually.
