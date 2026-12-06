@@ -76,3 +76,7 @@ A lab is not complete merely because source files exist. CI evidence is scoped t
 
 - Continued the AB nay profile audit: opened [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba). Public excerpts cover ViewModel/coroutine test setup and Robolectric vs instrumented testing; this is recorded as a partial review, not a full article read.
 - Added [ViewModel, coroutine and Compose testing](09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md) and linked it from the quality/testing index. It covers fakes, test Main dispatchers, virtual time, hot Flow collection, Robolectric, instrumented tests, Compose UI tests, flaky-test causes, and natural interview answers.
+
+
+- Continued the AB nay audit using the public excerpt from [What Does This Print? 70+ Android Interview Puzzles](https://abhinay212.medium.com/what-does-this-print-70-android-interview-puzzles-coroutines-flow-kotlin-compose-19f7f1c81bee). Added [Kotlin Flow output-prediction drills](02-coroutines-flow/07-flow-output-prediction.md), covering cold Flow collection, operator order, collectLatest, conflate, flowOn, catch direction, and StateFlow conflation. This is based on the publicly indexed Flow section, not a claim that all 70+ puzzles were reviewed.
+- Part 5 — Kotlin Flow remains individually unverified; the handbook's existing Flow semantics chapter and new drills cover the known topic area, but are not counted as a full source review.
