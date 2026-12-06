@@ -31,7 +31,7 @@ O(V + E) time for the visited graph and O(V) worst-case auxiliary space. An iter
 
 ## 12. Per-key sliding-window rate limiter
 
-Contract: allow at most limit events in the rolling interval; timestamps exactly at now-window are expired. The injected clock is monotonic and non-decreasing.
+Contract: allow at most limit events in the rolling interval; timestamps exactly at now-window are expired. The injected clock is monotonic, non-decreasing, and non-negative (for Android, elapsedRealtime is suitable).
 
 ~~~kotlin
 class SlidingWindowRateLimiter(
@@ -49,6 +49,7 @@ class SlidingWindowRateLimiter(
     @Synchronized
     fun allow(key: String): Boolean {
         val now = nowMillis()
+        require(now >= 0) { "clock must return a non-negative monotonic value" }
         val cutoff = now - windowMillis
         val queue = events.getOrPut(key) { ArrayDeque() }
         while (queue.isNotEmpty() && queue.first() <= cutoff) queue.removeFirst()
