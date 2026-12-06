@@ -58,3 +58,28 @@ Publish a sample library to a local Maven repository, consume it from a separate
 - [Android library publishing](https://developer.android.com/studio/publish-library)
 - [Gradle publishing](https://docs.gradle.org/current/userguide/publishing_setup.html)
 - [Kotlin Multiplatform documentation](https://kotlinlang.org/docs/multiplatform.html)
+
+## 10. Senior-level interview answers
+
+### “Why does the library work in its own repository but fail for consumers?”
+
+The producer build may resolve project dependencies directly and hide missing publication metadata or packaging defects. I reproduce from the published coordinates in a separate clean Gradle project. I inspect the AAR, POM, Gradle module metadata, variant attributes, transitive dependencies, manifest/resources, minimum SDK, native ABI and consumer R8 rules. I test both Kotlin and Java callers and a minified host if reflection/generated code is involved. The consumer fixture becomes a release gate.
+
+### “How do you design consumer ProGuard rules?”
+
+I include only rules required for runtime behavior that R8 cannot infer, such as reflective entry points or externally accessed generated members. I verify them in a minified consumer rather than adding broad keep-all rules. Library consumer rules should be scoped to the library's package/contract and documented; they should not suppress unrelated warnings in the host app.
+
+### “How do you roll back an SDK release?”
+
+Published coordinates are immutable. I identify the last known-good artifact, publish a new fixed version when needed, and communicate which versions are affected. Consumers can pin/revert to the known-good version while rollout is halted. I never replace the bytes of an already released version because caches, checksums and provenance would become untrustworthy.
+
+### “What does a complete KMP publication gate include?”
+
+All promised target variants must exist and have consistent source provenance. I validate Gradle metadata selection from a separate consumer, Android artifacts on Android, and Apple artifacts through a clean Swift/Xcode sample. I also check symbols, checksums, dependency metadata, compatibility baselines and release notes. Common tests alone do not validate native consumer ergonomics.
+
+## 11. Artifact-validation precision
+
+- An AAR is not simply a JAR: it can include classes, Android manifest, resources, assets, consumer rules and native libraries.
+- Gradle Module Metadata carries variant-aware information that may not be represented fully by a POM. Validate both when publishing Gradle libraries.
+- Project dependency substitution and composite builds can hide missing published dependencies or incorrect metadata.
+- Never use a mutable artifact repository coordinate as a production release source; publish immutable versions and preserve provenance.
