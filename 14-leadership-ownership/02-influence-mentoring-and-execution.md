@@ -95,3 +95,14 @@ Take a real project you led. Rewrite the story without using “we” for every 
 ## Evaluation rubric
 
 A strong Staff answer demonstrates clarity, humility, accountability, measurable leverage, healthy disagreement, and an ability to make others successful. A weak answer relies on title, authority, heroic effort, or vague claims of alignment.
+
+## Senior/Staff answer signals
+
+### “How do you influence without authority?”
+Translate competing positions into shared customer outcomes, make constraints and trade-offs explicit, bring evidence or a small experiment, and clarify who owns the decision. After a decision, support execution and record the rationale so teams can revisit it with new evidence.
+
+### “How do you mentor without becoming a bottleneck?”
+Delegate meaningful decision ownership, provide context and guardrails, agree on check-in points, and let the engineer make reversible mistakes. Measure whether they can independently explain and own the outcome, not whether they follow your exact implementation.
+
+### “How do you execute across teams?”
+Create a dependency map, decision log, milestone/exit criteria and escalation path. Surface risks early and negotiate scope before deadlines become emergencies. A status meeting is not a delivery mechanism unless it resolves ownership or decisions.
