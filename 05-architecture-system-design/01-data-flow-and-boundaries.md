@@ -106,3 +106,14 @@ Design a feature with local-first reads and remote refresh. Draw dependency and 
 - [Guide to app architecture](https://developer.android.com/topic/architecture)
 - [Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations)
 - [Data layer](https://developer.android.com/topic/architecture/data-layer)
+
+## Senior-level architecture answers
+
+### “Is Clean Architecture the same as having many layers?”
+No. The useful property is dependency direction and ownership of business rules, not the number of packages or interfaces. I introduce boundaries where they isolate volatility, enable independent testing or protect domain invariants. A layer that only forwards calls adds indirection without leverage.
+
+### “Should every repository return Flow?”
+No. Use suspend functions for one-shot operations and Flow when the consumer needs a stream of changes or progress. A cold Flow may repeat upstream work per collector; a hot stream needs an explicit owner and sharing policy. The API should express the temporal contract.
+
+### “Where does mapping belong?”
+At the boundary where one model's semantics stop being valid. Transport DTOs should not leak into domain policy; UI models may be tailored to presentation. I avoid mapping layers that merely rename identical fields without enforcing a meaningful boundary.
