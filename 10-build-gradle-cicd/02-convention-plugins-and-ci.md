@@ -63,3 +63,14 @@ A 45-minute Android CI pipeline blocks multiple teams. Break down queue, configu
 ## 9. Practice lab
 
 Create convention plugins for Android library, feature, and KMP modules. Add a TestKit fixture for each, enable configuration cache, and create CI jobs with separate untrusted PR and protected release permissions. Measure a clean and incremental pipeline.
+
+## 10. Staff-level CI design drills
+
+### “A convention plugin makes builds slower after adoption. How do you investigate?”
+I compare configuration and execution phases before and after adoption, inspect task realization, plugin application cost, provider usage, dependency resolution and configuration-cache reuse. I check whether a broad plugin eagerly configures tasks that most modules do not need. I split opt-in capabilities, use lazy registration and typed extensions, then validate configuration-cache reuse and task outcomes. I do not remove useful validation merely to improve a headline duration.
+
+### “How do you secure a remote build cache?”
+Treat cache entries as build inputs that can influence shipped artifacts. Separate trust domains for untrusted pull requests and protected release jobs; do not let untrusted jobs write entries consumed by privileged release builds. Restrict credentials, use immutable/controlled cache namespaces, and validate provenance. A cache hit is not evidence that the artifact came from a trusted producer.
+
+### “What is the right retry policy for CI?”
+Retry only classified transient infrastructure failures, preserve the original failure and retry count, and make flaky tests visible. Never retry compilation/test assertion failures indiscriminately. Quarantined tests need an owner, reason, expiry and issue; otherwise quarantine becomes permanent silent coverage loss.
