@@ -331,3 +331,21 @@ This pass targeted individual chapters whose remaining material needed more inte
 The shared [coding-practice JVM lab](labs/07-coding-practice/README.md) now covers solutions 01–15. It remains a JVM algorithm fixture, not a substitute for Android instrumentation, Swift consumer validation, distributed rate limiting, or fuzz/property testing. The final expanded coding-practice JVM suite passed after adding stale-completion, permanent-failure and monotonic-clock regression tests (run [47625087716](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625087716), commit dfb11ee70a548a48842828d598b5fad2cea8ae51). Markdown link validation also passed for the current progress update (run [47625152689](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625152689)).
 
 This is a targeted chapter continuation, not a claim that every Markdown file or every code sample in the 135-file repository has received a line-by-line audit. Existing Android emulator UI/benchmark and Room instrumentation limitations remain as recorded above.
+
+## Further individual chapter continuation — 2026-12-06
+
+Continued the remaining subject-file pass with focused additions to the files that needed stronger senior-level trade-off answers:
+
+- **Modularization/dependency governance**: core-module sprawl, interface boundaries, dependency ownership and why catalogs do not lock/verify artifacts by themselves.
+- **KMP build/release**: clean-machine Native/Xcode failures, Swift API compatibility and the distinction between a target build and a consumer-validated release.
+- **Gradle convention plugins/CI**: diagnosing plugin overhead, remote-cache trust boundaries and narrowly classified CI retries.
+- **Quality/testing**: historical Room migration validation, deterministic coroutine retry tests and choosing fakes vs mocks.
+- **SDK consumer testing**: minified published-artifact failures and the limits of compile-only fixtures.
+- **LLM/RAG**: prompt-injected retrieved documents, independent tool authorization and separating retrieval evaluation from generation evaluation.
+- **Mobile security testing**: refresh-token leak response and the limits of certificate pinning on compromised clients.
+- **Production incident response**: declaring incidents under uncertainty and detecting broken customer journeys when infrastructure dashboards remain green.
+- **OTT streaming**: playback-session ownership and distinguishing segment/network stalls from decoder/rendering stalls.
+
+All nine documentation updates passed the Markdown link workflow individually; latest checked run [47625402976](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625402976) succeeded. The coding-practice executable suite remains green at [47625087716](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625087716). This batch changed interview guidance and documentation, not executable source, so the JVM suite was not rerun for these prose-only commits.
+
+Files still require targeted review and platform-level validation; a successful Markdown check is not a technical correctness proof. The earlier stated limits on Android emulator, Room instrumentation, and full-repository line-by-line audit remain in force.
