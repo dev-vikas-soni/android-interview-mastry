@@ -111,3 +111,14 @@ Follow-ups:
 Is the authoritative owner clear? Are required state transitions persisted? Are duplicate delivery and out-of-order responses safe? Is conflict behavior explicit? Are retries bounded and observable? Are account boundaries enforced? Can tests reproduce the important failure sequences?
 
 A strong design is not the one with the most layers. It is the one whose data behavior remains understandable when the network, process, or another device behaves unexpectedly.
+
+## Senior-level consistency and caching answers
+
+### “Is cache invalidation just a TTL?”
+No. TTL is one freshness policy. Correctness also depends on source of truth, mutation semantics, versioning, account isolation, invalidation events, stale-while-revalidate behavior and conflict resolution. I define acceptable staleness per data type and measure it.
+
+### “What does offline-first mean?”
+The local source of truth drives reads and UI state; remote synchronization updates that local model. It does not mean every operation can be completed offline. I classify commands as locally accepted, queued, rejected or requiring connectivity, and communicate pending/confirmed status accurately.
+
+### “How do you resolve concurrent edits?”
+Choose a domain-specific policy: server authority, version-based optimistic concurrency, field merge, CRDT where its assumptions fit, or explicit user resolution. Last-write-wins using client wall clocks can lose updates under clock skew. I persist operation identity and server versions so retries and reconciliation are deterministic.
