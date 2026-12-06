@@ -164,3 +164,41 @@ Added three further senior-level chapters after identifying narrow coverage in a
 - [Release rollout and incident command](15-production-ownership/03-release-rollout-and-incident-command.md): app/backend compatibility, staged rollout, feature flags, user-facing SLOs, incident roles, mitigation, timeline, and blameless follow-up.
 
 Updated the three section indexes. These are documentation additions only. No Android build, provider integration test, backend contract test, or production rollout was run; no such validation is claimed. A repository-wide technical fact-check and link-check remain separate work.
+
+
+## Technical accuracy and executable-code audit — first remediation pass — 2026-12-06
+
+The current repository inventory is 135 Markdown files across 19 subject areas. This pass reviewed individual chapters and executable lab sources rather than using file count as a proxy for quality. It is a first remediation pass, not a declaration that all 135 Markdown files have received a complete line-by-line review.
+
+### Chapter-level editorial changes
+
+- Expanded [Android internals interview scenarios](03-android-internals/03-interview-scenarios.md) with stronger model answers for process death, saved state, PendingIntent identity/back stack, durable uploads, ANRs, broadcasts, Binder payload limits, and memory pressure.
+- Reworked [Android lifecycle integration](02-coroutines-flow/03-android-lifecycle-integration.md) to include a self-contained latest-query-wins ViewModel example, explicit lifecycle ownership, cancellation caveats, and expected-vs-unexpected failure handling.
+- Corrected the sliding-window limiter explanation in [coding solutions 11–15](17-coding-practice/solutions-11-15.md): the implementation already removed empty per-key queues; the previous explanatory sentence incorrectly described that behavior.
+- Reviewed Kotlin type-system, inline/value-class, compiler, collections, coroutine semantics, Compose state/stability, KMP source-set/native interop, offline-first architecture, modularization, Gradle lifecycle, SDK publishing, security, leadership, and Staff scenario chapters for version-sensitive wording and interview depth. Further per-file review remains.
+
+### Executable code and CI defects fixed
+
+- Real-time messaging lab: removed a project-level Maven repository declaration that contradicted settings-level FAIL_ON_PROJECT_REPOS. The lab workflow passed after the fix.
+- Real-time messaging reducer: an own-message WebSocket echo now confirms the optimistic message as SENT even if the separate ACK arrives later. Client IDs are matched within sender identity, and deduplication distinguishes server IDs from sender-scoped client IDs. Added regression tests for echo-before-ACK and sender-scoped client IDs. The messaging test workflow passed after these changes.
+- Compose feed CI: upgraded Android SDK setup from v3 to v4 because the old action attempted to install the removed SDK tools package. The Android unit-test and debug-APK job passed. The emulator UI/macrobenchmark job was still running at the time of this note.
+- Android Room outbox: changed the idempotency key from a predictable note/revision string to a fresh opaque UUID persisted with the mutation, and added account-isolation coverage. The Room emulator workflow was still running at the time of this note.
+- Updated runnable-lab instructions to match the CI Gradle versions and distinguish JVM model tests from Android instrumentation and Swift consumer validation.
+
+### CI evidence observed during this pass
+
+- Coroutine ownership JVM lab: passed.
+- Offline-first SQLite outbox JVM lab: passed.
+- Gradle convention plugin/TestKit and sample: passed.
+- KMP boundary JVM/API and Android/iOS target workflow: previously passed.
+- Real-time messaging reducer tests: passed after the Gradle and reducer fixes.
+- Compose Android unit tests and debug APK assembly: passed after the SDK setup action upgrade.
+- Markdown local-link check: passed on the reviewed commits.
+- Compose emulator UI/macrobenchmark and Android Room instrumentation: pending at the time of writing.
+
+### Validation boundaries and remaining work
+
+- The coding-solution Markdown snippets are not all compiled as a single source set. Treat snippets as interview examples unless a runnable lab explicitly says otherwise; create executable fixtures for any snippet promoted as production-ready.
+- Android emulator jobs are required to validate device UI/instrumentation behavior; JVM unit tests alone do not prove rendering, WorkManager scheduling, Room instrumentation, or performance.
+- KMP Swift consumer validation requires the macOS/Xcode workflow; JVM success alone is insufficient.
+- Continue file-by-file review of all remaining chapters, especially version-sensitive APIs, code samples, incomplete model answers, duplicated concepts, and cross-chapter terminology. Record each confirmed defect and its test evidence rather than marking a whole directory complete based on its README.
