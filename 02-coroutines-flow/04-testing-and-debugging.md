@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.backgroundScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -94,7 +93,6 @@ Verify cancellation reaches the underlying operation and cleanup executes. Test 
 ~~~kotlin
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.backgroundScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.launch
 import kotlin.test.Test
