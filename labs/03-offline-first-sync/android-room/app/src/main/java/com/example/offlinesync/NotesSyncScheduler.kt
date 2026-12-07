@@ -25,10 +25,13 @@ object NotesSyncScheduler {
         val request = OneTimeWorkRequestBuilder<NotesSyncWorker>()
             .setInputData(Data.Builder().putString(NotesSyncWorker.KEY_ACCOUNT_ID, accountId).build())
             .setConstraints(constraints)
+            .addTag(TAG_DRAIN)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             accountWorkName(accountId), ExistingWorkPolicy.APPEND_OR_REPLACE, request,
         )
     }
+
+    const val TAG_DRAIN = "notes-outbox-drain"
 }
