@@ -122,6 +122,17 @@ Added five production interview scenarios to [03-interview-scenarios.md](03-andr
 
 **Evidence boundary:** these are documentation and illustrative examples only. No new executable Android sample, compiler check, instrumentation run, Perfetto trace or benchmark has been produced for these chapters. The existing lab CI validates only its named lab fixtures.
 
+## Phase 2 exit criteria — Android platform depth
+
+- [ ] Existing Android internals chapters 01–07 are reviewed against the new component, security, networking, storage, startup and interoperability material; overlaps and contradictions are resolved.
+- [ ] Version-sensitive guidance is checked against official Android/AndroidX documentation for the repository's pinned target SDK and library versions.
+- [ ] A runnable Android fixture demonstrates at least one real View/Compose interop boundary and lifecycle disposal, with an instrumentation test.
+- [ ] Storage examples have a Room migration/outbox fixture with process-death, account-isolation and upgrade tests.
+- [ ] Permission/deep-link/component behavior has negative instrumentation coverage on the supported API matrix.
+- [ ] Startup/performance claims have a reproducible Macrobenchmark/Perfetto capture with device/build metadata; no generic performance claims are inferred from emulator numbers.
+- [ ] Senior/Staff scenario answers include ownership, failure semantics, evidence, mitigation and regression tests.
+- [ ] Every executable example is labelled and linked to exact compiler/test evidence; documentation-only examples remain D0/D1.
+
 ## Phase 1 exit criteria
 
 - [ ] Root README, roadmap, progress tracker, and lab index agree on repository structure and lab count.
