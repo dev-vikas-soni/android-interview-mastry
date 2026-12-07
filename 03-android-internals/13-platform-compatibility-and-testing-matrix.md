@@ -30,7 +30,7 @@ Keep a target-SDK upgrade test list alongside the general device matrix:
 - Android 13 / target 33: notification permission granted/denied, media permission split, notification-channel disabled state.
 - Android 14 / target 34: FGS type/type-specific permission validation, partial photo-library access, dynamic receiver export flags, implicit Intent and mutable PendingIntent restrictions.
 - Android 15 / target 35: dataSync/mediaProcessing FGS timeout and BOOT_COMPLETED launch restrictions.
-- Android 16 / API 36: job quota behavior while an FGS is active, stop-reason diagnostics and UIDT suitability.
+- Android 16 / API 36: job quota behavior while an FGS is active (this OS behavior applies regardless of target SDK), stop-reason diagnostics and UIDT suitability. See the [Android 12–16 background execution matrix](15-background-execution-android-12-to-16.md).
 
 Run each test against both the relevant OS version and target-SDK behavior. A device upgrade and an app target-SDK upgrade are different migrations; test both.
 
