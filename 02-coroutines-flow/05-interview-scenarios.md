@@ -76,3 +76,56 @@ Do not claim any of these provides durable exactly-once delivery across process 
 ## Practice prompts
 
 Explain a deadlock caused by runBlocking on Main; design bounded parallel fan-out; debug a hot Flow that never completes; model a retrying upload; and compare StateFlow, SharedFlow, Channel, and cold Flow for explicit delivery semantics.
+## 10. Worked scenario: search races with cache and network
+
+**Situation:** The user types "cat", then "cater". The cache returns immediately, network request A is slow, request B is fast, and the user navigates away.
+
+A strong design makes the product contract explicit:
+- Query input is normalized before distinctUntilChanged if whitespace/case should be equivalent.
+- Debounce reduces request volume but does not guarantee ordering or server cancellation.
+- flatMapLatest expresses latest-query-wins for collection.
+- Cache and network results need an explicit precedence rule: stale-while-revalidate, network-wins, or cache-only.
+- Attach a query/request identity to results so a non-cooperative dependency cannot publish stale data.
+- UI collection is lifecycle-aware; upstream lifetime is determined by the ViewModel and SharingStarted policy.
+- Tests complete B before A, stop/restart collection, and assert no stale A result is rendered.
+
+## 11. Worked scenario: fan-out with partial failure
+
+**Situation:** A home screen needs account data (mandatory), recommendations (optional), and promotions (optional). Recommendations may fail without blocking promotions.
+
+Do not use a single broad runCatching around every await: it catches CancellationException too. Prefer a cancellation-aware helper:
+
+~~~kotlin
+suspend fun <T> optionalResult(block: suspend () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: IOException) {
+        Result.failure(failure)
+    }
+~~~
+
+Use supervisorScope only if sibling independence is intended. Map expected optional failures into panel state; unexpected failures should remain visible to error reporting. Mandatory account failure follows a separate screen-level policy. A strong candidate also discusses deadlines, bounded concurrency, caching, and per-panel retry.
+
+## 12. Worked scenario: callback source leaks after navigation
+
+**Situation:** A Bluetooth or location listener keeps firing after a screen closes.
+
+Trace ownership from UI collector to adapter. Use callbackFlow with awaitClose to unregister, then test that cancelling the collector unregisters exactly once. Decide whether the source should be shared at repository/application level when multiple screens need it; do not register one hardware listener per collector without considering resource cost. If values are snapshots, conflate may be appropriate; if every measurement matters, use a bounded queue and define overload behavior.
+
+## 13. Worked scenario: event emitted while no UI collector exists
+
+**Situation:** A ViewModel emits a SharedFlow event while the app is backgrounded.
+
+A replay-zero SharedFlow does not queue the event for a future subscriber when there are no subscribers. Increasing extraBufferCapacity does not turn it into a durable offline queue. Decide whether the event is ephemeral UI feedback or a business outcome. For business outcomes, persist state and reconstruct UI from it; for a transient snackbar, define whether dropping or replaying is acceptable and guard against duplicate presentation.
+
+## 14. Staff-level trade-off questions
+
+**Would you use an application scope to avoid duplicate network calls?** Not without defining ownership, cancellation, account isolation, cache invalidation, and failure policy. Share work at the narrowest owner whose lifetime matches the product requirement.
+
+**Can flatMapMerge solve slow requests?** It increases concurrency up to a limit; it does not guarantee rate limiting, preserve input order, or make a backend faster. Bound concurrency and resource usage, and measure tail latency.
+
+**Can SharedFlow guarantee exactly-once delivery?** No. It is in-memory broadcast with replay/buffer semantics. Durable delivery and acknowledgement require persisted state and an idempotent consumer/protocol.
+
+**What evidence would you collect in production?** Request IDs, scope/owner identity, subscription count/churn, queue/drop counters, cancellation reason, retry attempt, latency percentiles, and lifecycle transition. Avoid logging tokens, query contents, or personal data unnecessarily.
