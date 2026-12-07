@@ -202,3 +202,24 @@ No. An Activity instance participates in a task/back stack, while a task represe
 
 ### “What belongs in saved instance state?”
 Small, serializable UI restoration state such as selected item, query or navigation position. Large domain objects, bitmaps and durable business operations belong in repositories/databases or other durable storage. Saved state helps restore a UI after system recreation; it is not a database or a guarantee against every form of data loss.
+## 11. Process importance is not an app-controlled priority
+
+Android's process management considers component state and system resource pressure. A visible/resumed Activity generally makes the process more important than a cached process, but the system—not the app—decides when a process is reclaimed. Do not build correctness around a presumed kill order or a guaranteed warning callback.
+
+Distinguish these cases during diagnosis:
+
+- **Configuration change:** Activity instance is recreated; the process normally remains.
+- **System process kill:** process memory disappears; Android may later recreate the task using saved state.
+- **Force-stop:** package is explicitly stopped; scheduled work and components should not be assumed to run until the user launches it again.
+- **Task removal:** user removes the task from Recents; this is not identical to force-stop, and service/worker behavior depends on the API and product design.
+- **App data clear/uninstall:** local app data is removed; only remote or separately backed-up data can be recovered.
+
+A robust restoration path does not need to know which exact mechanism happened. It reloads durable domain data, validates the current account and permissions, and treats saved state as optional reconstruction input.
+
+## 12. SavedStateHandle is not a write-ahead log
+
+SavedStateHandle and saved instance state are intended for small values needed to reconstruct UI after system-managed recreation. They are not guaranteed to persist every keystroke synchronously, and they are not a transactional record of business operations. For a user-authored draft that must not be lost, write to durable storage as edits occur (often with debouncing plus a clear flush policy) and test abrupt process termination. Avoid relying on a final lifecycle callback to flush the only copy.
+
+## 13. Task and PendingIntent identity checklist
+
+When a notification or deep link opens the wrong destination, inspect the complete identity used to create the PendingIntent: operation type, request code, component/action/data/type/categories and relevant flags. Extras alone do not participate in PendingIntent matching. Use unique data URIs or request codes for distinct notification targets, and choose mutability only when a platform/API contract requires it. Then test two notifications with different target IDs and both cold and warm task states.
