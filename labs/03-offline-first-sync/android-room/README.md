@@ -17,17 +17,22 @@ gradle :app:connectedDebugAndroidTest --no-daemon
 - Each mutation receives a fresh opaque idempotency key that is persisted in the outbox and reused across worker retries. The remote API **must** enforce idempotency atomically with its mutation; client retries alone cannot provide exactly-once effects.
 - One unique work chain serializes one-time drains per account. Account ID is part of every local key/query and worker input; the host must only enqueue after authentication and must clear/account-retain data according to its privacy policy on sign-out.
 - Retryable failures preserve FIFO and use WorkManager exponential backoff. The finite mutation attempt budget marks a mutation FAILED; operator/user resolution is required before later revisions proceed.
-- Conflicts preserve server state on the outbox row and block later revisions. Add a product-specific conflict resolution UI before shipping.
+- Conflicts preserve the server snapshot on the outbox row and block later revisions. The DAO now exposes two explicit policies for a host confirmation UI: accept server (discard queued local revisions) or keep local (rebase the latest local title on the server revision with a new idempotency key). The host must present the consequences and require user intent; this lab does not ship a product UI.
+- Sign-out integration is explicit: revoke the account session, cancel and await that account's unique work, then either retain local rows for re-authentication or delete only that account's notes/outbox. Cancellation cannot undo an already-accepted server write; backend revocation and idempotency remain mandatory.
 - Room's single-process invalidation/transaction model is assumed. If multiple app processes access the database, define process ownership and use a single designated sync process or explicit cross-process coordination.
 
 ## Host integration
 
 Implement `NotesSyncDependencies` in the Application, provide an authenticated `NotesRemote` per account, and call `NotesSyncScheduler.enqueueDrain(context, accountId)` after a successful local transaction. Never store auth tokens in WorkManager input data.
 
-## Remaining production work
+## Implemented validation and remaining host-owned work
 
-Add a real backend contract, sign-out retention/deletion policy, conflict resolution UI, schema export/migration tests, WorkManager TestDriver tests, telemetry, and device/network fault tests. The included instrumentation tests cover Room transaction visibility and account isolation; they do not validate backend idempotency. A workflow failure before emulator boot is not evidence that these assertions failed.
-
+- Room schema version 2 adds `lastEditedAtMillis` with a defaulted 1-to-2 migration; instrumentation creates a version-1 database, opens it through Room migration, and verifies existing rows survive.
+- WorkManager TestDriver coverage checks account-specific input, connected-network constraints, and that satisfying constraints starts the worker path.
+- DAO tests cover transaction visibility, account isolation/deletion, stable idempotency-key reuse across retry, conflict blocking, server-wins resolution, and local rebase.
+- The sign-out helper exposes retain-versus-delete policy and awaits account-scoped work cancellation after session revocation.
+- A host app still must supply a real authenticated backend, prove atomic idempotency-key enforcement and revision preconditions with server contract tests, choose retention/deletion policy, add a user-facing conflict confirmation UI, and instrument network/worker outcomes. The included fake-remote test verifies client key reuse only; it cannot prove server-side exactly-once effects.
+- Device/network fault tests and multi-process coordination remain host/fleet-specific. A workflow failure before emulator boot is not evidence that assertions failed.
 
 ## CI validation scope
 
