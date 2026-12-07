@@ -9,3 +9,5 @@ Shipping an app is not the end of the job. You also need to know whether it work
 
 ## A clear incident answer
 Explain how the team noticed the issue, how many users were affected, what you did to reduce the impact, how you found the cause, and how you checked that the fix worked. Then explain what changed in tests, alerts, code, or team process.
+## Integrated practice
+- [Major incident simulation](04-major-incident-simulation.md) — checkout regression, incident command, payment/order reconciliation, mitigation, and recovery gates.
