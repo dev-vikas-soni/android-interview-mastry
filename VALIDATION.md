@@ -65,7 +65,7 @@ For each substantial chapter:
 
 - [ ] Root README, roadmap, progress tracker, and lab index agree on repository structure and lab count.
 - [ ] Historical workflow states are accurate; no running status is left for completed/failed runs.
-- [ ] All seven lab workflows have been triggered against the same current-main revision.
+- [ ] All eight executable lab workflows have been triggered against the same current-main revision (the sync entry has separate SQLite/JVM and Room/emulator workflows).
 - [ ] Any code/test failure is fixed or documented with a reproducible cause; environment failures are clearly separated.
 - [ ] Markdown/local-reference check passes on the final Phase 1 commit.
 - [ ] Validation claims throughout the lab entry points link back to this contract.
