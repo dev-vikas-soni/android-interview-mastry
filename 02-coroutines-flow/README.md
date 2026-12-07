@@ -10,6 +10,7 @@ Coroutines help us run work without blocking a thread while that work is waiting
 - [Interview questions and scenarios](05-interview-scenarios.md)
 - [RxJava for Android engineers](06-rxjava-for-android-engineers.md)
 - [Kotlin Flow output-prediction drills](07-flow-output-prediction.md) — cold flows, operator order, collectLatest, conflate, flowOn, catch, and StateFlow traces.
+- [Integrated production case study](08-integrated-production-case-study.md) — design a partially failing, lifecycle-aware feed with bounded concurrency, cancellation, race tests, and production telemetry.
 - [Official resources](resources.md) · [Talks and videos](videos-and-talks.md)
 
 ## Questions to practise
