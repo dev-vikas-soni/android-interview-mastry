@@ -65,7 +65,7 @@ class ManifestSecurityTest {
     }
 
     @Suppress("DEPRECATION")
-    @Test fun launcherIsTheOnlyExportedEntryPointAndHasNoBrowsableFilter() {
+    @Test fun launcherIsTheOnlyExportedEntryPoint() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_ACTIVITIES,
