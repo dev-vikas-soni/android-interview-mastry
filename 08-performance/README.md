@@ -25,3 +25,4 @@ Performance work starts with a real user problem and a measurement. Do not guess
 - [Baseline Profiles](https://developer.android.com/topic/performance/baselineprofiles/overview)
 - [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
 - [Perfetto](https://perfetto.dev/docs/)
+5. [Frame pipeline, jank and benchmarking](03-frame-pipeline-and-benchmarking.md) — trace-based diagnosis, Compose-specific reasoning, Macrobenchmark design, and common measurement traps.
