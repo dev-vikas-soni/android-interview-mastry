@@ -72,3 +72,64 @@ Track connection generations and registration ownership. On disconnect, invalida
 ## 12. A worker appears stuck despite being enqueued
 
 Inspect WorkInfo state, constraints, initial delay, unique-work predecessor chain, quota/out-of-quota behavior, app standby/force-stop state, and scheduler logs. Distinguish ENQUEUED from RUNNING and from BLOCKED behind prerequisites. Do not use a foreground service just to force a deferrable job to start. If the product truly requires immediate user-visible progress, revisit the requirement and evaluate an appropriate foreground execution path under current policy.
+
+
+## 13. Compose screen leaks after leaving a legacy Fragment
+
+**Symptom:** a Fragment is navigated away from, but its Compose collector continues emitting and the old screen appears in memory.
+
+**Investigate:** distinguish Fragment lifetime from Fragment view lifetime; inspect the ComposeView's ViewCompositionStrategy, view-tree lifecycle owner, collector owner, and retained references from listeners or adapters. Recreate the Fragment view repeatedly and inspect heap paths.
+
+**Fix invariant:** composition and view-owned subscriptions end when the Fragment view is destroyed. A ViewModel may outlive that view only when its navigation owner is intended to remain.
+
+**Regression test:** navigate away/back repeatedly, destroy/recreate the view, and assert one active collector and no retained old View/Activity.
+
+**Answer signal:** naming ComposeView is not enough; explain lifecycle ownership and disposal.
+
+## 14. Payment is duplicated after a timeout
+
+**Symptom:** client receives a timeout, user retries, and two charges appear.
+
+**Investigate:** capture operation ID, request attempt, server commit, response delivery and local persistence timeline. Determine whether retry layers exist in UI, repository, interceptor and worker.
+
+**Fix invariant:** one durable payment-attempt ID maps to at most one server outcome. Server idempotency must bind the key to the original payload; a timeout leaves the outcome unknown until reconciliation.
+
+**Regression test:** fake server commits then drops response; kill client before local acknowledgement; retry same key and verify one charge/outcome.
+
+**Answer signal:** client-side debounce is not payment idempotency and “exactly once” cannot be promised by the mobile process.
+
+## 15. Account A data appears after signing in as Account B
+
+**Symptom:** cached orders or queued uploads from the previous account become visible after account switch.
+
+**Investigate:** inspect account scoping in database keys/queries, Flow subscriptions, worker input, credentials lookup, cache keys, backup/restore and logout cleanup. Check in-flight requests from the previous session.
+
+**Fix invariant:** every persisted operation and cache record has an immutable owner/session generation; reads and remote writes verify that owner. Logout invalidates old credentials and cancels or quarantines work according to product policy.
+
+**Regression test:** enqueue work under A, sign out, sign in as B, then trigger workers and observe all flows. Assert no A data is rendered or sent with B credentials.
+
+**Answer signal:** clearing a singleton or refreshing a token is not a complete tenant-isolation design.
+
+## 16. Notification deep link opens an unauthorized order
+
+**Symptom:** a crafted or stale notification Intent opens an order that belongs to another account.
+
+**Investigate:** inspect merged manifest export state, intent filters, PendingIntent identity/mutability, extras, URI grants, task/back-stack and repository authorization. Reproduce with malformed IDs and a second account.
+
+**Fix invariant:** navigation input is untrusted. The destination reloads by stable ID through an authorization-enforcing repository and handles missing/forbidden/expired resources. UI visibility is not access control.
+
+**Regression test:** invoke the exported/deep-link entry point with another tenant's ID, malformed extras and expired link. Assert no protected data is exposed.
+
+**Answer signal:** distinguish routing validation from domain authorization.
+
+## 17. Cold start regresses after adding an SDK
+
+**Symptom:** p95 cold-start time worsens after an analytics or attribution dependency is added.
+
+**Investigate:** compare same-device/build Macrobenchmark distributions; inspect Perfetto for ContentProvider initializers, class loading, disk, Binder, main-thread work and first-frame dependency. Check duplicate initializers and process scope.
+
+**Fix invariant:** only work required for a correct first frame stays on the critical path. Optional setup is deferred without violating consent, event ordering or reliability.
+
+**Regression test:** benchmark cold start and verify consent/event behavior plus first-event delivery after deferred initialization.
+
+**Answer signal:** do not simply move initialization to a background thread; define what the first frame depends on and preserve the SDK contract.
