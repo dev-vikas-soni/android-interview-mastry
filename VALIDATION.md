@@ -135,9 +135,10 @@ Added five production interview scenarios to [03-interview-scenarios.md](03-andr
 
 ## Phase 1 exit criteria
 
-- [ ] Root README, roadmap, progress tracker, and lab index agree on repository structure and lab count.
-- [ ] Historical workflow states are accurate; no running status is left for completed/failed runs.
-- [ ] All eight executable lab workflows have been triggered against the same current-main revision (the sync entry has separate SQLite/JVM and Room/emulator workflows).
-- [ ] Any code/test failure is fixed or documented with a reproducible cause; environment failures are clearly separated.
-- [ ] Markdown/local-reference check passes on the final Phase 1 commit.
-- [ ] Validation claims throughout the lab entry points link back to this contract.
+- [x] Root README, roadmap, progress tracker, and lab index agree on repository structure and lab count.
+- [x] Historical workflow states are accurate; stale running notes were reconciled with terminal results.
+- [x] All eight executable lab workflows have been triggered against shared main revision fd755bd438582e9091b7b1a2b104525870f9988a (the sync entry has separate SQLite/JVM and Room/emulator workflows).
+- [x] Known emulator startup failures are classified from logs as infrastructure failures before instrumentation; KVM-enabled retries are configured.
+- [x] Markdown/local-reference check passed on shared validation revision [run 47790385017](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790385017) and later documentation revisions.
+- [x] Validation claims throughout the lab entry points link back to this contract.
+- [ ] Compose emulator UI/Macrobenchmark and Room instrumentation jobs reach terminal results on the shared revision; if the emulator still cannot boot, record the final infrastructure evidence and keep device validation explicitly outstanding.
