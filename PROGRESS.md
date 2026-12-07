@@ -499,3 +499,11 @@ The latest Room/WorkManager and SQLite sync validations passed on the same corre
 - The prior Room failure [run 47820827815](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47820827815) was a test-threading defect (`LiveData.observeForever` called from a background thread), corrected in 7e4d4ac. It was not a scheduler behavior failure.
 
 Phase 2 implementation evidence now includes Compose/View interop and manifest-security instrumentation, Room migration/schema/outbox/conflict/account policy tests, WorkManager TestDriver constraint/retry/account-isolation coverage, and the Android 12–16 platform guidance. Phase 2 remains **in progress**: the remaining gates are (1) explicit process-death/reopen coverage beyond database migration/restart semantics, (2) negative component/deep-link/permission behavior across more than the single Android 15 emulator API level, (3) a repeatable startup/performance baseline on a controlled physical-device configuration, and (4) manual TalkBack/accessibility review plus host-owned real-backend idempotency/auth contracts. These cannot be inferred from the current green CI runs.
+
+
+### Additional durability and API-level security work — 2026-12-07
+
+- Added `NotesDatabaseDurabilityTest`: persists a note/outbox mutation and retry metadata, closes the on-disk Room database, reopens it, and verifies the original idempotency key, attempt count, and error survive. This is database reopen coverage, not a forced process-kill test.
+- Room instrumentation run [47822353213](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822353213) passed on commit `956e8080b88efb7d0d705604f4244ce165560325`, including the new durability test.
+- Strengthened Compose manifest tests for disabled backup, disabled cleartext traffic, and a single exported app entry point.
+- Changed the Compose emulator workflow to a two-API matrix (API 29 and API 35) so security/UI assertions are exercised on a legacy supported platform and the current target platform. Workflow validation is pending on commit `cc6281210d7de9ed59d2fbc597dd2bf5d47beb24`.
