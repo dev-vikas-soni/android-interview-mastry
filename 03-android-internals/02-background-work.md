@@ -179,3 +179,8 @@ The platform contract has continued to evolve. Do not answer a background-work i
 UIDT is for an explicit user-started transfer with progress notification; it is not for automatic sync. It requires JobScheduler, a JobService, `RUN_USER_INITIATED_JOBS`, a required network, and a notification. Persist transfer checkpoints because the user can stop the job from system UI and the process may be terminated without a cleanup callback.
 
 See [Android 12–16 background execution platform matrix](15-background-execution-android-12-to-16.md) for the API-level matrix, scheduling example, upload case study, and test plan.
+
+
+## Related platform-depth chapters
+
+[Android 12–16 execution changes](15-background-execution-android-12-to-16.md) expands the version-specific limits; [networking and HTTP](09-networking-and-http.md) covers retry/idempotency boundaries; [storage engineering](10-storage-room-files-and-backup.md) covers durable operation state.
