@@ -19,3 +19,5 @@ Security starts by asking what data we need to protect, who might try to access 
 - How do you respond if credentials may have leaked?
 
 Explain the control, its limitation, and the residual risk. Do not claim that obfuscation, root detection, or certificate pinning makes a mobile app fully trusted.
+## Integrated practice
+- [Refresh-token exposure incident](04-mobile-security-incident-case.md) — containment, credential rotation, telemetry redaction, account isolation, and negative tests.
