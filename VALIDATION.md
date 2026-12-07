@@ -216,3 +216,8 @@ Added `NotesProcessDeathDurabilityTest` plus a debug-only `DurabilityProbeServic
 
 
 **Process-death durability validation passed:** [Room run 47825002208](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47825002208) succeeded on commit `b27f31718451c73efb6c80747ffe4beb79bdc039`. All 17 Android instrumentation tests passed. The isolated writer-process test observed Binder death after the service committed and closed its Room database, then verified the durable note and outbox mutation from the surviving process. Sign-out orchestration and retry ordering/budget/cancellation tests also passed in this suite. Scope remains bounded to committed writer-process death; it does not prove sudden power-loss durability or recovery from an interrupted transaction.
+
+
+## Cold/warm/hot startup benchmark coverage
+
+Expanded `FeedStartupBenchmark` to run separate `StartupTimingMetric` cases for `StartupMode.COLD`, `WARM` and `HOT`, each with 10 iterations and the same `CompilationMode.Partial()` configuration. The Compose workflow validates these on API 29 and API 35 emulators. This is mode coverage and a repeatable harness, not a physical-device baseline or a release regression threshold. Await the CI run for commit `3dd05103c41deebabad477268c7855c20ceafbc7` before claiming the expanded benchmark suite passed.
