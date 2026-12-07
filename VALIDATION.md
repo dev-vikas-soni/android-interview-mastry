@@ -23,9 +23,9 @@ Always state the exact task, target, run, and commit. “CI passed” without it
 | Lab | Automated command / workflow scope | Evidence boundary |
 |---|---|---|
 | 01 — Coroutine ownership | gradle test --no-daemon; [workflow](.github/workflows/coroutine-lab.yml) | Kotlin/JVM tests only |
-| 02 — Compose offline-first feed | :app:testDebugUnitTest :app:assembleDebug; device job runs :app:connectedDebugAndroidTest :benchmark:connectedCheck; [workflow](.github/workflows/offline-feed-android.yml) | Build/unit tests are separate from emulator UI/accessibility semantics and Macrobenchmark; emulator boot is a prerequisite |
+| 02 — Compose offline-first feed | :app:testDebugUnitTest :app:assembleDebug; device job runs :app:connectedDebugAndroidTest :benchmark:connectedCheck; [workflow](.github/workflows/offline-feed-android.yml) | Includes screen semantics, readable action labels, isolated AndroidView lifecycle/release, app-owned manifest export/permission/deep-link checks, and Macrobenchmark; not a manual TalkBack audit or production SLO |
 | 03 — SQLite offline sync | gradle test --no-daemon; [workflow](.github/workflows/offline-sync.yml) | JVM/SQLite model only |
-| 03A — Room + WorkManager adapter | :app:connectedDebugAndroidTest; [workflow](.github/workflows/offline-room-sync.yml) | Android instrumentation on emulator; not backend idempotency or production account policy |
+| 03A — Room + WorkManager adapter | :app:connectedDebugAndroidTest; [workflow](.github/workflows/offline-room-sync.yml) | Includes Room 1→2 migration preservation, DAO transaction/account isolation, conflict resolution policies, stable client idempotency-key retry, sign-out data deletion, and WorkManager TestDriver network gating; not real backend idempotency or host auth integration |
 | 04 — Gradle convention plugin | TestKit tests and sample-library tests; [workflow](.github/workflows/gradle-convention-plugin.yml) | Tested Gradle/plugin fixture and sample only |
 | 05 — KMP boundary | JVM tests/API check, Android target compile, iOS simulator framework link and Swift consumer compile; [workflow](.github/workflows/kmp-boundary.yml) | Target/consumer smoke checks; not XCFramework distribution or full Swift app integration |
 | 06 — Real-time messaging | gradle test --no-daemon; [workflow](.github/workflows/realtime-messaging.yml) | Pure Kotlin reducer tests; no socket, database, Android UI, or backend |
@@ -168,3 +168,12 @@ The Android platform chapters now cross-link current official guidance for:
 - Android 13 notification permission and granular media permissions.
 
 The documentation updates are D0/D1. External links are normative references, not proof that every code excerpt compiles. The new UIDT scheduling example remains illustrative until it is compiled and exercised in a pinned Android fixture. See [PROGRESS.md](PROGRESS.md) for the Phase 2 implementation exit criteria.
+
+
+## Phase 2 implementation additions — 2026-12-07
+
+- Compose lab adds an isolated debug-only Activity for AndroidView lifecycle testing and negative manifest checks for app-owned exported components, unneeded dangerous permissions, and arbitrary HTTPS deep links.
+- Room adapter adds an explicit 1→2 migration and migration-preservation instrumentation test; WorkManager TestDriver coverage for account-scoped requests and connected-network gating; server-wins/local-rebase conflict policies; a reusable confirmation dialog; account sign-out cancellation plus retain/delete policy; and a client-side stable idempotency-key retry test.
+- The client fake-remote test does not prove server-side idempotency. A real backend contract suite must verify concurrent duplicate requests, payload mismatch rejection, commit-then-lost-response replay, tenant scoping, key retention and revision preconditions.
+- `NotesAccountSignOut` is an integration helper. The host must supply a real session-revocation callback and decide whether account data is retained or deleted; a client-side cancellation cannot undo a remote write already accepted.
+- Compose and Room emulator workflow results are tracked in the Phase 2 closeout in `PROGRESS.md`; do not infer D4 success from a successful compile or a still-running emulator job.
