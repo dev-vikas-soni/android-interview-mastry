@@ -98,7 +98,7 @@ The service must call setNotification while running and jobFinished when finishe
 
 Important stop behavior: if the user stops a UIDT job from the system Task Manager, Android can terminate the app process immediately and does not guarantee onStopJob is called. Do not rely on callback cleanup for correctness. Persist checkpoints as the transfer proceeds, make remote writes idempotent, and provide an explicit user-controlled resume path where product policy allows it.
 
-UIDT jobs are not “unlimited background execution.” They remain subject to system health, constraints, and user stop. Their exemption is from ordinary job quotas, not from every platform limit.
+UIDT jobs are not “unlimited background execution.” They remain subject to system health, constraints, and user stop. Their exemption is from ordinary job quotas, not from every platform limit. There is currently no Jetpack library that abstracts UIDT; use JobScheduler directly behind an API-level boundary. For older Android versions, choose a compatible fallback (often WorkManager with an eligible foreground execution path) based on the product contract rather than pretending UIDT exists.
 
 ## 4. Android 15 foreground-service timeouts
 
