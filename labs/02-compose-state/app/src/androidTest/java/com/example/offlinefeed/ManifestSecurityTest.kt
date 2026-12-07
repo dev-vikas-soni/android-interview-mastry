@@ -1,0 +1,65 @@
+package com.example.offlinefeed
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.content.Context
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ManifestSecurityTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @Suppress("DEPRECATION")
+    @Test fun onlyTheLauncherActivityIsExported() {
+        val info = context.packageManager.getPackageInfo(
+            context.packageName,
+            PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or
+                PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS,
+        )
+        assertEquals(
+            setOf(MainActivity::class.java.name),
+            info.activities.orEmpty().filter { it.exported }.map { it.name }.toSet(),
+        )
+        assertTrue(info.services.orEmpty().none { it.exported })
+        assertTrue(info.receivers.orEmpty().none { it.exported })
+        assertTrue(info.providers.orEmpty().none { it.exported })
+    }
+
+    @Suppress("DEPRECATION")
+    @Test fun appRequestsNoUnneededDangerousPermissions() {
+        val requested = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions.orEmpty().toSet()
+        val dangerousPermissions = setOf(
+            android.Manifest.permission.CAMERA,
+            android.Manifest.permission.RECORD_AUDIO,
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION,
+            "android.permission.READ_MEDIA_IMAGES",
+            "android.permission.READ_MEDIA_VIDEO",
+            "android.permission.READ_MEDIA_AUDIO",
+        )
+        assertTrue("Unexpected dangerous permission request: ${requested intersect dangerousPermissions}",
+            requested.intersect(dangerousPermissions).isEmpty())
+    }
+
+    @Test fun arbitraryHttpsDeepLinkDoesNotResolveToThisApp() {
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://untrusted.example/should-not-open"),
+        )
+        val resolved = context.packageManager.resolveActivity(
+            intent,
+            PackageManager.MATCH_DEFAULT_ONLY,
+        )
+        assertNotEquals(context.packageName, resolved?.activityInfo?.packageName)
+    }
+}
