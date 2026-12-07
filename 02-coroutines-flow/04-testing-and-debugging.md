@@ -133,3 +133,73 @@ For production adapters, also test the actual HTTP/database client cancellation 
 - [kotlinx.coroutines API reference](https://kotlinlang.org/api/kotlinx.coroutines/)
 - [Kotlin coroutine overview](https://kotlinlang.org/docs/coroutines-overview.html)
 - [Android coroutine guidance](https://developer.android.com/kotlin/coroutines)
+## 6. Testing StateFlow and stateIn without hanging
+
+StateFlow never completes, so avoid terminal operators such as toList() unless the collection is bounded with take(n). For a stateIn pipeline using WhileSubscribed, start a collector before asserting upstream behavior.
+
+~~~kotlin
+@Test
+fun stateInStartsWhenCollected() = runTest {
+    var subscriptions = 0
+    val upstream = flow {
+        subscriptions++
+        emit("ready")
+        awaitCancellation()
+    }
+    val state = upstream.stateIn(
+        backgroundScope,
+        SharingStarted.WhileSubscribed(),
+        "loading",
+    )
+
+    val collector = backgroundScope.launch { state.collect() }
+    runCurrent()
+    assertEquals(1, subscriptions)
+    collector.cancel()
+}
+~~~
+
+Use backgroundScope for intentionally long-lived test jobs so runTest cancels them at test completion. If testing stop timeouts, advance virtual time beyond the configured timeout and assert upstream cleanup/subscription count.
+
+## 7. Test cancellation at the boundary that matters
+
+A fake that suspends in awaitCancellation verifies coroutine cancellation reaches that fake. It does not prove a real HTTP call, database driver, Bluetooth stack, or blocking SDK releases its resource. Add adapter-level tests that assert the library's cancellation/disposal hook is invoked. Also test the ambiguous case where the server commits a write but the client times out: retry safety requires an idempotency key or reconciliation API.
+
+## 8. Turbine and direct collection
+
+Turbine can make Flow tests readable with awaitItem, awaitError, awaitComplete, and cancelAndIgnoreRemainingEvents. Turbine is a test assertion library, not a replacement for understanding the Flow contract. Always cancel or consume the test flow deliberately; an infinite StateFlow should not be expected to complete.
+
+Example shape (requires the Turbine dependency in the test source set):
+
+~~~kotlin
+flowOf(1, 2).test {
+    assertEquals(1, awaitItem())
+    assertEquals(2, awaitItem())
+    awaitComplete()
+}
+~~~
+
+Do not add a dependency merely for trivial one-value assertions; direct collection is sufficient for simple state transformations.
+
+## 9. Scheduler and dispatcher traps
+
+- All TestDispatchers participating in one test should share the same TestCoroutineScheduler.
+- Replace Dispatchers.Main before constructing objects that capture viewModelScope/Main.
+- Inject dispatchers instead of hard-coding Dispatchers.IO/Default in production code.
+- runCurrent executes tasks scheduled at the current virtual time; advanceTimeBy moves the clock, and boundary tasks may require a subsequent runCurrent depending on the test API/version.
+- StandardTestDispatcher queues work until the scheduler is advanced; UnconfinedTestDispatcher enters eagerly and can hide ordering assumptions. Choose deliberately.
+- Do not assert thread names or real elapsed time unless thread identity/time is the actual contract.
+
+## 10. Failure, retry, and race test matrix
+
+For each asynchronous feature, test at least:
+1. Success and empty result.
+2. Expected domain/network failure.
+3. Unexpected programming failure is not silently converted into success.
+4. Cancellation while waiting, parsing, and persisting.
+5. Retry count, backoff, and cancellation during backoff.
+6. Two requests completing out of order.
+7. Collector stopping/restarting and duplicate upstream subscriptions.
+8. Resource cleanup after failure and cancellation.
+
+A test that only asserts the final happy-path value does not validate concurrency behavior.
