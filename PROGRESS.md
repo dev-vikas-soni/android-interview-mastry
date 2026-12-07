@@ -530,3 +530,8 @@ Expanded the Android platform scenario bank from 17 to 19 with concrete senior-l
 
 
 **Process-death durability validation passed:** Room instrumentation [run 47825002208](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47825002208) completed successfully on commit `b27f31718451c73efb6c80747ffe4beb79bdc039`. All 17 instrumentation tests passed, including the isolated `:durabilityprobe` process writing and closing Room, killing itself, Binder-death observation, and verification of the persisted note/outbox/idempotency key from the surviving process. The same suite includes sign-out orchestration, retry-budget exhaustion, FIFO blocking and cancellation semantics. This validates committed-process-death recovery, not sudden power loss or a kill during an uncommitted transaction.
+
+
+### Startup benchmark coverage expansion
+
+The Compose Macrobenchmark now measures cold, warm and hot startup separately (10 iterations per mode, same partial-compilation configuration) rather than only cold start. The workflow runs the benchmark on API 29 and API 35 emulator legs. This improves mode coverage but still does not establish a physical-device release SLO; results must be collected on controlled representative hardware before setting thresholds.
