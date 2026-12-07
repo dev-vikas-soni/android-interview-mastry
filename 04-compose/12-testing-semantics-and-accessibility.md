@@ -1,57 +1,139 @@
 # Compose Testing, Semantics, and Accessibility
 
-## Test contracts at the right layer
+The running example is a **custom seat-selection screen**. Seats are drawn as a grid, selected seats change color, a price summary updates, and the user confirms the selection. A screenshot can look perfect while the screen remains impossible to use with TalkBack or keyboard input. This chapter tests the full interaction contract.
 
-Unit-test reducers/ViewModels for state transitions, request races, and error handling. Compose UI tests verify user-visible behavior through semantics. Screenshot tests protect visual contracts across themes, sizes, font scales, and RTL. Macrobenchmark measures real journeys such as startup and scrolling. Accessibility checks and manual assistive-technology testing cover interaction quality beyond pixels.
+## 1. Choose the correct test layer
 
-Do not force every behavior into a UI test. Keep business rules testable without launching composition.
+| Contract | Best first test |
+|---|---|
+| Price calculation and seat availability rules | Pure unit test |
+| State holder rejects selecting an unavailable seat | ViewModel/reducer test |
+| Tapping a seat updates selected state | Compose UI test |
+| Layout works on compact and expanded windows | Screenshot/device test |
+| Custom seat has a useful screen-reader label/action | Semantics test + TalkBack |
+| Seat map scrolling causes jank | Macrobenchmark |
 
-## Semantics tree
+Do not force business rules into emulator tests. Do not use screenshots to prove state transitions or accessibility.
 
-Compose tests interact with semantics, not private implementation details. The merged tree is designed around user-facing controls; the unmerged tree exposes more detail. Use useUnmergedTree only when an assertion genuinely needs child semantics.
+## 2. Semantics tree: the public interface of a composable
 
-~~~kotlin
-class CounterTest {
+Compose UI tests interact with the semantics tree, not private composable structure. The merged tree generally reflects how a user perceives a composite control. The unmerged tree exposes child nodes for cases where child-level semantics are required.
+
+For a seat, useful semantics might be:
+- Label: “Seat A12”.
+- State description: “Available”, “Selected”, or “Unavailable”.
+- Role: button.
+- Action: click/select.
+- Disabled state for unavailable seats.
+
+Tests should assert these contracts rather than exact node count or internal nesting. Use `useUnmergedTree = true` only when a test truly needs child semantics.
+
+## 3. Minimal Compose UI test
+
+```kotlin
+class SeatSelectionTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     @Test
-    fun increment_updatesDisplayedCount() {
+    fun selectingAvailableSeat_updatesSelection() {
         composeRule.setContent {
-            var count by remember { mutableIntStateOf(0) }
-            Column {
-                Text("Count: $count")
-                Button(onClick = { count++ }) { Text("Add") }
+            var selected by remember { mutableStateOf(false) }
+            Button(
+                onClick = { selected = true },
+                modifier = Modifier.semantics {
+                    stateDescription = if (selected) "Selected" else "Available"
+                },
+            ) {
+                Text("Seat A12")
             }
         }
 
-        composeRule.onNodeWithText("Add").performClick()
-        composeRule.onNodeWithText("Count: 1").assertExists()
+        composeRule.onNodeWithText("Seat A12").performClick()
+        composeRule.onNodeWithText("Seat A12")
+            .assert(SemanticsMatcher.expectValue(
+                SemanticsProperties.StateDescription,
+                "Selected",
+            ))
     }
 }
-~~~
+```
 
-Imports: androidx.compose.runtime.getValue, androidx.compose.runtime.mutableIntStateOf, androidx.compose.runtime.remember, androidx.compose.runtime.setValue, androidx.compose.foundation.layout.Column, androidx.compose.material3.Button, androidx.compose.material3.Text, androidx.compose.ui.test.assertExists, androidx.compose.ui.test.junit4.createComposeRule, androidx.compose.ui.test.onNodeWithText, androidx.compose.ui.test.performClick, org.junit.Rule, org.junit.Test. This is an instrumented UI-test source example and requires the project's Compose UI test dependency. This is a UI-test source example and requires the project's Compose UI test dependency.
+Imports: `androidx.compose.runtime.*`, `androidx.compose.material3.Button`, `Text`, `androidx.compose.ui.Modifier`, `androidx.compose.ui.semantics.semantics`, `stateDescription`, `androidx.compose.ui.test.*`, `androidx.compose.ui.test.junit4.createComposeRule`, and JUnit. This is an instrumented UI test and requires the Compose UI test dependency. Depending on the exact assertion style, add the relevant semantics matcher imports.
 
-## Synchronization and flaky tests
+The test proves that the semantic state changes after the interaction. In production, the selected value should normally come from the screen state holder, not a local test-only variable.
 
-Compose test synchronization waits for registered idling work and frames, but external asynchronous work may need an IdlingResource or controlled fake. Avoid arbitrary sleeps. Use test dispatchers for coroutine work and deterministic fake repositories. For animations, control the test clock and assert stable states rather than relying on wall-clock timing.
+## 4. Accessibility for custom-drawn controls
 
-## Test beyond text
+Canvas pixels do not automatically become accessible controls. If a seat map is drawn on Canvas, expose a semantic representation:
+- A meaningful label and state for each selectable seat, or
+- A carefully designed accessible list/grid alternative with equivalent information and actions.
 
-Test semantic role, label, state description, custom actions, keyboard/focus behavior, touch targets, gestures, cancellation, nested scrolling, lazy-list identity after reorder, navigation/restoration, loading/empty/error/content states, font scale, RTL, dark theme, and window-size classes.
+Do not expose hundreds of decorative drawing primitives as meaningless nodes. Group content where appropriate, but do not merge away the seat's identity and action.
 
-## Accessibility semantics
+A custom chart should expose a summary/value and, when useful, a way to inspect data points. A swipe-only action needs an accessible custom action or visible button alternative. State must not be communicated only through color.
 
-A custom-drawn chart should expose a meaningful label/value summary or equivalent accessible representation. A swipe-only action needs a semantic and keyboard alternative. Do not communicate state only through color. Merging semantics can simplify a composite control; clearing semantics can hide important content and must be deliberate.
+## 5. Synchronization and flaky tests
 
-## Screenshot tests
+Compose test synchronization waits for Compose work and registered idling resources. External asynchronous work may need controlled fakes or an IdlingResource.
 
-Use deterministic data, fixed locale/time zone, controlled font scale, fixed device configuration, and stable animation clocks. Avoid network and live clocks. Review diffs as product changes, not merely update golden files to make CI green.
+For deterministic tests:
+1. Inject a fake repository.
+2. Control when the fake emits/returns.
+3. Use test coroutine dispatchers for coroutine scheduling.
+4. Use the Compose test clock for animations.
+5. Assert observable state, not elapsed wall-clock time.
 
-## Interview scenario
+Avoid arbitrary `Thread.sleep`. A sleep neither guarantees the operation completed nor establishes a happens-before relationship.
 
-A test passes locally but flakes in CI because a Flow emits after the assertion. Replace live timing with a fake and test dispatcher, assert the observable state transition, and ensure Compose has idled before checking UI. Explain why Thread.sleep masks rather than fixes synchronization.
+## 6. Screenshot tests: freeze the environment
+
+For screenshot/golden tests, control locale, time zone, font scale, device size, layout direction, theme, fake data, images, system bars, and animation clock. Verify:
+- Large text does not clip.
+- RTL mirrors directional layout correctly.
+- Dark theme maintains contrast.
+- Loading/error/empty states remain legible.
+- Window resizing does not overlap controls.
+
+Review screenshot diffs as product changes. Updating the golden without investigating can encode a regression.
+
+## 7. Gesture, focus, and keyboard coverage
+
+For the seat map, test more than tapping:
+- D-pad/keyboard focus order.
+- Enter/space activation where appropriate.
+- TalkBack announces label and selected state.
+- Touch targets are usable.
+- Disabled seats cannot be selected.
+- Scrolling does not steal selection gestures.
+- Focus remains meaningful when the layout changes.
+
+Automated semantics tests help, but manual TalkBack and keyboard checks are necessary for custom interaction.
+
+## 8. Test beyond the happy path
+
+A useful seat-selection matrix:
+- Available seat selected.
+- Selected seat deselected.
+- Unavailable seat disabled.
+- Selection limit reached.
+- Price summary recalculated.
+- Seat becomes unavailable while screen is open.
+- Network failure while confirming.
+- Process recreation restores only intended selection inputs.
+- RTL and large font scale remain usable.
+
+Test business transitions at the state-holder layer and a smaller set of high-value interactions in Compose UI.
+
+## 9. Interview scenario: tests pass, TalkBack fails
+
+**Strong answer:** “A screenshot and click test do not prove accessibility. I inspect the semantics tree and define the control's role, label, state, and actions. For custom drawing, I provide an accessible equivalent rather than assuming Canvas is understood. I validate with semantics tests and TalkBack on a real device, including focus and state announcements.”
+
+## 10. Hands-on assignment
+
+Build a custom seat map with selection, price summary, and confirmation.
+
+**Acceptance criteria:** every interactive seat has a meaningful accessible identity and state; unavailable seats cannot be activated; selection rules are unit-tested; UI tests assert semantics rather than private hierarchy; screenshot tests cover RTL and large font; manual TalkBack verification is recorded.
 
 ## References
 
