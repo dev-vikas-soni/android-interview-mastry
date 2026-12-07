@@ -1,36 +1,106 @@
 # Compose Architecture, Adaptive UI, and Multiplatform
 
-## UI architecture boundary
+The running example is a **travel booking experience** used on Android phones, tablets, foldables, desktop, and iOS. We will decide what to share, what to adapt, and what must remain platform-specific. “Share as much code as possible” is not a sound architecture goal by itself.
 
-A screen commonly has a route/container that obtains dependencies and lifecycle-aware state, a stateless screen that renders immutable UI state and emits events, reusable components with explicit inputs/callbacks, a state holder or ViewModel that coordinates screen behavior, and repositories/use cases that own domain/data operations.
+## 1. Separate route, screen, state holder, and data boundary
 
-This is a pattern, not a mandate to create a ViewModel for every composable. Local visual state belongs close to the component. Business decisions and durable operations do not.
+A practical screen structure:
 
-## UI state modeling
+- **Route/container:** obtains dependencies and lifecycle-aware state.
+- **Screen:** renders immutable state and emits user intent.
+- **Components:** reusable pieces with explicit inputs and callbacks.
+- **State holder/ViewModel:** coordinates screen behavior and request policy.
+- **Repository/use case:** owns domain/data operations and persistence.
 
-Prefer one immutable state snapshot with explicit loading/content/empty/error semantics. Avoid contradictory booleans when invalid combinations are possible. Model event handling as a reducer when the state machine is nontrivial. Define concurrent request policy: latest-wins, merge, queue, or reject duplicates. Use request IDs or cancellation to prevent stale responses overwriting current state.
+This is a pattern, not a mandate to create a ViewModel for every composable. A local password visibility toggle belongs near the text field. Booking availability and payment state belong outside the visual component.
 
-## Design systems
+A useful boundary is that a stateless screen can be previewed with fake data and tested without constructing a navigation graph or repository.
 
-Design system components encode semantic and interaction contracts, not just colors and spacing. Define variants, disabled/loading behavior, semantics, focus, touch targets, typography, dynamic type, theming boundaries, API compatibility, and screenshot/semantics coverage.
+## 2. Model UI state as a product contract
 
-CompositionLocal is appropriate for cross-cutting contextual values such as theme or a scoped design-system service. It is not a replacement for explicit dependencies or a global mutable service locator.
+For a booking search, define loading, content, empty, and failure explicitly. Include refreshing/stale-content behavior only if the product supports it. Avoid independent booleans that allow impossible states.
 
-## Adaptive UI
+For concurrent requests, define the policy:
+- Latest search wins.
+- Pagination merges pages.
+- Booking submission rejects duplicates.
+- Payment uses idempotency and durable operation identity.
 
-Adapt to available window size and posture, not device labels. Use window size classes and navigation suite patterns to choose navigation rail, bottom bar, or supporting panes. Preserve logical state as layout changes; do not create separate sources of truth for compact and expanded layouts.
+Do not apply one concurrency policy to every operation. Search and payment have different business semantics.
 
-Test resizing, fold/unfold, multi-window, keyboard visibility, landscape, and large font scale. Ensure focus and navigation order remain sensible as panes appear or disappear.
+## 3. Design systems are semantic and interaction contracts
 
-## Compose Multiplatform
+A design-system button is not just a color and corner radius. Define:
+- Variants and sizes.
+- Enabled, disabled, loading, and error behavior.
+- Role, label, state, and actions.
+- Focus, keyboard, touch target, and indication.
+- Typography and large-font behavior.
+- Theme and dynamic-color boundaries.
+- API compatibility and deprecation strategy.
+- Screenshot and semantics test coverage.
 
-Separate shared UI/domain decisions from platform integrations. Compose Multiplatform shares Compose UI concepts, but platform lifecycle, permissions, navigation, text input, accessibility, windowing, and performance still require platform-specific verification.
+A design-system change can break UI automation and assistive technology even when pixels look similar. Version and roll out interaction changes deliberately.
 
-Do not assume Android lifecycle APIs or Android-only ViewModel integrations are universally available in commonMain. Put platform-specific implementations behind injected interfaces or expect/actual when the platform boundary is real.
+## 4. CompositionLocal: contextual dependency, not global service locator
 
-## Interview scenario
+`CompositionLocal` is useful for values that are naturally contextual and cross-cutting, such as theme, density, layout direction, or a scoped design-system configuration.
 
-A product wants one codebase for phone, tablet, desktop, and iOS. Explain what is worth sharing (design tokens, state models, business logic, reusable UI) and what should remain platform-specific (system integrations, navigation conventions, permissions, lifecycle integration). Discuss team ownership, test matrix, accessibility, and performance evidence—not merely percentage of shared code.
+It is not a replacement for explicit dependencies. Hiding a repository, mutable session, or arbitrary business service in a CompositionLocal makes dependencies difficult to trace and tests harder to isolate. Use explicit parameters or dependency injection for business behavior.
+
+## 5. Adaptive UI responds to available space
+
+Do not branch on device labels such as “tablet” or “foldable.” Respond to window size, posture, and available space. A travel app might show:
+- Compact: single-pane search/results/detail navigation.
+- Medium: navigation rail or a supporting pane.
+- Expanded: results list and selected hotel detail side by side.
+
+Keep one logical source of truth while layout changes. Resizing from expanded to compact should not create a second copy of selected hotel state.
+
+Test window resizing, fold/unfold, multi-window, keyboard visibility, landscape, and large font scale. Verify focus and navigation order when panes appear or disappear.
+
+## 6. Compose Multiplatform: share behavior, verify platform experience
+
+Compose Multiplatform shares Compose UI concepts, but platform integration remains different. Evaluate each capability separately.
+
+Often good to share:
+- Domain models and business rules.
+- State models/reducers.
+- Design tokens and reusable components.
+- UI where interaction conventions are sufficiently similar.
+- Validation and formatting logic.
+
+Often platform-specific or behind interfaces:
+- Permissions and system settings.
+- Lifecycle and background execution.
+- Navigation conventions and deep links.
+- Text input/IME behavior.
+- Accessibility integrations.
+- Windowing, back behavior, and platform services.
+
+Do not import Android lifecycle APIs into `commonMain` and assume iOS can use them. Put platform integrations behind injected interfaces or `expect/actual` where a genuine platform boundary exists.
+
+## 7. Avoid optimizing for percentage shared
+
+A component shared across Android and iOS can still be wrong if it forces identical navigation, text input, or accessibility behavior. Measure maintenance cost, release cadence, platform UX expectations, and team ownership.
+
+A useful decision record for each shared feature:
+1. What code is shared?
+2. What platform behavior differs?
+3. Who owns each implementation?
+4. What is the test matrix?
+5. How are platform-specific bugs diagnosed?
+6. What would justify splitting the implementation later?
+
+## 8. Interview scenario: one app for phone, tablet, desktop, and iOS
+
+**Strong answer:** “I would share domain logic, state contracts, design tokens, and components whose interaction semantics are genuinely common. I would adapt navigation and layout to available window space and keep platform permissions, lifecycle, text input, and system integrations behind platform boundaries. I would measure delivery and maintenance outcomes, not maximize the shared-code percentage. The test matrix includes accessibility and performance on each target.”
+
+## 9. Hands-on assignment
+
+Design a travel search/results/detail experience for compact, medium, and expanded windows and for Android/iOS.
+
+**Acceptance criteria:** selected hotel and filters have one logical source of truth; layout responds to available space; back/navigation behavior is platform-appropriate; shared code has explicit boundaries; each platform has accessibility and performance verification; a decision record explains what is intentionally not shared.
 
 ## References
 
