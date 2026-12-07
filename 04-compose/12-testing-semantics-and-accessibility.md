@@ -11,25 +11,27 @@ Do not force every behavior into a UI test. Keep business rules testable without
 Compose tests interact with semantics, not private implementation details. The merged tree is designed around user-facing controls; the unmerged tree exposes more detail. Use useUnmergedTree only when an assertion genuinely needs child semantics.
 
 ~~~kotlin
-@get:Rule
-val composeRule = createComposeRule()
+class CounterTest {
+    @get:Rule
+    val composeRule = createComposeRule()
 
-@Test
-fun increment_updatesDisplayedCount() {
-    composeRule.setContent {
-        var count by remember { mutableIntStateOf(0) }
-        Column {
-            Text("Count: $count")
-            Button(onClick = { count++ }) { Text("Add") }
+    @Test
+    fun increment_updatesDisplayedCount() {
+        composeRule.setContent {
+            var count by remember { mutableIntStateOf(0) }
+            Column {
+                Text("Count: $count")
+                Button(onClick = { count++ }) { Text("Add") }
+            }
         }
-    }
 
-    composeRule.onNodeWithText("Add").performClick()
-    composeRule.onNodeWithText("Count: 1").assertExists()
+        composeRule.onNodeWithText("Add").performClick()
+        composeRule.onNodeWithText("Count: 1").assertExists()
+    }
 }
 ~~~
 
-Imports: compose.ui.test.junit4.createComposeRule, compose.ui.test.onNodeWithText, compose.ui.test.performClick, compose.ui.test.assertExists, Compose runtime state APIs, foundation.layout.Column, Material3 Button/Text, and JUnit. This is a UI-test source example and requires the project's Compose UI test dependency.
+Imports: androidx.compose.runtime.getValue, androidx.compose.runtime.mutableIntStateOf, androidx.compose.runtime.remember, androidx.compose.runtime.setValue, androidx.compose.foundation.layout.Column, androidx.compose.material3.Button, androidx.compose.material3.Text, androidx.compose.ui.test.assertExists, androidx.compose.ui.test.junit4.createComposeRule, androidx.compose.ui.test.onNodeWithText, androidx.compose.ui.test.performClick, org.junit.Rule, org.junit.Test. This is an instrumented UI-test source example and requires the project's Compose UI test dependency. This is a UI-test source example and requires the project's Compose UI test dependency.
 
 ## Synchronization and flaky tests
 
