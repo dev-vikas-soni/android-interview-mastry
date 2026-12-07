@@ -16,3 +16,5 @@ Modularization means splitting an app into smaller parts with clear jobs and cle
 6. How can we move to this design safely and roll back if needed?
 
 Resources: [Android modularization guide](https://developer.android.com/topic/modularization) · [Gradle multi-project builds](https://docs.gradle.org/current/userguide/multi_project_builds.html)
+## Integrated practice
+- [Checkout extraction and build governance case](04-migration-and-build-governance-case.md) — migrate a feature from a monolith, enforce boundaries, and measure the result.
