@@ -109,6 +109,14 @@ The client alone cannot guarantee exactly-once payment. Server idempotency and r
 
 “I treat networking as a distributed-system boundary, not a Retrofit call. I define operation identity, deadlines, retryability, auth/session ownership, cache freshness, cancellation and observability. I reuse clients for pooling, never retry non-idempotent writes blindly, and distinguish transport success from durable local persistence. Ambiguous writes require server idempotency or reconciliation.”
 
+## Staff-level follow-ups
+
+- How would you enforce one retry budget across UI, repository, interceptor and durable worker layers?
+- How would you standardize idempotency-key scope, expiry and payload binding across dozens of backend teams?
+- How do you prevent an in-flight request from an old session from mutating a new account's state?
+
+A strong Staff answer discusses API governance, shared client policy, observability ownership, rollout compatibility and the server contract—not only interceptor code.
+
 ## Official references
 
 - [Android connectivity](https://developer.android.com/develop/connectivity)
