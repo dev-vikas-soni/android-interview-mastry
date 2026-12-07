@@ -29,16 +29,13 @@ class NotesProcessDeathDurabilityTest {
         val serviceConnected = CountDownLatch(1)
         val writerProcessDied = CountDownLatch(1)
         val requestSent = AtomicBoolean(false)
-        lateinit var writer: Messenger
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                 binder.linkToDeath({ writerProcessDied.countDown() }, 0)
                 serviceConnected.countDown()
                 if (requestSent.compareAndSet(false, true)) {
-                    writer = Messenger(binder)
-                    writer.send(
-                        Message.obtain(null, DurabilityProbeService.MSG_WRITE_AND_DIE).apply {
-                            },
+                    Messenger(binder).send(
+                        Message.obtain(null, DurabilityProbeService.MSG_WRITE_AND_DIE),
                     )
                 }
             }
