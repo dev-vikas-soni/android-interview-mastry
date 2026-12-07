@@ -1,5 +1,6 @@
 package com.example.offlinesync
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -11,6 +12,7 @@ data class NoteEntity(
     val title: String,
     val revision: Long,
     val syncState: String,
+    @ColumnInfo(defaultValue = "0") val lastEditedAtMillis: Long = 0,
 )
 
 @Entity(
