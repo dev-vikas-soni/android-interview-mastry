@@ -18,7 +18,7 @@ This track is organized by engineering concern. The first five chapters establis
 12. [Architecture, adaptive UI, and multiplatform](13-architecture-adaptive-and-multiplatform.md).
 13. [Testing, semantics, and accessibility](12-testing-semantics-and-accessibility.md).
 14. [Performance profiling and production](14-performance-profiling-and-production.md).
-15. [Official resources](resources.md) · [Talks](videos-and-talks.md).
+15. [Official resources](resources.md) · [Talks](videos-and-talks.md) · [Kotlin example validation](code-validation.md).
 
 ## Interview standard
 
