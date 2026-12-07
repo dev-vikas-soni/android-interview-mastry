@@ -15,6 +15,7 @@ permissions:
 jobs:
   room-instrumentation:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: labs/03-offline-first-sync/android-room
@@ -42,5 +43,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio
           disable-animations: true
           retry-count: 3
+          emulator-boot-timeout: 900
           working-directory: labs/03-offline-first-sync/android-room
           script: gradle :app:connectedDebugAndroidTest --no-daemon

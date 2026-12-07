@@ -18,6 +18,7 @@ permissions:
 jobs:
   android-build-and-unit-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: labs/02-compose-state
@@ -41,6 +42,7 @@ jobs:
 
   device-ui-and-macrobenchmark:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: labs/02-compose-state
@@ -68,5 +70,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio
           disable-animations: true
           retry-count: 3
+          emulator-boot-timeout: 900
           working-directory: labs/02-compose-state
           script: gradle :app:connectedDebugAndroidTest :benchmark:connectedCheck --no-daemon
