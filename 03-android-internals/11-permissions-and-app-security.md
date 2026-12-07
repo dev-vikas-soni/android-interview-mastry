@@ -105,7 +105,7 @@ A strong Staff answer connects threat modeling to design review, shared platform
 
 ## Official references
 
-- [Request app permissions](https://developer.android.com/training/permissions/requesting)
+- [Request app permissions](https://developer.android.com/training/permissions/requesting)\n- [Selected Photos Access / partial media access](https://developer.android.com/about/versions/14/changes/partial-photo-video-access)\n- [Android 13 notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission)\n- [Android 13 granular media permissions](https://developer.android.com/about/versions/13/behavior-changes-13)
 - [Permission best practices](https://developer.android.com/training/permissions/usage-notes)
 - [Background location](https://developer.android.com/develop/sensors-and-location/location/permissions/background)
 - [Notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission)
