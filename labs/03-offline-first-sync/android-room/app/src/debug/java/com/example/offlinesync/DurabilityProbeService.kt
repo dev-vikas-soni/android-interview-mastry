@@ -44,7 +44,6 @@ class DurabilityProbeService : Service() {
                         database.close()
                     }
                 }
-                message.replyTo?.send(Message.obtain(null, MSG_WRITE_COMPLETE))
                 Handler(Looper.getMainLooper()).postDelayed(
                     { Process.killProcess(Process.myPid()) },
                     KILL_DELAY_MILLIS,
@@ -63,7 +62,6 @@ class DurabilityProbeService : Service() {
     companion object {
         const val DATABASE_NAME = "process-death-probe.db"
         const val MSG_WRITE_AND_DIE = 1
-        const val MSG_WRITE_COMPLETE = 2
         const val PROBE_ACCOUNT = "process-account"
         const val PROBE_NOTE = "process-note"
         private const val KILL_DELAY_MILLIS = 300L
