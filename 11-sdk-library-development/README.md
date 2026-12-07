@@ -18,3 +18,5 @@ An SDK is code that another app or team uses. A good SDK should be easy to add, 
 - A KMP framework links in the producer project but not in a customer's Xcode build.
 
 For each scenario, explain the consumer impact, evidence you need, mitigation, compatibility promise, and regression test. A producer build passing is not proof that a published SDK is usable.
+## Integrated practice
+- [SDK release failure in consumer apps](04-sdk-release-failure-case.md) — R8, Maven metadata, compatibility dimensions, consumer fixtures, and immutable remediation.
