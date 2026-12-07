@@ -14,6 +14,20 @@ On supported Android versions, dangerous permissions are requested at runtime. T
 
 A sound flow explains the feature at point of need, requests minimum access, handles grant/denial/restriction, offers Settings only when appropriate, re-evaluates on return, and keeps unrelated functionality available. Do not repeatedly prompt after denial.
 
+### Permission behavior changes worth memorizing
+
+| Android version | Permission behavior | Engineering consequence |
+|---|---|---|
+| Android 10 / API 29 | Scoped storage changes; background location is a distinct permission path | Do not request broad storage access merely to create files; justify background location separately |
+| Android 11 / API 30 | One-time grants for selected permissions and permission auto-reset for unused apps | Re-check access when the capability is used; handle revocation after long inactivity |
+| Android 12 / API 31 | Approximate location can be selected even when precise is requested; camera/microphone privacy indicators and toggles | Treat precision as user-controlled and tolerate sensors becoming unavailable |
+| Android 13 / API 33 | Separate READ_MEDIA_IMAGES, READ_MEDIA_VIDEO and READ_MEDIA_AUDIO; POST_NOTIFICATIONS runtime permission | Request only the media categories required; notification denial is a normal state |
+| Android 14 / API 34 | Selected Photos Access and READ_MEDIA_VISUAL_USER_SELECTED for apps targeting API 34+ | Model full, partial and denied media access; refresh MediaStore results and do not persist permission state as truth |
+
+Prefer the system Photo Picker when the product only needs user-selected media. It avoids broad library permission requests. If maintaining a custom gallery, declare and request the relevant granular media permissions plus READ_MEDIA_VISUAL_USER_SELECTED on supported versions, and make partial access a first-class state. Users can change the selected set in Settings; re-check permissions and refresh the visible media set when the app resumes. A URI that was readable earlier is not proof that it remains readable later.
+
+For Android 13+, POST_NOTIFICATIONS denial does not prevent starting an otherwise eligible foreground service. The service must still provide its notification; the user can see the FGS notice in system Task Manager even when it is not shown in the notification drawer.
+
 ## 3. Location and background access
 
 Location has precision and lifetime dimensions. Approximate may be enough for discovery; precise needs justification. Background location is a separate sensitive capability and its availability/review requirements vary by platform and distribution policy.
