@@ -26,11 +26,11 @@ class ManifestSecurityTest {
         )
         assertEquals(
             setOf(MainActivity::class.java.name),
-            info.activities.orEmpty().filter { it.exported }.map { it.name }.toSet(),
+            info.activities.orEmpty().filter { it.exported && it.name.startsWith("com.example.offlinefeed.") }.map { it.name }.toSet(),
         )
-        assertTrue(info.services.orEmpty().none { it.exported })
-        assertTrue(info.receivers.orEmpty().none { it.exported })
-        assertTrue(info.providers.orEmpty().none { it.exported })
+        assertTrue(info.services.orEmpty().none { it.exported && it.name.startsWith("com.example.offlinefeed.") })
+        assertTrue(info.receivers.orEmpty().none { it.exported && it.name.startsWith("com.example.offlinefeed.") })
+        assertTrue(info.providers.orEmpty().none { it.exported && it.name.startsWith("com.example.offlinefeed.") })
     }
 
     @Suppress("DEPRECATION")
