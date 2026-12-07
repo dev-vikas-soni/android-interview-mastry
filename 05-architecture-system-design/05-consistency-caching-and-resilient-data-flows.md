@@ -122,3 +122,33 @@ The local source of truth drives reads and UI state; remote synchronization upda
 
 ### “How do you resolve concurrent edits?”
 Choose a domain-specific policy: server authority, version-based optimistic concurrency, field merge, CRDT where its assumptions fit, or explicit user resolution. Last-write-wins using client wall clocks can lose updates under clock skew. I persist operation identity and server versions so retries and reconciliation are deterministic.
+## 11. Snapshot replacement versus incremental sync
+
+A full snapshot and a page/delta response have different deletion semantics. For a complete authoritative snapshot, replace/upsert and delete-missing can happen transactionally within the defined scope. For incremental sync, absence from one page does not mean deletion. Use tombstones/change records or a server-issued cursor that defines the delta window.
+
+Persist the cursor in the same transaction as the data it represents. If the app commits the cursor before committing the corresponding entities, a crash can permanently skip data. If it commits entities but not the cursor, replay must be safe through idempotent upserts.
+
+## 12. Prevent stale responses from winning
+
+Two refreshes can complete out of order. Use server versions/ETags where available; a local request generation can prevent an older in-flight response from overwriting a newer user intent, but it is not a substitute for server version ordering across devices. Define whether refresh is latest-request-wins, highest-server-version-wins, or merge-by-entity-version.
+
+Test the race by controlling completion order. Include pagination responses, not just a single refresh, because an older page can arrive after a newer deletion or update.
+
+## 13. Cache key and invalidation design
+
+A cache key should include every dimension that changes the representation: account/tenant, locale, query/filter, sort order, page/cursor, feature entitlement and relevant API version. Omitting account identity can become a privacy vulnerability, not merely a stale-data bug.
+
+Define invalidation triggers: mutation acknowledgement, account switch, permission change, schema migration, server push, TTL expiry, or explicit refresh. Bound memory/disk usage and avoid caching authorization failures or user-specific errors as shared data.
+
+## 14. Consistency test matrix
+
+| Scenario | Required invariant |
+|---|---|
+| Cursor and page transaction crash | No changes are permanently skipped |
+| Old response arrives after new response | Stale data cannot overwrite newer authoritative state |
+| Partial page omits existing row | Unrelated rows are not deleted |
+| Account changes during retry | Old operation never uses new account identity |
+| Duplicate acknowledgement arrives | State transition remains idempotent |
+| Cache entry is reused across locale/tenant | Representation and ownership remain correct |
+| Server returns conflict | Local intent is preserved or resolved by explicit policy |
+| Disk is full during local save | UI does not claim durable success |
