@@ -109,4 +109,63 @@ class NotesDaoTest {
         assertEquals("B pending", dao.note("acct-b", "same-id")?.title)
         assertEquals(1, dao.pendingMutations("acct-b").size)
     }
+
+    @Test fun retryBudgetExhaustionMarksMutationFailedAndBlocksLaterRevision() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "before", 1, "SYNCED"))
+        val first = dao.renameOffline("acct-a", "n", "first", 10)
+        val repository = NotesSyncRepository(
+            dao,
+            NotesRemote { RemoteRenameResult.Retryable("still offline") },
+            maxAttempts = 2,
+        )
+
+        val firstDrain = repository.drain("acct-a")
+        assertEquals(1, firstDrain.deferred)
+        assertEquals(1, dao.pendingMutations("acct-a").single().attempts)
+
+        val secondDrain = repository.drain("acct-a")
+        assertEquals(1, secondDrain.failed)
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+        assertEquals("FAILED", dao.note("acct-a", "n")?.syncState)
+
+        dao.renameOffline("acct-a", "n", "later revision", 20)
+        assertEquals("later revision", dao.note("acct-a", "n")?.title)
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+    }
+
+    @Test fun retryableEarlierMutationStopsDrainBeforeLaterRevision() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "v1", 1, "SYNCED"))
+        dao.renameOffline("acct-a", "n", "v2", 10)
+        dao.renameOffline("acct-a", "n", "v3", 20)
+        val submitted = mutableListOf<Long>()
+        val repository = NotesSyncRepository(
+            dao,
+            NotesRemote { mutation ->
+                submitted += mutation.revision
+                RemoteRenameResult.Retryable("offline")
+            },
+        )
+
+        val outcome = repository.drain("acct-a")
+
+        assertEquals(1, outcome.deferred)
+        assertEquals(listOf(2L), submitted)
+        assertEquals(2, dao.pendingMutations("acct-a").size)
+    }
+
+    @Test fun coroutineCancellationIsPropagatedWithoutConsumingRetryBudget() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "before", 1, "SYNCED"))
+        val mutation = dao.renameOffline("acct-a", "n", "after", 10)
+        val repository = NotesSyncRepository(
+            dao,
+            NotesRemote { throw kotlinx.coroutines.CancellationException("worker stopped") },
+        )
+
+        val failure = runCatching { repository.drain("acct-a") }
+
+        assertTrue(failure.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertEquals(mutation.idempotencyKey, dao.pendingMutations("acct-a").single().idempotencyKey)
+        assertEquals(0, dao.pendingMutations("acct-a").single().attempts)
+    }
+
 }
