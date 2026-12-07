@@ -47,6 +47,7 @@ class NotesSyncSchedulerTest {
         val infos = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
             .get(5, TimeUnit.SECONDS)
         assertEquals(2, infos.size)
+        assertEquals(2, infos.map { it.id }.distinct().size)
         assertTrue(infos.any { NotesSyncScheduler.accountWorkTag("account-a") in it.tags })
         assertTrue(infos.any { NotesSyncScheduler.accountWorkTag("account-b") in it.tags })
         assertTrue(infos.all { it.state == WorkInfo.State.ENQUEUED })
