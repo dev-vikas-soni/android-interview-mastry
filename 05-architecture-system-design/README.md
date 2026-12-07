@@ -19,3 +19,18 @@ This section teaches you how to design an Android app that can grow without beco
 7. Explain how you would test, release, monitor, and roll back the change.
 
 Do not just name patterns or libraries. Explain what problem each part solves.
+## Recommended learning sequence
+
+1. **Data flow and boundaries:** ownership, dependency direction, source of truth and state transitions.
+2. **Offline-first and sync:** durable outbox, idempotency, ordering, conflicts and account isolation.
+3. **System design cases:** requirements, API contracts, capacity estimates, large uploads and migrations.
+4. **Android design patterns:** choose patterns only when they preserve a meaningful contract and ownership boundary.
+5. **Consistency and caching:** snapshots versus deltas, freshness, stale responses and cache isolation.
+
+## How to practise at senior/staff level
+
+For each case, draw the read path and write path separately. Mark every durable commit, process boundary, network boundary and cancellation point. Then walk through timeout-after-server-commit, process death, account switch, concurrent edit, schema upgrade and stale response.
+
+A complete design states the authoritative owner and consistency model; stable IDs, versions, cursors and idempotency scope; transaction boundaries and durable recovery state; cache freshness, invalidation and account isolation; concurrency limits, ordering and retry budget; security, observability, rollout and rollback; and measurable trade-offs with the conditions that would change the design.
+
+**Validation note:** this folder is a collection of Markdown interview guides and illustrative snippets, not a unified runnable Android project. This pass is a static technical/documentation review; the examples have not been compiled or integration-tested as a complete application.
