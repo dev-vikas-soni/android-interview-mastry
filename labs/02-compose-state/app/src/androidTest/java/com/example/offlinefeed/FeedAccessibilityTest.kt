@@ -4,7 +4,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -24,8 +23,8 @@ class FeedAccessibilityTest {
         val clickable = compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
         assertTrue("Expected at least one interactive control", clickable.isNotEmpty())
         clickable.forEach { node ->
-            val hasText = node.config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
-            val hasDescription = node.config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true
+            val hasText = node.config.contains(SemanticsProperties.Text) && node.config[SemanticsProperties.Text].isNotEmpty()
+            val hasDescription = node.config.contains(SemanticsProperties.ContentDescription) && node.config[SemanticsProperties.ContentDescription].isNotEmpty()
             val isLabeledEditableControl = node.config.contains(SemanticsProperties.EditableText)
             assertTrue("Clickable node must expose text, contentDescription, or editable text: $node", hasText || hasDescription || isLabeledEditableControl)
         }
