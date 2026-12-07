@@ -21,3 +21,5 @@ Have examples for:
 - A time you challenged an unsafe or misleading request.
 
 Explain the situation, stakes, your own actions, the team's contribution, measurable outcome, and what you learned. Do not claim credit for work other people owned or invent metrics. If you lack an exact number, describe the evidence honestly.
+## Integrated practice
+- [Staff behavioral story workshop](04-staff-story-workshop.md) — evidence-backed answers, difficult follow-ups, story portfolio, and calibration rubric.
