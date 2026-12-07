@@ -507,3 +507,10 @@ Phase 2 implementation evidence now includes Compose/View interop and manifest-s
 - Room instrumentation run [47822353213](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822353213) passed on commit `956e8080b88efb7d0d705604f4244ce165560325`, including the new durability test.
 - Strengthened Compose manifest tests for disabled backup, disabled cleartext traffic, and a single exported app entry point.
 - Changed the Compose emulator workflow to a two-API matrix (API 29 and API 35) so security/UI assertions are exercised on a legacy supported platform and the current target platform. Workflow validation is pending on commit `cc6281210d7de9ed59d2fbc597dd2bf5d47beb24`.
+
+
+### Startup engineering depth — 2026-12-07
+
+Expanded [Android startup and initialization](03-android-internals/12-startup-components-and-app-initialization.md) with a reproducible Macrobenchmark design, cold/warm/hot and compilation controls, initial-display versus fully-drawn semantics, trace interpretation, Baseline Profile verification boundaries, and multi-team startup budgets. The included Kotlin benchmark is explicitly a skeleton, not a claimed measured result.
+
+The Compose API matrix workflow [47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) has its build/unit job passing; API 29 and API 35 emulator jobs were still executing at the time of this update. Do not mark the matrix complete until both device jobs pass.
