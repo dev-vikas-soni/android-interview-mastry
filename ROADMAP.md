@@ -1,26 +1,26 @@
 # Preparation Roadmap
 
-The sequence below is a learning order, not a completion tracker. Work through the topics, then demonstrate competence through the coding bank, labs, system-design exercises, and mock interviews. Repository implementation status and validation evidence live in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).
+The sequence below is a learning order, not a completion tracker. Work through the topics, then demonstrate competence through the coding bank, labs, system-design exercises, and mock interviews. Repository implementation status and validation evidence live in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).\n\n## Execution phases\n\n- [x] **Phase 1 — Trust, consistency and validation refresh:** documentation/status consistency and pending Room/Compose emulator checks closed; exact evidence is in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).\n- [ ] **Phase 2 — Android platform depth:** in progress; audit platform behavior, strengthen implementation/debugging scenarios, and identify runnable evidence gaps.\n- [ ] **Phase 3 — Architecture and scale.**\n- [ ] **Phase 4 — Specialist depth.**\n- [ ] **Phase 5 — Staff-level execution and interview simulation.**
 
-## Phase 1 — Core engineering fluency
+## Core engineering fluency (prerequisite)
 
 - Advanced Kotlin: type system, generics, variance, inline/value classes, JVM interop, compiler/runtime.
 - Coroutines and Flow: structured concurrency, cancellation, exception propagation, dispatchers, hot/cold streams, testing.
 - Android fundamentals: lifecycle, process recreation/death, tasks, services, permissions, storage, threading.
 - Compose: state ownership, recomposition, stability, effects, navigation, accessibility, performance.
 
-## Android platform depth
+## Phase 2 — Android platform depth
 
 Use the [Android internals track](03-android-internals/README.md) as a platform-mechanics curriculum. The expanded chapters cover [Views/Compose interoperability](03-android-internals/08-views-compose-interoperability.md), [networking and HTTP](03-android-internals/09-networking-and-http.md), [storage and migrations](03-android-internals/10-storage-room-files-and-backup.md), [permissions and app security](03-android-internals/11-permissions-and-app-security.md), [startup and components](03-android-internals/12-startup-components-and-app-initialization.md), the [compatibility/testing matrix](03-android-internals/13-platform-compatibility-and-testing-matrix.md), and [component/Intent/manifest contracts](03-android-internals/14-components-intents-and-manifest.md). Treat these as D0/D1 learning material until a named fixture or device run proves more.
 
-## Phase 2 — Architecture and scale
+## Phase 3 — Architecture and scale
 
 - Architecture/system design: boundaries, offline-first, synchronization, caching, resiliency, migration.
 - Modularization: dependency direction, API surfaces, build graph, feature isolation.
 - Performance: startup, jank, memory, battery, network, profiling methodology.
 - Quality: test strategy, deterministic tests, contracts, release gates, production signals.
 
-## Phase 3 — Specialist depth
+## Phase 4 — Specialist depth
 
 - KMP: source sets, Kotlin/Native runtime, interop, framework distribution, iOS integration.
 - Build engineering: Gradle lifecycle, configuration/build cache, convention plugins, CI.
@@ -28,7 +28,7 @@ Use the [Android internals track](03-android-internals/README.md) as a platform-
 - LLM/AI mobile: streaming UX, tool calling, RAG, privacy, latency, cost, failure handling.
 - Security: threat modeling, secure storage, transport, authentication, privacy, supply chain.
 
-## Phase 4 — Staff-level execution
+## Phase 5 — Staff-level execution
 
 - Technical strategy and multi-quarter roadmaps.
 - Cross-team influence without authority.
