@@ -22,10 +22,19 @@ Ask whether data is user-authored, cache, credential, preference or binary; how 
 A local domain update and its outbox insertion often need one transaction:
 
 ~~~kotlin
-@Transaction
-suspend fun updateDraftAndQueueSync(draft: DraftEntity, operation: OutboxEntity) {
-    draftDao.upsert(draft)
-    outboxDao.insert(operation)
+@Dao
+interface DraftOutboxDao {
+    @Upsert
+    suspend fun upsertDraft(draft: DraftEntity)
+
+    @Insert
+    suspend fun insertOperation(operation: OutboxEntity)
+
+    @Transaction
+    suspend fun saveDraftAndQueue(draft: DraftEntity, operation: OutboxEntity) {
+        upsertDraft(draft)
+        insertOperation(operation)
+    }
 }
 ~~~
 
