@@ -86,3 +86,14 @@ jobs:
           # Keep the paired emulator workflow runs aligned on this commit.
           working-directory: labs/02-compose-state
           script: gradle :app:connectedDebugAndroidTest :benchmark:connectedCheck --no-daemon
+      - name: Upload device test and Macrobenchmark reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compose-api-${{ matrix.api-level }}-benchmark-reports
+          path: |
+            labs/02-compose-state/benchmark/build/reports/
+            labs/02-compose-state/benchmark/build/outputs/connected_android_test_additional_output/
+            labs/02-compose-state/app/build/reports/androidTests/connected/
+          if-no-files-found: warn
+          retention-days: 14
