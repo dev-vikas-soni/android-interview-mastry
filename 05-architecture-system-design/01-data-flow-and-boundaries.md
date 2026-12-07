@@ -117,3 +117,54 @@ No. Use suspend functions for one-shot operations and Flow when the consumer nee
 
 ### “Where does mapping belong?”
 At the boundary where one model's semantics stop being valid. Transport DTOs should not leak into domain policy; UI models may be tailored to presentation. I avoid mapping layers that merely rename identical fields without enforcing a meaningful boundary.
+## 12. Make boundaries executable, not aspirational
+
+A dependency diagram is useful only if the codebase enforces it. For a modular app, define which modules may depend on which others and test that graph in CI. A practical dependency direction might be:
+
+~~~text
+:app -> :feature:* -> :core:domain
+                  -> :core:designsystem
+:core:data -> :core:domain
+:core:data -> :core:database / :core:network
+:core:domain -X-> Android / Retrofit / Room
+~~~
+
+The exact graph depends on the project, but domain policy should not import Android framework, Retrofit DTOs or Room entities. Avoid a giant core module that becomes a dependency dumping ground; split by cohesive capability and ownership, not arbitrary class count.
+
+A repository contract should express application semantics, not transport mechanics:
+
+~~~kotlin
+interface OrdersRepository {
+    fun observeOrders(accountId: AccountId): Flow<List<Order>>
+    suspend fun submit(command: SubmitOrder): SubmitOrderResult
+}
+~~~
+
+The implementation decides whether reads come from Room and how submit is persisted/retried. Document whether submit means locally accepted or server-confirmed; ambiguous verbs create architectural bugs.
+
+## 13. Define a state transition contract
+
+For important workflows, write the allowed transitions before implementing classes. Example:
+
+~~~text
+Draft -> PendingSync -> InFlight -> Confirmed
+                         |            |
+                         v            v
+                   RetryableFailure  (terminal)
+                         |
+                         +-> InFlight
+PendingSync -> Conflict / Rejected
+~~~
+
+Specify which transitions are durable, user-visible, and require server acknowledgement. A sealed class makes states explicit but does not prevent invalid transitions by itself; centralize transition rules and test them. Include duplicate/out-of-order callbacks and process restart in the test matrix.
+
+## 14. Architecture review checklist
+
+- Can each mutable datum name one owner?
+- Is the authoritative source and freshness policy explicit?
+- Are writes and outbox records committed atomically where required?
+- Does every async operation have a lifetime owner and cancellation policy?
+- Are external effects idempotent or reconcilable?
+- Are API/database models prevented from leaking across intended boundaries?
+- Can dependency direction be checked automatically?
+- Does each abstraction have a clear reason to exist and a test that proves its contract?
