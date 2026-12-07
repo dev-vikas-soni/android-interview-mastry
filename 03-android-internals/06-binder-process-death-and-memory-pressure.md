@@ -153,3 +153,8 @@ A leak is an object retained beyond its intended lifetime. A large but bounded c
 - [Components, Intents and manifest](14-components-intents-and-manifest.md) — service/provider contracts and manifest exposure.
 - [Permissions and app security](11-permissions-and-app-security.md) — caller authorization, URI grants and exported IPC surfaces.
 - [Networking and HTTP](09-networking-and-http.md) — remote-operation ambiguity, idempotency and retry semantics.
+
+
+## Related platform-depth chapters
+
+[Components, Intents and manifest](14-components-intents-and-manifest.md) covers exported IPC entry points; [networking and HTTP](09-networking-and-http.md) applies the same ambiguous-completion reasoning to remote calls; [storage engineering](10-storage-room-files-and-backup.md) covers durable recovery.
