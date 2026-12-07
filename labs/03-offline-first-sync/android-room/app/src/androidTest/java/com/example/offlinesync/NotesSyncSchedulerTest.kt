@@ -30,6 +30,7 @@ class NotesSyncSchedulerTest {
         WorkManagerTestInitHelper.initializeTestWorkManager(
             context,
             Configuration.Builder().setMinimumLoggingLevel(android.util.Log.DEBUG).build(),
+            WorkManagerTestInitHelper.ExecutorsMode.LEGACY_OVERRIDE_WITH_SYNCHRONOUS_EXECUTORS,
         )
         workManager = WorkManager.getInstance(context)
     }
@@ -86,7 +87,7 @@ class NotesSyncSchedulerTest {
         val liveData = workManager.getWorkInfoByIdLiveData(info.id)
         liveData.observeForever(observer)
         try {
-            val driver = WorkManagerTestInitHelper.getTestDriver(workManager)
+            val driver = WorkManagerTestInitHelper.getTestDriver(context)
             assertNotNull(driver)
             assertTrue(driver!!.setAllConstraintsMet(info.id))
             assertTrue(
