@@ -12,6 +12,8 @@ These labs turn interview knowledge into observable engineering behavior. Each l
 
 ## Labs
 
+There are seven runnable lab entries. The Android UI/Room emulator jobs are distinct from JVM/Gradle checks; a failed emulator bootstrap does not mean instrumentation assertions ran and failed. See the repository [validation matrix](../VALIDATION.md) for current run evidence.
+
 | Lab | Focus | Validation | Current artifact |
 |---|---|---|---|
 | [01 — Coroutine ownership](01-coroutine-ownership/README.md) | Structured concurrency, cancellation, bounded work | kotlinx-coroutines-test | Runnable Kotlin/JVM project; [run instructions](01-coroutine-ownership/RUNNABLE-LAB.md); CI workflow |

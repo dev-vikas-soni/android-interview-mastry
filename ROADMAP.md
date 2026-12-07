@@ -1,48 +1,50 @@
 # Preparation Roadmap
 
-The sequence below builds from core engineering fluency to specialist depth and Staff-level execution.
+The sequence below is a learning order, not a completion tracker. Work through the topics, then demonstrate competence through the coding bank, labs, system-design exercises, and mock interviews. Repository implementation status and validation evidence live in [PROGRESS.md](PROGRESS.md) and [VALIDATION.md](VALIDATION.md).
 
 ## Phase 1 — Core engineering fluency
 
-- [ ] Advanced Kotlin: type system, generics, variance, inline/value classes, JVM interop, compiler/runtime.
-- [ ] Coroutines and Flow: structured concurrency, cancellation, exception propagation, dispatchers, hot/cold streams, testing.
-- [ ] Android fundamentals: lifecycle, process recreation/death, tasks, services, permissions, storage, threading.
-- [ ] Compose: state ownership, recomposition, stability, effects, navigation, accessibility, performance.
+- Advanced Kotlin: type system, generics, variance, inline/value classes, JVM interop, compiler/runtime.
+- Coroutines and Flow: structured concurrency, cancellation, exception propagation, dispatchers, hot/cold streams, testing.
+- Android fundamentals: lifecycle, process recreation/death, tasks, services, permissions, storage, threading.
+- Compose: state ownership, recomposition, stability, effects, navigation, accessibility, performance.
 
 ## Phase 2 — Architecture and scale
 
-- [ ] Architecture/system design: boundaries, offline-first, synchronization, caching, resiliency, migration.
-- [ ] Modularization: dependency direction, API surfaces, build graph, feature isolation.
-- [ ] Performance: startup, jank, memory, battery, network, profiling methodology.
-- [ ] Quality: test strategy, deterministic tests, contracts, release gates, production signals.
+- Architecture/system design: boundaries, offline-first, synchronization, caching, resiliency, migration.
+- Modularization: dependency direction, API surfaces, build graph, feature isolation.
+- Performance: startup, jank, memory, battery, network, profiling methodology.
+- Quality: test strategy, deterministic tests, contracts, release gates, production signals.
 
 ## Phase 3 — Specialist depth
 
-- [ ] KMP: source sets, Kotlin/Native runtime, interop, framework distribution, iOS integration.
-- [ ] Build engineering: Gradle lifecycle, configuration/build cache, convention plugins, CI.
-- [ ] SDK/library engineering: API evolution, semantic versioning, binary compatibility, publishing.
-- [ ] LLM/AI mobile: streaming UX, tool calling, RAG, privacy, latency, cost, failure handling.
-- [ ] Security: threat modeling, secure storage, transport, authentication, privacy, supply chain.
+- KMP: source sets, Kotlin/Native runtime, interop, framework distribution, iOS integration.
+- Build engineering: Gradle lifecycle, configuration/build cache, convention plugins, CI.
+- SDK/library engineering: API evolution, semantic versioning, binary compatibility, publishing.
+- LLM/AI mobile: streaming UX, tool calling, RAG, privacy, latency, cost, failure handling.
+- Security: threat modeling, secure storage, transport, authentication, privacy, supply chain.
 
 ## Phase 4 — Staff-level execution
 
-- [ ] Technical strategy and multi-quarter roadmaps.
-- [ ] Cross-team influence without authority.
-- [ ] Mentoring, delegation, and raising engineering standards.
-- [ ] Incident leadership and durable reliability improvements.
-- [ ] Ambiguous decisions, reversibility, stakeholder communication.
-- [ ] Behavioral stories with measurable business and engineering outcomes.
+- Technical strategy and multi-quarter roadmaps.
+- Cross-team influence without authority.
+- Mentoring, delegation, and raising engineering standards.
+- Incident leadership and durable reliability improvements.
+- Ambiguous decisions, reversibility, stakeholder communication.
+- Behavioral stories with measurable business and engineering outcomes.
 
 ## Interview execution tracks
 
-- [ ] Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover all fifteen prompts.
-- [ ] Complete the [mobile system design cases](18-mobile-system-design/README.md), including the [API contracts and sequence diagrams](18-mobile-system-design/contracts-and-sequences.md), and defend state, consistency, and recovery choices.
-- [ ] Complete the timed [Android machine-coding exercises](17-coding-practice/android-machine-coding.md) without relying on the reference app.
-- [ ] Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
-- [ ] Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
-- [ ] Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md), execute its JVM and Compose instrumentation/accessibility tests, and capture the cold-start Macrobenchmark on a documented device.
-- [ ] Run the [offline-first sync lab](labs/03-offline-first-sync/RUNNABLE-LAB.md) and its [Android Room + WorkManager adapter](labs/03-offline-first-sync/android-room/README.md); explain the remote idempotency contract, account isolation, retry budget, and conflict policy.
-- [ ] Run the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/RUNNABLE-LAB.md), inspect TestKit functional tests and configuration-cache reuse, and extend the supported version matrix.
-- [ ] Run the [KMP boundary lab](labs/05-kmp-boundary/RUNNABLE-LAB.md): JVM/Android API checks, Swift consumer import, iOS simulator framework link, and review the API snapshot before changing public signatures.
-- [ ] Run the [real-time messaging reducer lab](labs/06-realtime-messaging/README.md), then extend it with durable local history, reconnect catch-up, and a Compose UI.
-- [ ] Complete the [recorded five-session Senior/Staff mock loop](interview-rounds/05-recorded-staff-mobile-loop/README.md), store recordings/transcripts privately, and score/re-record weak segments.
+Treat each item as an exercise to complete and repeat—not as evidence that reading the linked material alone makes the skill interview-ready.
+
+- Solve the [Kotlin coding bank](17-coding-practice/README.md) under time limits; reference solutions cover all fifteen prompts.
+- Complete the [mobile system design cases](18-mobile-system-design/README.md), including the [API contracts and sequence diagrams](18-mobile-system-design/contracts-and-sequences.md), and defend state, consistency, and recovery choices.
+- Complete the timed [Android machine-coding exercises](17-coding-practice/android-machine-coding.md) without relying on the reference app.
+- Complete the [production debugging drills](19-production-debugging/README.md) using evidence-first incident reasoning.
+- Run the [coroutine ownership lab](labs/01-coroutine-ownership/RUNNABLE-LAB.md) and review its tests.
+- Run the [Compose offline-first feed app](labs/02-compose-state/RUNNABLE-APP.md), execute its JVM and Compose instrumentation/accessibility tests, and capture the cold-start Macrobenchmark on a documented device.
+- Run the [offline-first sync lab](labs/03-offline-first-sync/RUNNABLE-LAB.md) and its [Android Room + WorkManager adapter](labs/03-offline-first-sync/android-room/README.md); explain the remote idempotency contract, account isolation, retry budget, and conflict policy.
+- Run the [Gradle convention plugin lab](labs/04-gradle-convention-plugin/RUNNABLE-LAB.md), inspect TestKit functional tests and configuration-cache reuse, and extend the supported version matrix.
+- Run the [KMP boundary lab](labs/05-kmp-boundary/RUNNABLE-LAB.md): JVM/Android API checks, Swift consumer import, iOS simulator framework link, and review the API snapshot before changing public signatures.
+- Run the [real-time messaging reducer lab](labs/06-realtime-messaging/README.md), then extend it with durable local history, reconnect catch-up, and a Compose UI.
+- Complete the [recorded five-session Senior/Staff mock loop](interview-rounds/05-recorded-staff-mobile-loop/README.md), store recordings/transcripts privately, and score/re-record weak segments.

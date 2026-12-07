@@ -1,19 +1,19 @@
 # Progress Tracker
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Current phase status
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625433915) — passed.
+Latest current-main documentation link check before this Phase 1 update: [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528) — passed for commit e2ddc35fe213d699db69270d9203e935878bc9a2. A new check is expected for the Phase 1 commit.
 
 ## Repository status
 
 - Repository: `dev-vikas-soni/android-interview-mastry`
 - Working branch: `main`
 - Work is committed directly to `main`, as requested.
-- Preparation tracks: 16 core technical/leadership domains, coding practice, mobile system design, production debugging, mock rounds, and six hands-on labs.
+- Preparation tracks: 16 core technical/leadership domains, coding practice, mobile system design, production debugging, mock rounds, and seven hands-on labs.
 
 ## Executable engineering assets
 
@@ -21,7 +21,7 @@ Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-
 |---|---|---|
 | 01 — Coroutine ownership | Standalone Kotlin/JVM Gradle project; bounded concurrent fetch, order preservation, fail-fast structured concurrency, cancellation | Previously passed CI; see workflow history |
 | 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Original Android build/unit suite passed (run 47547059748). Latest app build/unit job passed (run 47550125581); the hardened emulator UI + benchmark attempt still failed in the device test step (run 47551270671). Treat device-level validation as outstanding |
-| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation workflow was still running at the documentation freeze (run 47551493874); Android adapter is not yet CI-verified |
+| 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation workflow (run 47551493874) failed before instrumentation began because the hosted emulator never became available; the Android adapter is not yet CI-verified |
 | 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed (run 47547290617) |
 | 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; Swift consumer smoke test and Kotlin binary API snapshots/check | JVM tests + API compatibility, Android target compile, iOS simulator framework link, and Swift consumer compile all passed in run 47551307612 |
 | 06 — Real-time messaging | Pure Kotlin reducer for optimistic send, ACK/echo race, duplicate suppression, server ordering, read receipts, typing and connection state | Reducer test suite passed (run 47550261495), including null server-ID edge case |
@@ -57,7 +57,7 @@ Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-
 - KMP full validation: [run 47551307612](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551307612) — JVM tests + binary API check, Android target compilation, iOS simulator framework link, and Swift consumer compile all succeeded.
 - SQLite offline-sync outbox tests: [run 47548156711](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47548156711) — success.
 - Real-time messaging reducer tests: [run 47550261495](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550261495) — success.
-- Room + WorkManager instrumentation: [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) — still running at the documentation freeze; no pass is claimed.\n- Markdown/local-reference checks passed for commit 7cb2fbd286198f138c6a756e90239855e2fd0b6f (run 47617656272). The workflow checks local references, not external URL availability. Newer documentation commits still need their own link-check result.
+- Room + WorkManager instrumentation: [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) — failed during emulator startup (emulator-5554 unavailable); instrumentation tests did not start, so this is an environment failure rather than a test assertion failure.\n- Markdown/local-reference checks passed for commit 7cb2fbd286198f138c6a756e90239855e2fd0b6f (run 47617656272). The workflow checks local references, not external URL availability. Newer documentation commits still need their own link-check result.
 
 ## Remaining gaps before claiming full production readiness
 
@@ -72,7 +72,7 @@ Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-
 - [ ] Verify external URLs separately; current CI checks local relative references only.
 - [ ] Complete recorded mock rounds and capture private scored reviews; templates and prompts do not themselves constitute completed practice.
 
-## Scope freeze\n\nThe current preparation build-out is documented and considered sufficient for this phase. No additional implementation or CI expansion is planned in this pass. The outstanding items below are transparently recorded as future practice/validation opportunities, not as claims that the repository is production-ready.\n\n## Quality standard
+## Phase-based improvement status\n\n- [x] Initial curriculum expansion and targeted chapter improvements.\n- [ ] Phase 1 — trust, consistency, and validation refresh (in progress as of 2026-12-07).\n- [ ] Phase 2 — Android platform depth.\n- [ ] Phase 3 — coding and machine-coding interview execution.\n- [ ] Phase 4 — system design and performance proof.\n- [ ] Phase 5 — interview simulation and evidence-based Staff stories.\n- [ ] Phase 6 — runnable GenAI engineering.\n\nPhase completion is based on the exit criteria in the project plan, not on the existence of documentation. See [VALIDATION.md](VALIDATION.md) for the evidence model.\n\n## Quality standard
 
 A lab is not complete merely because source files exist. CI evidence is scoped to the checks listed above. Device-level behavior, backend contracts, distribution, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
 

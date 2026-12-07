@@ -34,15 +34,14 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - [Mobile system design cases](18-mobile-system-design/README.md) — ride-hailing, food delivery, and e-commerce client architecture, state, consistency, failure recovery, and metrics.
 - [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
 - [Generative AI engineering](20-generative-ai/README.md) — framework-independent preparation for building, evaluating, securing, and operating GenAI systems.
-- [Hands-on labs](labs/README.md) — six runnable engineering labs. Android quality now includes Compose instrumentation/accessibility semantics tests and a cold-start Macrobenchmark; offline sync has a Room + WorkManager adapter; KMP has a Swift consumer/API compatibility path; and real-time messaging has a tested reducer core. Check CI before treating newly added work as validated.
+- [Hands-on labs](labs/README.md) — seven runnable engineering labs; see the [validation matrix](VALIDATION.md) for exact evidence and known limitations. Android quality now includes Compose instrumentation/accessibility semantics tests and a cold-start Macrobenchmark; offline sync has a Room + WorkManager adapter; KMP has a Swift consumer/API compatibility path; and real-time messaging has a tested reducer core. Check CI before treating newly added work as validated.
 - [Timed mock interview rounds](interview-rounds/README.md) — four technical/leadership rounds plus a recorded five-session Senior/Staff mobile mock loop with private recording templates and an evidence-based scorecard.
 - [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests.
 - Lab CI: [coroutine ownership](.github/workflows/coroutine-lab.yml), [Compose UI + Macrobenchmark](.github/workflows/offline-feed-android.yml), [SQLite offline sync](.github/workflows/offline-sync.yml), [Room + WorkManager](.github/workflows/offline-room-sync.yml), [Gradle convention plugin](.github/workflows/gradle-convention-plugin.yml), [KMP Swift/API validation](.github/workflows/kmp-boundary.yml), and [real-time messaging](.github/workflows/realtime-messaging.yml).
 
-## External question-source review
-
-
 ## How to use this repository
+
+Use [VALIDATION.md](VALIDATION.md) to distinguish documentation coverage from code compilation, JVM tests, Android instrumentation, iOS/Swift consumer checks, and device benchmarks. The [progress tracker](PROGRESS.md) records completed work and outstanding validation; the [roadmap](ROADMAP.md) is a learning sequence, not a completion checklist.
 
 1. Follow the [roadmap](ROADMAP.md) and [progress tracker](PROGRESS.md).
 2. Read each chapter for its mental model, implementation details, edge cases, and trade-offs.
@@ -53,7 +52,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 ## What each main chapter should teach
 
-A full chapter should explain the idea in plain English, show how it works, include a practical Kotlin or Android example, explain the pros and cons, cover common bugs, show how to test it, and give you a clear way to explain it in an interview. Topic pages and resource lists are shorter because they help you find the right chapter.
+A full chapter should explain the idea in plain English, show how it works, include a practical Kotlin or Android example, explain the pros and cons, cover common bugs, show how to test it, and give you a clear way to explain it in an interview. Examples must state whether they are illustrative or compiled/tested; see the validation contract. Topic pages and resource lists are shorter because they help you find the right chapter.
 
 ## Writing style
 

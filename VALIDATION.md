@@ -1,0 +1,71 @@
+# Validation contract and evidence matrix
+
+Last reviewed: 2026-12-07  
+Branch policy: changes are made directly on main.
+
+This file separates **content coverage** from **executable evidence**. A chapter containing Kotlin does not mean that snippet was compiled. A lab having a Gradle project does not mean every task or target has passed. A green workflow proves only the commands and environment that workflow actually exercised.
+
+## Evidence levels
+
+| Level | Meaning | What it does not prove |
+|---|---|---|
+| D0 — Documentation | Explanations, diagrams, prompts, and code excerpts exist | Compilation, runtime behavior, or correctness of every claim |
+| D1 — Static review | Source/docs inspected; syntax, contracts, and obvious consistency issues reviewed | Compiler acceptance or runtime behavior |
+| D2 — JVM/host tests | The stated JVM/host Gradle tasks compiled and tests passed | Android device behavior, iOS integration, backend contracts |
+| D3 — Platform compile | A named Android/iOS target or published artifact compiled | UI behavior, device compatibility, or semantic API correctness |
+| D4 — Instrumentation/device | Tests ran on a booted emulator or physical device | Full accessibility, real-world fleet behavior, or production SLOs |
+| D5 — Benchmark/production evidence | A named benchmark/trace/production measurement was collected with environment and baseline | Universal performance guarantees |
+
+Always state the exact task, target, run, and commit. “CI passed” without its scope is insufficient.
+
+## Lab matrix
+
+| Lab | Automated command / workflow scope | Evidence boundary |
+|---|---|---|
+| 01 — Coroutine ownership | gradle test --no-daemon; [workflow](.github/workflows/coroutine-lab.yml) | Kotlin/JVM tests only |
+| 02 — Compose offline-first feed | :app:testDebugUnitTest :app:assembleDebug; device job runs :app:connectedDebugAndroidTest :benchmark:connectedCheck; [workflow](.github/workflows/offline-feed-android.yml) | Build/unit tests are separate from emulator UI/accessibility semantics and Macrobenchmark; emulator boot is a prerequisite |
+| 03 — SQLite offline sync | gradle test --no-daemon; [workflow](.github/workflows/offline-sync.yml) | JVM/SQLite model only |
+| 03A — Room + WorkManager adapter | :app:connectedDebugAndroidTest; [workflow](.github/workflows/offline-room-sync.yml) | Android instrumentation on emulator; not backend idempotency or production account policy |
+| 04 — Gradle convention plugin | TestKit tests and sample-library tests; [workflow](.github/workflows/gradle-convention-plugin.yml) | Tested Gradle/plugin fixture and sample only |
+| 05 — KMP boundary | JVM tests/API check, Android target compile, iOS simulator framework link and Swift consumer compile; [workflow](.github/workflows/kmp-boundary.yml) | Target/consumer smoke checks; not XCFramework distribution or full Swift app integration |
+| 06 — Real-time messaging | gradle test --no-daemon; [workflow](.github/workflows/realtime-messaging.yml) | Pure Kotlin reducer tests; no socket, database, Android UI, or backend |
+| 07 — Coding practice | gradle test --no-daemon; [workflow](.github/workflows/coding-practice.yml) | Compiled Kotlin/JVM fixtures for solutions 01–15 and their checked tests; not Android or distributed-system validation |
+
+## Known validation history at Phase 1 start
+
+The following runs are historical evidence, not a claim that they ran against the current Phase 1 commit:
+
+- Compose app build/unit job passed in [run 47551270671](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551270671). Its device job failed before tests because the hosted emulator did not boot (emulator-5554 was unavailable).
+- Room + WorkManager instrumentation [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) failed at emulator startup; the instrumentation task did not execute.
+- Coroutine ownership, Gradle convention plugin, KMP boundary, SQLite offline sync, messaging reducer, and coding-practice fixture have recorded successful runs in [PROGRESS.md](PROGRESS.md). These are scoped to their listed commands and historical commits.
+- The current main revision before the Phase 1 documentation update was e2ddc35fe213d699db69270d9203e935878bc9a2; its Markdown/local-reference workflow passed in [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528).
+
+## Chapter and code-example contract
+
+For each substantial chapter:
+
+1. Label snippets as **illustrative**, **compile-checked**, or **test-checked**.
+2. If checked, name the module, toolchain/version, command, and CI run/commit.
+3. Keep snippets that depend on Android, Compose, Swift, backend, or generated APIs explicit about required context.
+4. Never infer a runnable sample from a fenced code block.
+5. Treat benchmark claims as device/configuration-specific; record warm/cold state, iterations, device/API, and measurement method.
+6. Identify version-sensitive platform behavior and link normative official documentation where practical.
+
+## Current known limitations
+
+- Compose emulator UI/accessibility tests and Macrobenchmark need a successful device run; the previous hosted emulator did not boot.
+- Room instrumentation needs a successful emulator run; the previous hosted emulator did not boot.
+- Compose semantics assertions are not a full TalkBack/manual accessibility audit.
+- Room tests do not establish backend idempotency, account deletion policy, or production WorkManager behavior under all constraints.
+- KMP smoke tests do not establish signed XCFramework publication, distribution, or full Swift app compatibility.
+- Documentation-only chapters and uncompiled snippets remain D0/D1 unless a specific fixture validates them.
+- Markdown link CI checks relative Markdown/image references; it does not verify external links or technical accuracy.
+
+## Phase 1 exit criteria
+
+- [ ] Root README, roadmap, progress tracker, and lab index agree on repository structure and lab count.
+- [ ] Historical workflow states are accurate; no running status is left for completed/failed runs.
+- [ ] All seven lab workflows have been triggered against the same current-main revision.
+- [ ] Any code/test failure is fixed or documented with a reproducible cause; environment failures are clearly separated.
+- [ ] Markdown/local-reference check passes on the final Phase 1 commit.
+- [ ] Validation claims throughout the lab entry points link back to this contract.
