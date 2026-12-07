@@ -172,5 +172,6 @@ WorkManager TestDriver is useful for deterministic worker constraints and retry 
 - [Foreground-service behavior changes](https://developer.android.com/develop/background-work/services/fgs/changes)
 - [Foreground-service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
 - [Foreground-service timeout behavior](https://developer.android.com/develop/background-work/services/fgs/timeout)
+- [Service API reference — onTimeout(startId, fgsType)](https://developer.android.com/reference/android/app/Service#onTimeout(int,int))
 - [Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-all)
 - [Schedule alarms](https://developer.android.com/develop/background-work/services/alarms)
