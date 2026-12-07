@@ -44,6 +44,25 @@ class NotesDaoTest {
         dao.renameOffline("acct-a", "n", "v3", 2)
         dao.markConflict("acct-a", first.idempotencyKey, "n", "server", 9)
         assertEquals(0, dao.pendingMutations("acct-a").size)
+
+        dao.resolveConflictUseServer("acct-a", "n")
+        assertEquals("server", dao.note("acct-a", "n")?.title)
+        assertEquals(9L, dao.note("acct-a", "n")?.revision)
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+    }
+    @Test fun keepingLocalConflictRebasesLatestValueOnServerRevision() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "v1", 1, "SYNCED"))
+        val first = dao.renameOffline("acct-a", "n", "v2", 1)
+        dao.renameOffline("acct-a", "n", "latest local", 2)
+        dao.markConflict("acct-a", first.idempotencyKey, "n", "server", 40)
+
+        val rebased = dao.resolveConflictKeepLocal("acct-a", "n", 50)
+
+        assertEquals("latest local", dao.note("acct-a", "n")?.title)
+        assertEquals(41L, dao.note("acct-a", "n")?.revision)
+        assertEquals(41L, rebased.revision)
+        assertEquals(1, dao.pendingMutations("acct-a").size)
+        assertNotEquals(first.idempotencyKey, rebased.idempotencyKey)
     }
     @Test fun deletingAnAccountRemovesOnlyItsNotesAndOutbox() = runBlocking {
         dao.insertNote(NoteEntity("acct-a", "same-id", "A", 1, "SYNCED"))
