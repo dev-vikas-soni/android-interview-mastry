@@ -280,3 +280,36 @@ When behavior should be layered around an implementation without creating a subc
 | UI needs current observable state | StateFlow/observable state | Is latest-state replay correct, or is a durable event log needed? |
 
 **Senior signal:** explain the force that makes the pattern useful, the simplest alternative, the cost it introduces, and the test that proves the boundary is doing real work.
+## 17. Pattern correctness: preserve the underlying contract
+
+A pattern is not correct merely because its class diagram matches a textbook. Wrappers, decorators, adapters and proxies must preserve cancellation, exception behavior, thread-safety, ordering and resource ownership unless the contract explicitly changes.
+
+A retry decorator around a suspend API must rethrow CancellationException immediately, retry only classified transient failures, use bounded attempts and backoff with jitter, avoid retrying non-idempotent operations unless protected by idempotency, avoid holding locks across suspension, and expose the final failure meaningfully.
+
+A cache decorator must define invalidation, account scope, freshness and whether stale data can be returned. A logging decorator must redact secrets and avoid consuming one-shot request/response bodies.
+
+## 18. Dependency injection scope is lifecycle policy
+
+Singleton is not synonymous with a safe global object. A singleton repository may accidentally retain an Activity, user-specific mutable state or a stale token. Choose scopes based on ownership: application scope for process-wide infrastructure safe across accounts; session/account scope for authenticated capabilities; ViewModel scope for screen state; and operation scope for transaction-specific dependencies.
+
+When the active account changes, account-scoped objects and caches must be invalidated or replaced. Do not let a long-lived singleton capture a token once at construction if credentials rotate.
+
+## 19. Pattern exercise: retry and cache composition
+
+Given a remote repository, decide whether the desired composition is:
+
+~~~text
+UI -> repository -> cache policy -> retry policy -> HTTP client
+~~~
+
+or another order. The order changes semantics: caching a transient failure is not the same as retrying before caching a successful response. Draw request and response paths, specify which failures are cached, and test cancellation and invalidation. There is no universally correct decorator order; it follows the data contract.
+
+## 20. Pattern review checklist
+
+For every pattern, answer:
+1. Which concrete problem does it solve?
+2. What is the simplest alternative?
+3. What new state, indirection or lifecycle does it introduce?
+4. Which contract must it preserve?
+5. How will it be tested and observed?
+6. What evidence would make you remove it?
