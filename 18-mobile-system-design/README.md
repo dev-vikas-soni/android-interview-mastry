@@ -29,3 +29,7 @@ The existing case material also covers ride-hailing, food delivery and e-commerc
 A strong answer states assumptions, calculates a rough workload, handles p95/p99 latency, identifies retry storms and partial success, and defines what users see during an outage. It also explains migration and compatibility for old app versions.
 
 Do not present practice numbers as real traffic. Do not claim an operation succeeded before the authoritative system confirms it. Include observability and a rollback plan.
+## Additional end-to-end product designs
+1. [Chat and realtime messaging](01-chat-and-realtime-messaging.md) — durable sends, deduplication, reconnect cursors, ordering, and delivery semantics.
+2. [Offline-first commerce](02-offline-first-commerce.md) — catalog freshness, cart merge, authoritative checkout, and payment reconciliation.
+3. [Location-aware delivery](03-location-aware-delivery.md) — location permissions, sampling, battery, sequence-based upload, and privacy.
