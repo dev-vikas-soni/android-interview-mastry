@@ -39,7 +39,6 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 ## External question-source review
 
-- [AB nay article review and topic map](research/AB-NAY-ARTICLE-REVIEW.md) — tracks discovered articles, maps their topics to our syllabus, and records remaining review work. Articles are used as question/topic discovery sources; explanations are independently written and checked.
 
 ## How to use this repository
 
