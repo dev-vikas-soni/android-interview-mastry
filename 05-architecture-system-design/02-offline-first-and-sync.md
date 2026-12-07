@@ -100,3 +100,44 @@ Implement a Room-backed outbox and WorkManager dispatcher. Simulate offline edit
 - [Build an offline-first app](https://developer.android.com/topic/architecture/data-layer/offline-first)
 - [Android data layer](https://developer.android.com/topic/architecture/data-layer)
 - [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
+## 12. A concrete outbox record and dispatcher contract
+
+A durable outbox record needs enough information to resume safely after process death and app upgrade. A representative schema:
+
+~~~kotlin
+data class OutboxOperation(
+    val operationId: String,
+    val accountId: String,
+    val aggregateId: String,
+    val sequence: Long,
+    val schemaVersion: Int,
+    val payload: ByteArray,
+    val state: OutboxState,
+    val attemptCount: Int,
+    val nextAttemptAtEpochMillis: Long,
+)
+~~~
+
+This is not a universal schema: payload encryption, retention, indexing, format and migration policy depend on the threat model and product. Never persist an access token inside the operation. Resolve credentials at execution time only after verifying the operation's account owner.
+
+A dispatcher should claim a bounded batch transactionally, but must not hold the database transaction open during network I/O. If multiple workers can run, use a lease/claim token with expiry or an equivalent atomic claim protocol. After a crash, an expired claim becomes eligible again with the same operation ID. Server idempotency handles the ambiguous case where the server committed but the client did not record acknowledgement.
+
+## 13. Ordering, dependencies and poison operations
+
+Ordering is usually per aggregate, not global. CreateOrder must precede UpdateOrderAddress, while an unrelated profile update can proceed independently. Persist dependency or sequence metadata and prevent later operations from bypassing an unresolved predecessor when the domain requires ordering.
+
+A permanently invalid operation must not retry forever and block its aggregate. Move it to a terminal rejected/conflict state, preserve enough diagnostic metadata for support, and provide a user recovery path. Define whether later dependent operations are cancelled, held, or rebased.
+
+## 14. Sync protocol review checklist
+
+Test these sequences, not just individual API calls:
+1. Local transaction commits, process dies before work is enqueued.
+2. Worker sends request, server commits, response is lost.
+3. Worker receives response, process dies before local acknowledgement.
+4. Two devices edit the same version concurrently.
+5. User signs out and another account signs in before retry.
+6. App upgrades while old-schema operations remain pending.
+7. A deletion arrives before an older page response.
+8. A poison operation blocks later work for the same aggregate.
+
+The first case is why durable outbox scanning/re-enqueue is needed: database commit and WorkManager enqueue are not one atomic transaction. On startup or scheduled maintenance, reconcile pending outbox records with scheduled work rather than assuming enqueue always succeeded.
