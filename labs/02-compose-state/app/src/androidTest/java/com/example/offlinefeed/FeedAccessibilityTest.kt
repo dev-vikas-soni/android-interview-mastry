@@ -20,7 +20,7 @@ class FeedAccessibilityTest {
 
     @Test fun visibleClickTargetsExposeReadableTextOrDescription() {
         compose.waitForIdle()
-        val clickable = compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes()
+        val clickable = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
         assertTrue("Expected at least one interactive control", clickable.isNotEmpty())
         clickable.forEach { node ->
             val hasText = node.config.contains(SemanticsProperties.Text) && node.config[SemanticsProperties.Text].isNotEmpty()
