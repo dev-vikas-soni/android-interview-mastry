@@ -54,6 +54,20 @@ class NotesSyncSchedulerTest {
         })
     }
 
+    @Test fun cancellingOneAccountQueueLeavesOtherAccountsQueued() {
+        NotesSyncScheduler.enqueueDrain(context, "account-a")
+        NotesSyncScheduler.enqueueDrain(context, "account-b")
+
+        NotesSyncScheduler.cancelDrain(context, "account-a").result.get(5, TimeUnit.SECONDS)
+
+        val infos = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
+            .get(5, TimeUnit.SECONDS)
+        val byAccount = infos.associateBy {
+            it.inputData.getString(NotesSyncWorker.KEY_ACCOUNT_ID)
+        }
+        assertEquals(WorkInfo.State.CANCELLED, byAccount["account-a"]?.state)
+        assertEquals(WorkInfo.State.ENQUEUED, byAccount["account-b"]?.state)
+    }
     @Test fun testDriverReleasesNetworkConstrainedWorkerAndObservesRetry() {
         NotesSyncScheduler.enqueueDrain(context, "account-a")
         val info = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
