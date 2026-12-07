@@ -458,3 +458,13 @@ Phase 2 is therefore active, not complete. The documentation is broad; implement
 - Earlier Compose emulator run [47817466835](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47817466835) exposed two test-fixture defects: the interop Activity was registered in the test APK rather than the target debug app, and the manifest assertion counted exported AndroidX tooling components. Both were corrected in subsequent commits; the newer run is the required confirmation.
 
 **Phase 2 remains in progress until the latest Compose and Room device jobs reach terminal success.** Manual TalkBack/accessibility review, a real backend idempotency suite, and host-specific session revocation/retention decisions remain explicit production integration gates; they are not silently marked complete by the sample lab.
+
+
+### Latest Phase 2 validation attempt
+
+- Room schema export is now configured through KSP at `app/schemas/`; the Room workflow uploads generated snapshots as the `room-schema-snapshots` artifact so reviewers can inspect schema changes. [Run 47818430451](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818430451) includes the schema-export configuration and artifact step and was in progress when checked.
+- The Room run after adding the conflict dialog and associated source changes is [run 47818237448](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818237448); the instrumentation step was still running when checked.
+- Compose's latest Android 15 device validation is [run 47818116875](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818116875). Build/unit tests passed; the device UI/accessibility and Macrobenchmark job was still running when checked.
+- A further Compose workflow [run 47818021602](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818021602) was triggered after moving the test Activity into the debug app source set; its terminal result must not be confused with the earlier failing test-host setup.
+
+Do not mark Phase 2 complete until the latest device jobs are terminal and any failures are fixed and rerun. The generated Room schema artifact should be reviewed and committed as a versioned snapshot before treating schema evolution as a durable release gate.
