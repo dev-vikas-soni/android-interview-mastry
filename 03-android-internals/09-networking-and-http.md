@@ -48,9 +48,7 @@ Timeouts are illustrative, not universal recommendations. Connect, read, write a
 A screen read can be owned by a ViewModel scope. A durable upload must be owned by persisted work, not a transient screen scope.
 
 ~~~kotlin
-suspend fun loadProfile(): Profile = withContext(Dispatchers.IO) {
-    api.getProfile()
-}
+suspend fun loadProfile(): Profile = api.getProfile()
 ~~~
 
 A Retrofit/OkHttp suspend adapter performs its network work without requiring the caller to wrap it in Dispatchers.IO; use IO for genuinely blocking APIs. The example assumes a suspend client that correctly propagates cancellation. A manual callback bridge must cancel the underlying Call and complete at most once. Cancellation stops the caller's interest or aborts transport where possible; it does not prove a remote write rolled back.
