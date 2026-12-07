@@ -107,3 +107,8 @@ When a thread is blocked, inspect both the waiting thread and the lock owner. A 
 - [Views and Compose interoperability](08-views-compose-interoperability.md) — measurement, composition disposal, nested scroll and insets.
 - [Storage engineering](10-storage-room-files-and-backup.md) — Room transactions, migrations, DataStore and atomic file publication.
 - [Startup and components](12-startup-components-and-app-initialization.md) — first-frame critical path and performance measurement.
+
+
+## Related platform-depth chapters
+
+[Views and Compose interoperability](08-views-compose-interoperability.md) covers measurement and nested scrolling across UI toolkits; [startup and initialization](12-startup-components-and-app-initialization.md) covers first-frame critical-path measurement; [storage engineering](10-storage-room-files-and-backup.md) covers database and file I/O ownership.
