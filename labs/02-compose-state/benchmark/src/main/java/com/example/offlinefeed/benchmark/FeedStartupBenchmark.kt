@@ -13,11 +13,17 @@ import org.junit.runner.RunWith
 class FeedStartupBenchmark {
     @get:Rule val benchmarkRule = MacrobenchmarkRule()
 
-    @Test fun coldStartup() = benchmarkRule.measureRepeated(
+    @Test fun coldStartup() = measureStartup(StartupMode.COLD)
+
+    @Test fun warmStartup() = measureStartup(StartupMode.WARM)
+
+    @Test fun hotStartup() = measureStartup(StartupMode.HOT)
+
+    private fun measureStartup(mode: StartupMode) = benchmarkRule.measureRepeated(
         packageName = "com.example.offlinefeed",
         metrics = listOf(StartupTimingMetric()),
         compilationMode = CompilationMode.Partial(),
-        startupMode = StartupMode.COLD,
+        startupMode = mode,
         iterations = 10,
         setupBlock = { pressHome() },
     ) {
