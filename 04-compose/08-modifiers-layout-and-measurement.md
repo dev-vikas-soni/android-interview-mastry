@@ -54,7 +54,7 @@ fun HeaderBody(
 }
 ~~~
 
-Imports: Compose foundation layout Layout, ui Modifier, ui.unit Dp, and ui.unit.roundToPx. This example assumes maxHeight is bounded.
+Imports: androidx.compose.ui.layout.Layout, androidx.compose.ui.Modifier, androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.dp, and androidx.compose.ui.unit.roundToPx. This example assumes maxHeight is bounded.
 
 ## SubcomposeLayout
 
