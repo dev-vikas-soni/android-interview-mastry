@@ -8,44 +8,147 @@
         "tableName": "notes",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountId` TEXT NOT NULL, `id` TEXT NOT NULL, `title` TEXT NOT NULL, `revision` INTEGER NOT NULL, `syncState` TEXT NOT NULL, `lastEditedAtMillis` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`accountId`, `id`))",
         "fields": [
-          {"fieldPath": "accountId", "columnName": "accountId", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "id", "columnName": "id", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "title", "columnName": "title", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "revision", "columnName": "revision", "affinity": "INTEGER", "notNull": true},
-          {"fieldPath": "syncState", "columnName": "syncState", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "lastEditedAtMillis", "columnName": "lastEditedAtMillis", "affinity": "INTEGER", "notNull": true, "defaultValue": "0"}
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncState",
+            "columnName": "syncState",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastEditedAtMillis",
+            "columnName": "lastEditedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
         ],
-        "primaryKey": {"autoGenerate": false, "columnNames": ["accountId", "id"]}
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "accountId",
+            "id"
+          ]
+        }
       },
       {
         "tableName": "outbox",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountId` TEXT NOT NULL, `idempotencyKey` TEXT NOT NULL, `noteId` TEXT NOT NULL, `title` TEXT NOT NULL, `revision` INTEGER NOT NULL, `createdAtMillis` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `status` TEXT NOT NULL, `serverTitle` TEXT, `serverRevision` INTEGER, `lastError` TEXT, PRIMARY KEY(`accountId`, `idempotencyKey`))",
         "fields": [
-          {"fieldPath": "accountId", "columnName": "accountId", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "idempotencyKey", "columnName": "idempotencyKey", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "noteId", "columnName": "noteId", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "title", "columnName": "title", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "revision", "columnName": "revision", "affinity": "INTEGER", "notNull": true},
-          {"fieldPath": "createdAtMillis", "columnName": "createdAtMillis", "affinity": "INTEGER", "notNull": true},
-          {"fieldPath": "attempts", "columnName": "attempts", "affinity": "INTEGER", "notNull": true},
-          {"fieldPath": "status", "columnName": "status", "affinity": "TEXT", "notNull": true},
-          {"fieldPath": "serverTitle", "columnName": "serverTitle", "affinity": "TEXT"},
-          {"fieldPath": "serverRevision", "columnName": "serverRevision", "affinity": "INTEGER"},
-          {"fieldPath": "lastError", "columnName": "lastError", "affinity": "TEXT"}
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idempotencyKey",
+            "columnName": "idempotencyKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noteId",
+            "columnName": "noteId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtMillis",
+            "columnName": "createdAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attempts",
+            "columnName": "attempts",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverTitle",
+            "columnName": "serverTitle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "serverRevision",
+            "columnName": "serverRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastError",
+            "columnName": "lastError",
+            "affinity": "TEXT"
+          }
         ],
-        "primaryKey": {"autoGenerate": false, "columnNames": ["accountId", "idempotencyKey"]},
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "accountId",
+            "idempotencyKey"
+          ]
+        },
         "indices": [
           {
             "name": "index_outbox_accountId_noteId_revision",
             "unique": true,
-            "columnNames": ["accountId", "noteId", "revision"],
+            "columnNames": [
+              "accountId",
+              "noteId",
+              "revision"
+            ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_outbox_accountId_noteId_revision` ON `${TABLE_NAME}` (`accountId`, `noteId`, `revision`)"
           },
           {
             "name": "index_outbox_accountId_status_createdAtMillis",
             "unique": false,
-            "columnNames": ["accountId", "status", "createdAtMillis"],
+            "columnNames": [
+              "accountId",
+              "status",
+              "createdAtMillis"
+            ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_accountId_status_createdAtMillis` ON `${TABLE_NAME}` (`accountId`, `status`, `createdAtMillis`)"
           }
