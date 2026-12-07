@@ -94,3 +94,79 @@ A strong Staff answer covers budgets, dependency ownership, benchmark methodolog
 - [Baseline Profiles](https://developer.android.com/topic/performance/baselineprofiles/overview)
 - [Processes and app lifecycle](https://developer.android.com/guide/components/activities/process-lifecycle)
 - [Broadcasts](https://developer.android.com/develop/background-work/background-tasks/broadcasts)
+
+
+## 10. Benchmark design that survives review
+
+A useful startup benchmark is a controlled experiment, not a single elapsed-time number.
+
+| Dimension | Control / report |
+|---|---|
+| Start mode | Cold, warm and hot are separate test cases; state exactly how the process/task is reset |
+| Compilation | Record compilation mode; compare baseline-profile and non-profiled behavior deliberately |
+| Build | Use a non-debuggable, minified/release-like target with the same assets and startup graph as production |
+| Device | Pin model, API, ABI, refresh rate and OS image; emulator results are directional, not a physical-device SLO |
+| Environment | Record battery/thermal state, background load, network mode and test iteration |
+| Data | Reset or seed the same local data; do not let cache warming differ between variants |
+| Metric | Report distributions and outliers, not only the best run or arithmetic mean |
+
+Macrobenchmark's `StartupTimingMetric` reports time to initial display and, when the app reports it, time to fully drawn. Call `Activity.reportFullyDrawn()` only when the screen is actually usable according to a documented product definition; calling it early makes the metric misleading. A splash screen being visible is not equivalent to content being ready.
+
+A minimal benchmark shape (adapt package names and target variant):
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class StartupBenchmark {
+    @get:Rule
+    val benchmarkRule = MacrobenchmarkRule()
+
+    @Test
+    fun coldStartup() = benchmarkRule.measureRepeated(
+        packageName = "com.example.app",
+        metrics = listOf(StartupTimingMetric()),
+        iterations = 10,
+        startupMode = StartupMode.COLD,
+        compilationMode = CompilationMode.None(),
+        setupBlock = {
+            pressHome()
+        },
+    ) {
+        startActivityAndWait()
+    }
+}
+```
+
+This example is a measurement skeleton, not a universal benchmark configuration. For a production gate, add warm/hot cases, a deliberate compilation mode, stable data setup, and a benchmark target that matches the shipped release behavior. Keep emulator and physical-device baselines separate.
+
+### Interpreting the trace
+
+- A long interval before Activity creation can implicate process start, class loading, provider initialization or Application work.
+- A fast Activity creation followed by a late first frame points toward main-thread work, layout/compose, synchronous I/O, lock contention or rendering.
+- A good initial display but poor fully-drawn time often means the app displayed a shell quickly while blocking useful content on data, image decode or deferred initialization.
+- Compare trace slices and critical-path dependencies before moving work between dispatchers. Background work can still contend for CPU, storage, Binder and locks.
+
+Use `am start -W` for a quick local smoke measurement and logcat/Perfetto for diagnosis, but do not treat one shell measurement as a statistically controlled release benchmark.
+
+## 11. Baseline Profiles: what they can and cannot prove
+
+A Baseline Profile helps ART precompile selected hot code paths so first-run execution is closer to steady-state. It does not remove work, reduce network latency, fix disk I/O, avoid lock contention, or guarantee a particular startup improvement on every device.
+
+Review the complete chain:
+1. The profile-generation journey covers the real critical path, including navigation to the screen users care about.
+2. The profile is generated from a representative non-debuggable build and checked into or published with the intended artifact.
+3. The app consumes the profile through the supported build/plugin setup.
+4. Benchmarks compare the same APK, data, device and compilation state.
+5. Release telemetry checks that improvements persist across device/API cohorts.
+
+Do not claim a Baseline Profile is active merely because a profile file exists in the repository. Verify packaging and installation/compilation behavior for the actual release artifact.
+
+## 12. Startup governance for multi-team apps
+
+Set budgets by user-visible milestones (initial display and usable content), then allocate the critical path across the app shell and SDK/feature owners. Each initializer should declare:
+- Why it must run before first frame or first use.
+- Its synchronous dependencies and process scope.
+- Whether it performs disk, network, Binder or PackageManager work.
+- Its cold-start cost and owner.
+- How failure, consent denial and deferred execution are handled.
+
+A central initializer registry is not a substitute for dependency ownership. Prefer lazy, idempotent initialization with an explicit readiness contract over hidden ordering assumptions. Add a regression gate when an SDK or feature adds a provider, startup initializer or manifest entry.
