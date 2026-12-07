@@ -77,6 +77,14 @@ Do not remove the provider without understanding the SDK contract.
 
 “I measure cold, warm and hot starts separately and trace the critical path. I audit ContentProvider/App Startup initializers, Application process scope, class loading, synchronous I/O, Binder and first-frame dependencies. I defer optional work safely, preserve deterministic required initialization, and validate with Macrobenchmark plus Perfetto on a controlled device/build.”
 
+## Staff-level follow-ups
+
+- How do you set a startup budget across SDKs and feature teams without making initialization order fragile?
+- How do you govern lazy initialization while preserving consent, event ordering and first-screen correctness?
+- How do you distinguish a genuine regression from device/thermal/compilation noise in a release gate?
+
+A strong Staff answer covers budgets, dependency ownership, benchmark methodology, regression attribution and rollout gates.
+
 ## Official references
 
 - [App startup time](https://developer.android.com/topic/performance/vitals/launch-time)
