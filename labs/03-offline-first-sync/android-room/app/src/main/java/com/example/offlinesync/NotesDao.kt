@@ -77,12 +77,12 @@ abstract class NotesDao {
         noteId: String,
         nowMillis: Long,
     ): OutboxEntity {
-        val conflict = conflictMutation(account, note) ?: error("No conflict for $note")
+        val conflict = conflictMutation(account, noteId) ?: error("No conflict for $noteId")
         val serverRevision = conflict.serverRevision ?: error("Conflict has no server revision")
         val local = note(account, noteId) ?: error("Note not found: $noteId")
         val rebasedRevision = serverRevision + 1
-        deleteOutboxForNote(account, note)
-        setNoteSnapshot(account, note, local.title, rebasedRevision, "PENDING")
+        deleteOutboxForNote(account, noteId)
+        setNoteSnapshot(account, noteId, local.title, rebasedRevision, "PENDING")
         return OutboxEntity(
             accountId = account,
             idempotencyKey = java.util.UUID.randomUUID().toString(),
