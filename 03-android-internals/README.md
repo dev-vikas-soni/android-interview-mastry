@@ -36,4 +36,4 @@ Read the chapters in order, then use the investigation lab as a capstone. Keep t
 
 For every answer, state the product contract, owner/lifetime, evidence, failure semantics, fix invariant and regression test. Avoid unsupported claims such as "onDestroy always runs", "WorkManager runs immediately", "a foreground service keeps the process alive", or "moving code to IO makes it thread-safe".
 
-**Validation note:** the chapters contain explanatory excerpts and exercises, not a unified Gradle project. Chapters 08–13 are D0/D1 documentation with illustrative snippets; they have not been compiled as a unified app. No Android builds, device tests, Macrobenchmarks, Perfetto captures or WorkManager integration tests were run as part of this documentation pass.
+**Validation note:** the chapters contain explanatory excerpts and exercises, not a unified Gradle project. Chapters 08–15 are D0/D1 documentation with illustrative snippets; they have not been compiled as a unified app. No Android builds, device tests, Macrobenchmarks, Perfetto captures or WorkManager integration tests were run as part of this documentation pass.
