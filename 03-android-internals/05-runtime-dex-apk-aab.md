@@ -250,3 +250,8 @@ A successful debug install does not validate Play-generated splits, release shri
 
 - [Startup and app initialization](12-startup-components-and-app-initialization.md) — ContentProvider/App Startup and Baseline Profiles.
 - [Platform compatibility/testing matrix](13-platform-compatibility-and-testing-matrix.md) — minified release, split installation and upgrade coverage.
+
+
+## Related platform-depth chapters
+
+[Platform compatibility and testing](13-platform-compatibility-and-testing-matrix.md) covers ABI/device/target-SDK validation; [startup and initialization](12-startup-components-and-app-initialization.md) connects packaging and Baseline Profiles to first-frame performance.
