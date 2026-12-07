@@ -28,7 +28,7 @@ LazyColumn {
 }
 ~~~
 
-Imports: foundation.lazy.LazyColumn and foundation.lazy.items. The Message model must provide a stable unique id and a content kind. Keys preserve logical item identity through insertion, deletion, and reorder; contentType helps reuse compatible item compositions. Index keys are incorrect when items can move and row-local remembered state matters.
+Imports: androidx.compose.foundation.lazy.LazyColumn and androidx.compose.foundation.lazy.items. The Message model must provide a stable unique id and a content kind. Keys preserve logical item identity through insertion, deletion, and reorder; contentType helps reuse compatible item compositions. Index keys are incorrect when items can move and row-local remembered state matters.
 
 ## 4. Defer reads to the phase that needs them
 
