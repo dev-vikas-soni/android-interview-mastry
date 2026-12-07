@@ -157,3 +157,14 @@ The Macrobenchmark test execution proves the benchmark harness can build, instal
 ## Phase 2 documentation validation boundary
 
 [Android 12–16 background execution platform matrix](03-android-internals/15-background-execution-android-12-to-16.md) and the updated background-work chapter are D0/D1. The JobScheduler UIDT example is illustrative and has not been compiled in a dedicated Android fixture. The official references are linked in the chapter; verify service type, target-SDK, permissions and policy for the app's exact release configuration.
+
+
+## Phase 2 technical-source review
+
+The Android platform chapters now cross-link current official guidance for:
+- Android 12–16 background execution, foreground-service types/timeouts, UIDT jobs and exact alarms.
+- Android 12 exported-component and PendingIntent mutability changes.
+- Android 14 dynamic receiver export flags, implicit Intent restrictions and selected-photo access.
+- Android 13 notification permission and granular media permissions.
+
+The documentation updates are D0/D1. External links are normative references, not proof that every code excerpt compiles. The new UIDT scheduling example remains illustrative until it is compiled and exercised in a pinned Android fixture. See [PROGRESS.md](PROGRESS.md) for the Phase 2 implementation exit criteria.
