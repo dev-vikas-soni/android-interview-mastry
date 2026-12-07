@@ -188,3 +188,10 @@ Commit [7e4d4ac61e15b316da57c530817d1886fa516370](https://github.com/dev-vikas-s
 - Earlier [run 47820827815](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47820827815) failed because the test called LiveData observer APIs from a background thread. This is a test-thread ownership issue, not evidence of a scheduler failure.
 
 The latest passes close the immediate Room/WorkManager automated gate. They do not close Phase 2's wider gates: process-death durability/reconciliation, API-level spread for manifest/security behavior, physical-device performance baseline, manual TalkBack validation, or host backend/auth contract tests remain open.
+
+
+## Durability reopen test and API-level security matrix
+
+- `NotesDatabaseDurabilityTest.pendingMutationAndRetryIdentitySurviveDatabaseReopen` exercises a file-backed Room database across close/reopen and asserts note contents/revision, pending outbox row, stable idempotency key, retry count, and last error. Room instrumentation [run 47822353213](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822353213) passed on commit `956e8080b88efb7d0d705604f4244ce165560325`.
+- This test does **not** kill the app process or simulate abrupt power loss. A true process-death test needs a separate writer process/component and explicit process termination/relaunch; it remains an evidence gap.
+- Compose manifest tests now assert backup is disabled, cleartext traffic is disabled, and the app has a single exported entry point. The Compose emulator job now runs API 29 and API 35. Latest workflow [run 47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) was queued when this entry was prepared; do not treat the matrix as passed until both legs complete successfully.
