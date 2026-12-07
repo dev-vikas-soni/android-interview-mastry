@@ -468,3 +468,5 @@ Phase 2 is therefore active, not complete. The documentation is broad; implement
 - A further Compose workflow [run 47818021602](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818021602) was triggered after moving the test Activity into the debug app source set; its terminal result must not be confused with the earlier failing test-host setup.
 
 Do not mark Phase 2 complete until the latest device jobs are terminal and any failures are fixed and rerun. The generated Room schema artifact should be reviewed and committed as a versioned snapshot before treating schema evolution as a durable release gate.
+
+- The AndroidView test now asserts native `TextView` content through Espresso while keeping Compose-node interaction for the removal button; latest run [47818616126](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818616126) was queued after this correction. It must pass before the interop test is considered closed.
