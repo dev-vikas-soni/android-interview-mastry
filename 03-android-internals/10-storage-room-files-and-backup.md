@@ -106,6 +106,14 @@ Use platform crypto and Keystore-backed keys where appropriate. Define key inval
 
 “I start with durability and ownership, then choose Room, DataStore or files. For offline writes I commit domain state and an outbox row in one local transaction, use stable operation IDs and server idempotency, and reconcile ambiguous outcomes. I test migrations from old schemas, process death around writes, account isolation and interrupted file publication. A local transaction does not make a remote operation atomic.”
 
+## Staff-level follow-ups
+
+- How do you roll out a destructive-looking schema change across app versions that remain active in the fleet?
+- Who owns the retention, deletion, backup and restore contract across local storage and backend records?
+- How do you prove an outbox migration is safe while workers from the previous app version may still be running?
+
+A strong Staff answer covers compatibility windows, staged rollout, data-loss risk, recovery/rollback, cross-team ownership and measurable migration health.
+
 ## Official references
 
 - [Room](https://developer.android.com/training/data-storage/room)
