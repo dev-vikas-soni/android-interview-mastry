@@ -105,6 +105,23 @@ The client alone cannot guarantee exactly-once payment. Server idempotency and r
 - Test large transfer memory and partial-file cleanup.
 - Keep real-device TLS/network smoke tests; emulator does not cover every carrier/VPN/proxy.
 
+## Backend idempotency contract test matrix
+
+A mobile client cannot prove server-side idempotency. Require a server-owned integration/contract suite that exercises the real persistence boundary:
+
+| Server test | Required invariant |
+|---|---|
+| Same key + same canonical payload, sequential replay | One domain mutation; every replay returns the same stable outcome |
+| Same key + different payload | Reject key reuse; do not mutate the original operation |
+| Same key + concurrent requests | Unique-key/transaction boundary serializes requests; exactly one mutation wins |
+| Commit followed by dropped response, then retry | Retry returns the committed result without repeating the side effect |
+| Process/server crash around commit | Durable idempotency record and domain mutation commit atomically or recover consistently |
+| Same key under another account/tenant | Keys are scoped to authenticated principal/tenant; no cross-account result disclosure |
+| Key expiry versus retry horizon | Retention exceeds the maximum client retry/reconciliation window |
+| Stale base revision | Conflict response includes authoritative revision/snapshot; no lost update |
+
+Store a canonical request fingerprint with the key and the terminal response/result. Do not implement idempotency as a cache lookup followed by a separate unprotected write; that has a concurrency race. These are backend release gates, not tests that a mobile-only repository can claim to have passed.
+
 ## Senior interview answer
 
 “I treat networking as a distributed-system boundary, not a Retrofit call. I define operation identity, deadlines, retryability, auth/session ownership, cache freshness, cancellation and observability. I reuse clients for pooling, never retry non-idempotent writes blindly, and distinguish transport success from durable local persistence. Ambiguous writes require server idempotency or reconciliation.”
