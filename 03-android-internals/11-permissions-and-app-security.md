@@ -81,6 +81,14 @@ Use telemetry allowlists. Redact access/refresh tokens, authorization headers, s
 
 “I treat permissions and exported components as capability boundaries. I request narrow access at point of need, handle denial/revocation as normal states, and enforce authorization at the data boundary rather than in UI. I review the merged manifest, deep links, PendingIntents, providers, WebViews, TLS, Keystore lifecycle, backup and telemetry. I test unauthorized and revoked paths, not only happy paths.”
 
+## Staff-level follow-ups
+
+- How do you create a permission-minimization standard that feature teams can apply without blocking delivery?
+- How do you respond when a platform or store-policy change invalidates an existing background capability?
+- How do you prove privacy-safe telemetry across SDKs owned by multiple teams?
+
+A strong Staff answer connects threat modeling to design review, shared platform guardrails, incident response, audit evidence and accountable data retention.
+
 ## Official references
 
 - [Request app permissions](https://developer.android.com/training/permissions/requesting)
