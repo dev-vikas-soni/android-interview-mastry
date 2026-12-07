@@ -40,16 +40,15 @@ class NotesSyncSchedulerTest {
         WorkManagerTestInitHelper.closeWorkDatabase()
     }
 
-    @Test fun accountQueueCarriesAccountAndWaitsForNetworkConstraint() {
+    @Test fun accountQueueCarriesAccountTagAndWaitsForNetworkConstraint() {
         NotesSyncScheduler.enqueueDrain(context, "account-a")
         NotesSyncScheduler.enqueueDrain(context, "account-b")
 
         val infos = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
             .get(5, TimeUnit.SECONDS)
         assertEquals(2, infos.size)
-        assertEquals(setOf("account-a", "account-b"), infos.map {
-            it.inputData.getString(NotesSyncWorker.KEY_ACCOUNT_ID)
-        }.toSet())
+        assertTrue(infos.any { NotesSyncScheduler.accountWorkTag("account-a") in it.tags })
+        assertTrue(infos.any { NotesSyncScheduler.accountWorkTag("account-b") in it.tags })
         assertTrue(infos.all { it.state == WorkInfo.State.ENQUEUED })
         assertTrue(infos.all {
             it.constraints.requiredNetworkType == NetworkType.CONNECTED
@@ -64,17 +63,22 @@ class NotesSyncSchedulerTest {
 
         val infos = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
             .get(5, TimeUnit.SECONDS)
-        val byAccount = infos.associateBy {
-            it.inputData.getString(NotesSyncWorker.KEY_ACCOUNT_ID)
-        }
-        assertEquals(WorkInfo.State.CANCELLED, byAccount["account-a"]?.state)
-        assertEquals(WorkInfo.State.ENQUEUED, byAccount["account-b"]?.state)
+        assertTrue(infos.any {
+            NotesSyncScheduler.accountWorkTag("account-a") in it.tags &&
+                it.state == WorkInfo.State.CANCELLED
+        })
+        assertTrue(infos.any {
+            NotesSyncScheduler.accountWorkTag("account-b") in it.tags &&
+                it.state == WorkInfo.State.ENQUEUED
+        })
     }
+
     @Test fun testDriverReleasesNetworkConstrainedWorkerAndObservesRetry() {
         NotesSyncScheduler.enqueueDrain(context, "account-a")
         val info = workManager.getWorkInfosByTag(NotesSyncScheduler.TAG_DRAIN)
             .get(5, TimeUnit.SECONDS).single()
         assertEquals(WorkInfo.State.ENQUEUED, info.state)
+        assertTrue(NotesSyncScheduler.accountWorkTag("account-a") in info.tags)
 
         val completedAttempt = CountDownLatch(1)
         val observed = AtomicReference<WorkInfo>()
@@ -89,12 +93,12 @@ class NotesSyncSchedulerTest {
         try {
             val driver = WorkManagerTestInitHelper.getTestDriver(context)
             assertNotNull(driver)
-            assertTrue(driver!!.setAllConstraintsMet(info.id))
+            driver!!.setAllConstraintsMet(info.id)
             assertTrue(
                 "Worker did not start after TestDriver satisfied its network constraint",
                 completedAttempt.await(10, TimeUnit.SECONDS),
             )
-            assertEquals("account-a", observed.get().inputData.getString(NotesSyncWorker.KEY_ACCOUNT_ID))
+            assertTrue(NotesSyncScheduler.accountWorkTag("account-a") in observed.get().tags)
         } finally {
             liveData.removeObserver(observer)
         }
