@@ -68,8 +68,8 @@ fun HeaderBody(
 ) {
     Layout(
         content = {
-            header()
-            body()
+            Box { header() }
+            Box { body() }
         },
         modifier = modifier,
     ) { measurables, constraints ->
@@ -98,7 +98,7 @@ fun HeaderBody(
 }
 ```
 
-Imports: `androidx.compose.runtime.Composable`, `androidx.compose.ui.Modifier`, `androidx.compose.ui.layout.Layout`, `androidx.compose.ui.unit.Constraints`, `Dp`, `dp`, `roundToPx`. This is an educational example; production code must define overflow behavior when the header alone exceeds bounded height and whether body content should scroll or clip. Verify API signatures against the project's Compose UI version.
+Imports: `androidx.compose.foundation.layout.Box`, `androidx.compose.runtime.Composable`, `androidx.compose.ui.Modifier`, `androidx.compose.ui.layout.Layout`, `androidx.compose.ui.unit.Constraints`, `Dp`, `dp`, `roundToPx`. This is an educational example; production code must define overflow behavior when the header alone exceeds bounded height and whether body content should scroll or clip. Verify API signatures against the project's Compose UI version.
 
 ## 5. Intrinsics and SubcomposeLayout
 
