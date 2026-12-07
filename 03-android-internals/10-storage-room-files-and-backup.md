@@ -88,6 +88,12 @@ Define backup inclusion deliberately. User-created content may need backup; cach
 
 Use platform crypto and Keystore-backed keys where appropriate. Define key invalidation, backup and recovery behavior. Never hardcode keys or store bearer tokens in plaintext preferences. Encryption does not replace authorization, account scoping, retention policy or log redaction. Keystore does not prevent a compromised running process from invoking an authorized operation.
 
+### Backup and restore is a cryptographic migration
+
+A backup can restore ciphertext without restoring the original device-bound Keystore key. Do not assume a Keystore-backed encryption key is portable across devices or reinstalls. Decide whether protected data is excluded, re-encrypted through a recoverable user-authenticated mechanism, or intentionally rendered unavailable after restore. Test the actual Auto Backup / device-transfer path, not only a database export.
+
+Never back up bearer tokens, session cookies, or transient upload credentials as ordinary app data. Re-establish authentication and re-authorize remote operations after restore. Treat restored account data as untrusted until the user/session identity is re-established.
+
 ## 11. Testing and diagnosis
 
 | Risk | Evidence/test |
