@@ -24,7 +24,7 @@ The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-son
 | Lab | Implementation | Validation status |
 |---|---|---|
 | 01 — Coroutine ownership | Standalone Kotlin/JVM Gradle project; bounded concurrent fetch, order preservation, fail-fast structured concurrency, cancellation | Previously passed CI; see workflow history |
-| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Original Android build/unit suite passed (run 47547059748). Latest app build/unit job passed (run 47550125581); the hardened emulator UI + benchmark attempt still failed in the device test step (run 47551270671). Treat device-level validation as outstanding |
+| 02 — Compose offline-first feed | Compose, ViewModel/StateFlow, Room, Retrofit, debounced search, refresh, manual pagination, stale-cache fallback; Compose instrumentation/accessibility semantics tests and cold-start Macrobenchmark | Build/unit job and device job passed in [run 47796788245](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47796788245): two Compose instrumentation tests and one Macrobenchmark test executed on an Android 15 emulator. This is a smoke validation, not a performance baseline or fleet SLO |
 | 03 — Offline mutation sync | Kotlin/JVM SQLite store plus Android Room/WorkManager adapter with transactional local write + outbox, account partitioning, stable idempotency keys, bounded retry budget, conflict blocking, and unique account-scoped work | SQLite suite passed (run 47548156711). Room instrumentation passed in [run 47792631638](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47792631638): emulator booted, two instrumentation tests executed, and the job concluded success |
 | 04 — Gradle convention plugin | Included build, Kotlin/JVM convention plugin, Java 17 toolchain, lazy task configuration, sample library | Gradle TestKit and configuration-cache tests passed (run 47547290617) |
 | 05 — KMP boundary | commonMain/commonTest, JVM, Android, iOS targets, expect/actual platform adapter, static framework; Swift consumer smoke test and Kotlin binary API snapshots/check | JVM tests + API compatibility, Android target compile, iOS simulator framework link, and Swift consumer compile all passed in run 47551307612 |
@@ -80,8 +80,8 @@ The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-son
 ## Phase-based improvement status
 
 - [x] Initial curriculum expansion and targeted chapter improvements.
-- [ ] Phase 1 — trust, consistency, and validation refresh (documentation/status work complete; paired emulator retry results pending).
-- [ ] Phase 2 — Android platform depth (in progress: chapters 08–14, five production scenarios, expanded WorkManager force-stop/FGS caveats, cross-links through chapters 01–07, and explicit Phase 2 exit criteria).
+- [x] Phase 1 — trust, consistency, and validation refresh (Room instrumentation and Compose UI/Macrobenchmark emulator runs now completed successfully; see exact evidence below).
+- [ ] Phase 2 — Android platform depth (in progress: chapters 08–15, five production scenarios, Android 12–16 execution matrix including UIDT and job quotas, and cross-links through chapters 01–07; remaining work is a chapter-by-chapter technical audit and targeted implementation/validation).
 - [ ] Phase 3 — coding and machine-coding interview execution.
 - [ ] Phase 4 — system design and performance proof.
 - [ ] Phase 5 — interview simulation and evidence-based Staff stories.
@@ -393,3 +393,20 @@ The numbered subject curriculum 01–19 has now received a strengthening pass ac
 - Added [20 — Generative AI Engineering](20-generative-ai/README.md), separate from [12 — LLM & AI mobile engineering](12-llm-ai-mobile/README.md). The mobile track remains focused on app/client integration; this track covers model/application engineering and production systems.
 - Added 13 chapters spanning model foundations, inference and context, APIs and multimodal systems, RAG, search/reranking, fine-tuning, tools/agents/MCP, evaluation, security/privacy, production operations, system design, hands-on exercises, and Senior/Staff interview drills.
 - Validation boundary: documentation-only. No runnable GenAI service or provider integration is claimed; no model API execution or code compilation was performed for this addition.
+
+
+## Phase 1 closeout — 2026-12-07
+
+Phase 1 is complete. The two previously pending Android emulator validations have now passed:
+
+- **Room + WorkManager:** [run 47792631638](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47792631638) — emulator booted, both instrumentation tests executed, workflow success.
+- **Compose UI + Macrobenchmark:** [run 47796788245](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47796788245) — Android build/unit job passed; on Android 15 emulator, two Compose instrumentation tests and one Macrobenchmark test executed; device job and workflow success.
+- **Repository Markdown links:** [run 47796858741](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47796858741) passed for commit 4655d467756352ce3f343c5524f40e9448b5fdc9. New Phase 2 documentation commits trigger their own checks; see latest workflow status.
+
+The Compose benchmark test is a successful execution smoke test only. No statistically meaningful startup baseline, regression threshold, Perfetto trace, or physical-device performance claim is made.
+
+## Phase 2 implementation started — Android platform depth
+
+- Added [Android 12–16 background execution platform matrix](03-android-internals/15-background-execution-android-12-to-16.md), covering target-SDK versus OS gates, Android 12 FGS starts, Android 13 notification permission nuance, Android 14 FGS types and UIDT, Android 15 timeouts, Android 16 job quotas, exact alarms, durable transfer design and test cases.
+- Updated the background-work chapter and Android internals learning path to cross-link the new platform matrix.
+- New chapter is D0/D1 documentation; the JobScheduler example has not been compiled in a dedicated Android fixture.
