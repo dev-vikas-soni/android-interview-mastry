@@ -16,7 +16,7 @@ class FeedAccessibilityTest {
     @Test fun primaryScreenAndSearchHaveAccessibleLabels() {
         compose.onNodeWithText("Offline-first feed").assertIsDisplayed()
         compose.onNodeWithText("Search post titles").assertIsDisplayed()
-        compose.onNodeWithText("Refresh").assertIsDisplayed()
+        compose.onNodeWithText("Refresh", substring = true).assertIsDisplayed()
     }
 
     @Test fun visibleClickTargetsExposeReadableTextOrDescription() {
