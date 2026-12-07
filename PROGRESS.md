@@ -6,7 +6,7 @@ Last updated: 2026-12-07
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest documentation link check: [run 47787429821](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47787429821) — passed after the Phase 1 chapter-quality-gate update.
+Latest documentation link check: [run 47789881955](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789881955) — passed after the Android platform-depth chapters and navigation updates.
 
 ## Phase 1 CI refresh — 2026-12-07
 
@@ -80,8 +80,8 @@ The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-son
 ## Phase-based improvement status
 
 - [x] Initial curriculum expansion and targeted chapter improvements.
-- [ ] Phase 1 — trust, consistency, and validation refresh (in progress as of 2026-12-07).
-- [ ] Phase 2 — Android platform depth.
+- [ ] Phase 1 — trust, consistency, and validation refresh (documentation/status work complete; paired emulator retry results pending).
+- [ ] Phase 2 — Android platform depth (in progress: seven chapters 08–14, five new incident-style interview scenarios, updated roadmap and chapter navigation).
 - [ ] Phase 3 — coding and machine-coding interview execution.
 - [ ] Phase 4 — system design and performance proof.
 - [ ] Phase 5 — interview simulation and evidence-based Staff stories.
