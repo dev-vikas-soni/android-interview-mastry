@@ -410,3 +410,28 @@ The Compose benchmark test is a successful execution smoke test only. No statist
 - Added [Android 12–16 background execution platform matrix](03-android-internals/15-background-execution-android-12-to-16.md), covering target-SDK versus OS gates, Android 12 FGS starts, Android 13 notification permission nuance, Android 14 FGS types and UIDT, Android 15 timeouts, Android 16 job quotas, exact alarms, durable transfer design and test cases.
 - Updated the background-work chapter and Android internals learning path to cross-link the new platform matrix.
 - New chapter is D0/D1 documentation; the JobScheduler example has not been compiled in a dedicated Android fixture.
+
+
+### Phase 2 coverage and exit criteria
+
+**Current coverage (documentation/indexing):**
+- [x] Views/ViewGroups and Compose interoperability: measurement, ComposeView/AndroidView lifecycle, state bridge, nested scroll, insets and migration.
+- [x] Networking/HTTP: client ownership, cancellation, retry budgets, authentication refresh, cache semantics, ambiguous writes, streaming and observability.
+- [x] Storage: Room transactions/outbox, SQLite WAL/contention, migrations, DataStore, file publication, URI grants, backup/restore and account isolation.
+- [x] Permissions/security: partial media access, notification permission, location, exported components, deep links, providers, WebView, TLS, Keystore and telemetry.
+- [x] Startup/components: process-scoped initialization, ContentProviders/App Startup, first-frame critical path, Baseline Profiles and measurement.
+- [x] Compatibility/testing: API/target-SDK matrix, test-layer evidence and upgrade transitions.
+- [x] Components/Intents/manifest: task/back behavior, PendingIntent identity/mutability, dynamic receivers, service/provider contracts and merged-manifest review.
+- [x] Background execution: Android 12–16 matrix, FGS types/timeouts, UIDT jobs, Android 16 job quotas, exact alarms and durable transfer recovery.
+- [x] Official normative references and local cross-links added; Markdown link checks passed through [run 47815100446](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47815100446). The next check for the compatibility-matrix cross-link is [run 47815110660](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47815110660), queued at this update.
+
+**Still required before Phase 2 can be marked complete:**
+- [ ] Complete a chapter-by-chapter technical audit of chapters 01–15, correcting claims and version assumptions rather than treating the presence of chapters as proof.
+- [ ] Add a runnable Views/Compose interop fixture with lifecycle/disposal instrumentation coverage.
+- [ ] Add focused Android integration coverage for selected-media permission revocation and target-SDK component/receiver behavior.
+- [ ] Validate the JobScheduler UIDT example against a pinned compileSdk/minSdk toolchain or keep it clearly illustrative.
+- [ ] Add/verify network fault tests for retry, cancellation, account-switch and commit-then-lost-response semantics in a named fixture.
+- [ ] Add migration/backup-restore tests for Room and encrypted/account-scoped data.
+- [ ] Capture physical-device traces/benchmarks where performance claims are made; the passing hosted-emulator Macrobenchmark is not a baseline.
+
+Phase 2 is therefore active, not complete. The documentation is broad; implementation proof and the full chapter audit remain explicit work.
