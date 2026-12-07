@@ -26,6 +26,12 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+androidComponents {
+    beforeVariants { variantBuilder ->
+        variantBuilder.enable = variantBuilder.buildType == "benchmark"
+    }
+}
 dependencies {
     implementation("androidx.test.ext:junit:1.2.1")
     implementation("androidx.test.uiautomator:uiautomator:2.3.0")
