@@ -85,7 +85,19 @@ Review exported attributes, intent filters, permissions, process names, provider
 
 Keep manifest merge reports in release debugging artifacts when a change unexpectedly adds an exported component or provider.
 
-## 9. Testing checklist
+## 9. Target-SDK security changes to know
+
+| Version / target | Behavior | What to audit |
+|---|---|---|
+| Android 12 / target 31+ | Components with intent filters must explicitly declare android:exported | Merged manifests from app and libraries; exported status must match the intended caller contract |
+| Android 12 / target 31+ | Every created PendingIntent must explicitly declare immutable or mutable | Prefer immutable; mutable only for a concrete fill-in use case |
+| Android 14 / target 34+ | Context-registered receivers must specify RECEIVER_EXPORTED or RECEIVER_NOT_EXPORTED, except receivers only for system broadcasts | Register the narrowest receiver visibility; validate custom broadcast senders |
+| Android 14 / target 34+ | Implicit Intents are delivered only to exported components; mutable PendingIntents cannot wrap an implicit Intent without a component or package | Use explicit internal Intents and explicit base Intents for mutable tokens |
+| Android 14 / target 34+ | Background Activity launch privileges are more tightly controlled | Do not use a receiver/service as a notification trampoline; route notification taps directly through an Activity PendingIntent |
+
+For an app-internal component, prefer an explicit Intent rather than marking it exported merely to make implicit routing work. For a mutable PendingIntent, set a concrete component/package and constrain the fields a sender can fill in. Avoid opting out of platform protections as a compatibility shortcut.
+
+## 10. Testing checklist
 
 - Launch explicit internal Activity and validate task/back behavior.
 - Resolve implicit share/open Intents with no handler and multiple handlers.
