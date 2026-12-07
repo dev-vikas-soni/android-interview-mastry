@@ -213,3 +213,6 @@ Added `NotesProcessDeathDurabilityTest` plus a debug-only `DurabilityProbeServic
 
 
 **API matrix result:** [Compose workflow 47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) completed successfully for build/unit and both emulator matrix legs (API 29 and API 35), including connected UI/accessibility tests and startup benchmark checks. Emulator benchmark values are not a physical-device SLO.
+
+
+**Process-death durability validation passed:** [Room run 47825002208](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47825002208) succeeded on commit `b27f31718451c73efb6c80747ffe4beb79bdc039`. All 17 Android instrumentation tests passed. The isolated writer-process test observed Binder death after the service committed and closed its Room database, then verified the durable note and outbox mutation from the surviving process. Sign-out orchestration and retry ordering/budget/cancellation tests also passed in this suite. Scope remains bounded to committed writer-process death; it does not prove sudden power-loss durability or recovery from an interrupted transaction.
