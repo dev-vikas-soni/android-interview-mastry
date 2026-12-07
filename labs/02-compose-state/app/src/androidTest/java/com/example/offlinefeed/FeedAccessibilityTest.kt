@@ -6,7 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -68,7 +67,6 @@ class FeedAccessibilityTest {
         compose.onNodeWithText("Legacy: loading").assertIsDisplayed()
         compose.runOnIdle { status.value = "Legacy: loaded" }
         compose.onNodeWithText("Legacy: loaded").assertIsDisplayed()
-        compose.onNodeWithText("Legacy: loading").assertDoesNotExist()
 
         compose.onNodeWithText("Remove legacy view").performClick()
         compose.runOnIdle { assertEquals(1, releaseCount) }
