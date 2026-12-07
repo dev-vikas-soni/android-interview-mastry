@@ -470,3 +470,12 @@ Phase 2 is therefore active, not complete. The documentation is broad; implement
 Do not mark Phase 2 complete until the latest device jobs are terminal and any failures are fixed and rerun. The generated Room schema artifact should be reviewed and committed as a versioned snapshot before treating schema evolution as a durable release gate.
 
 - The AndroidView test now asserts native `TextView` content through Espresso while keeping Compose-node interaction for the removal button; latest run [47818616126](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818616126) was queued after this correction. It must pass before the interop test is considered closed.
+
+
+### Final test-fixture corrections
+
+- Compose AndroidView assertions now use Espresso for the embedded native TextView and give the interop view an explicit minimum measured height; Compose test APIs continue to drive the Compose button and assert release cleanup. Latest emulator run: [47819123337](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47819123337) (run 67), in progress at last check.
+- WorkManager tests now initialize the test implementation in `LEGACY_OVERRIDE_WITH_SYNCHRONOUS_EXECUTORS` mode, obtain `TestDriver` using the documented Context API, close the test database after cancellation, and verify one account's queue can be cancelled without cancelling another's. Latest Room run: [47818962171](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818962171) (run 46), in progress at last check.
+- Room migration setup now explicitly opens the legacy helper's writable database before closing it, ensuring the test really creates a version-1 file before Room performs the 1→2 migration.
+
+These latest runs are the validation gate for the corrections above. Earlier failures are retained as history and are not represented as passing evidence.
