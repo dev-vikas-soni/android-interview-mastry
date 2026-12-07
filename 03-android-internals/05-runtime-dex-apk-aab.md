@@ -231,7 +231,7 @@ Baseline Profiles let an app/library provide rules describing important code pat
 
 ## 12. DEX reference limits: what is counted
 
-The 65,536 limit is per DEX file's method-reference index space (with the maximum index value reserved by the format); it is not a limit on source declarations or total methods across all DEX files. Multi-dex splits references across DEX files. APK size, number of classes, native symbols and method-reference count are different metrics; use APK Analyzer and build reports to identify the actual constraint.
+The 65,536 limit is per DEX file's method-reference index space; it is not a limit on source declarations or total methods across all DEX files. Multi-dex splits references across DEX files. APK size, number of classes, native symbols and method-reference count are different metrics; use APK Analyzer and build reports to identify the actual constraint.
 
 ## 13. Release artifact verification
 
