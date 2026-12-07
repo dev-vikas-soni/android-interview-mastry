@@ -527,3 +527,6 @@ Implemented a debug-only isolated writer service (`:durabilityprobe`) and `Notes
 ### Android 15/16 interview scenario expansion
 
 Expanded the Android platform scenario bank from 17 to 19 with concrete senior-level cases for Android 15 `dataSync`/`mediaProcessing` FGS timeout handling and Android 16 job runtime quota behavior while an FGS is active. The scenarios emphasize correct API selection, stop reasons, durable checkpoints, and tests across API 35/36. Corrected the Android 15 callback signature in chapter 15 to `Service.onTimeout(startId, fgsType)` against the current Android API reference.
+
+
+**Process-death durability validation passed:** Room instrumentation [run 47825002208](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47825002208) completed successfully on commit `b27f31718451c73efb6c80747ffe4beb79bdc039`. All 17 instrumentation tests passed, including the isolated `:durabilityprobe` process writing and closing Room, killing itself, Binder-death observation, and verification of the persisted note/outbox/idempotency key from the surviving process. The same suite includes sign-out orchestration, retry-budget exhaustion, FIFO blocking and cancellation semantics. This validates committed-process-death recovery, not sudden power loss or a kill during an uncommitted transaction.
