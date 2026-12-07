@@ -164,3 +164,18 @@ Use WorkManager TestDriver for deterministic constraint tests, but retain at lea
 If an interviewer says “WorkManager guarantees the upload continues even after force-stop,” correct the premise. WorkManager provides persistent scheduling for eligible work across normal process death and reboot, but force-stop is a user/system stop boundary. The product must show pending state and resume/reconcile after the user relaunches the app; it must not promise background execution while the package remains force-stopped.
 
 See also [components and Intent routing](14-components-intents-and-manifest.md) for receiver/service entry-point rules and [storage engineering](10-storage-room-files-and-backup.md) for durable outbox state.
+
+
+## 17. Android 12–16 execution changes
+
+The platform contract has continued to evolve. Do not answer a background-work interview question using only the WorkManager-versus-Service distinction.
+
+- Android 12 / target 31+: background foreground-service starts are restricted and can throw `ForegroundServiceStartNotAllowedException`.
+- Android 13: handle the `POST_NOTIFICATIONS` runtime permission. Denial does not by itself remove the FGS notification requirement; notification visibility and Task Manager behavior differ.
+- Android 14 / target 34+: declare the appropriate foreground-service type and type-specific permission, and satisfy any runtime prerequisites. Android 14 also introduced JobScheduler user-initiated data transfer jobs (UIDT).
+- Android 15 / target 35+: `dataSync` and `mediaProcessing` foreground services have a shared six-hour-per-type allowance in a 24-hour period while the app is backgrounded. Implement `Service.onTimeout()` and stop promptly.
+- Android 16: jobs running alongside an FGS still consume job runtime quota. A long user-started data transfer should be evaluated for UIDT rather than wrapping a WorkManager job in an FGS to evade quota.
+
+UIDT is for an explicit user-started transfer with progress notification; it is not for automatic sync. It requires JobScheduler, a JobService, `RUN_USER_INITIATED_JOBS`, a required network, and a notification. Persist transfer checkpoints because the user can stop the job from system UI and the process may be terminated without a cleanup callback.
+
+See [Android 12–16 background execution platform matrix](15-background-execution-android-12-to-16.md) for the API-level matrix, scheduling example, upload case study, and test plan.
