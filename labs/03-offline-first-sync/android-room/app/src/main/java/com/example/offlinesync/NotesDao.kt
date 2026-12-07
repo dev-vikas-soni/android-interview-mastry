@@ -43,6 +43,14 @@ abstract class NotesDao {
     @Query("DELETE FROM outbox WHERE accountId = :account")
     abstract suspend fun deleteOutboxForAccount(account: String)
 
+    @Query("DELETE FROM outbox WHERE accountId = :account AND noteId = :note")
+    abstract suspend fun deleteOutboxForNote(account: String, note: String)
+
+    @Query("SELECT * FROM outbox WHERE accountId = :account AND noteId = :note AND status = 'CONFLICT' ORDER BY revision DESC LIMIT 1")
+    abstract suspend fun conflictMutation(account: String, note: String): OutboxEntity?
+
+    @Query("UPDATE notes SET title = :title, revision = :revision, syncState = :state WHERE accountId = :account AND id = :note")
+    abstract suspend fun setNoteSnapshot(account: String, note: String, title: String, revision: Long, state: String)
     @Query("DELETE FROM notes WHERE accountId = :account")
     abstract suspend fun deleteNotesForAccount(account: String)
 
@@ -52,6 +60,38 @@ abstract class NotesDao {
         deleteNotesForAccount(account)
     }
 
+    /** Server-wins policy. A host must obtain user confirmation before calling. */
+    @Transaction
+    open suspend fun resolveConflictUseServer(account: String, note: String) {
+        val conflict = conflictMutation(account, note) ?: error("No conflict for $note")
+        val serverTitle = conflict.serverTitle ?: error("Conflict has no server snapshot")
+        val serverRevision = conflict.serverRevision ?: error("Conflict has no server revision")
+        deleteOutboxForNote(account, note)
+        setNoteSnapshot(account, note, serverTitle, serverRevision, "SYNCED")
+    }
+
+    /** Rebase the latest local title on the server revision using a fresh idempotency key. */
+    @Transaction
+    open suspend fun resolveConflictKeepLocal(
+        account: String,
+        note: String,
+        nowMillis: Long,
+    ): OutboxEntity {
+        val conflict = conflictMutation(account, note) ?: error("No conflict for $note")
+        val serverRevision = conflict.serverRevision ?: error("Conflict has no server revision")
+        val local = note(account, note) ?: error("Note not found: $note")
+        val rebasedRevision = serverRevision + 1
+        deleteOutboxForNote(account, note)
+        setNoteSnapshot(account, note, local.title, rebasedRevision, "PENDING")
+        return OutboxEntity(
+            accountId = account,
+            idempotencyKey = java.util.UUID.randomUUID().toString(),
+            noteId = note,
+            title = local.title,
+            revision = rebasedRevision,
+            createdAtMillis = nowMillis,
+        ).also { insertOutbox(it) }
+    }
     @Transaction
     open suspend fun renameOffline(account: String, id: String, title: String, nowMillis: Long): OutboxEntity {
         require(account.isNotBlank() && title.isNotBlank())
