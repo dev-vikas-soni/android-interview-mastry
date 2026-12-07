@@ -6,6 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -50,19 +52,31 @@ class FeedAccessibilityTest {
         val showLegacyView = mutableStateOf(true)
         var releaseCount = 0
 
-        compose.setContent {
-            Column {
-                if (showLegacyView.value) {
-                    LegacyStatusBridge(
-                        status = status.value,
-                        onReleased = { releaseCount += 1 },
-                    )
-                }
-                Button(onClick = { showLegacyView.value = false }) {
-                    Text("Remove legacy view")
+        // MainActivity already owns the activity's original Compose content. Host this
+        // isolated interop test in a fresh ComposeView instead of calling rule.setContent()
+        // a second time on the same activity.
+        compose.activityRule.scenario.onActivity { activity ->
+            val testHost = ComposeView(activity).apply {
+                setViewCompositionStrategy(
+                    ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+                )
+                setContent {
+                    Column {
+                        if (showLegacyView.value) {
+                            LegacyStatusBridge(
+                                status = status.value,
+                                onReleased = { releaseCount += 1 },
+                            )
+                        }
+                        Button(onClick = { showLegacyView.value = false }) {
+                            Text("Remove legacy view")
+                        }
+                    }
                 }
             }
+            activity.setContentView(testHost)
         }
+        compose.waitForIdle()
 
         compose.onNodeWithText("Legacy: loading").assertIsDisplayed()
         compose.runOnIdle { status.value = "Legacy: loaded" }
