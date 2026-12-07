@@ -1,27 +1,50 @@
 # Compose Kotlin Example Validation
 
-## Scope
+## Scope and current status
 
-The Compose folder is an interview-notes collection. The repository root listing contains no Gradle wrapper, settings.gradle(.kts), build.gradle(.kts), or Android sample module. Therefore the Kotlin snippets cannot be compiled or instrumented as part of this repository as it currently exists.
+This folder is a Markdown interview guide, not a Gradle Android application. The repository does not currently provide a dedicated Compose sample module with a pinned Kotlin/Compose toolchain. The examples have therefore received a **static review only**; they have not been compiled or run as an Android app.
 
-## Static review performed
+## Review performed
 
-- Replaced misleading or incomplete import descriptions where identified.
-- Corrected the custom Layout import to androidx.compose.ui.layout.Layout.
-- Corrected the drawing example to use androidx.compose.ui.graphics.drawscope.Stroke and androidx.compose.ui.graphics.StrokeCap.
-- Added the missing Box content lambda and imports to the pointer-input example.
-- Wrapped the Compose UI test in a test class and documented the required Compose UI test dependency and imports.
-- Documented Kotlin/API assumptions for data objects, strong skipping, lifecycle-aware collection, and version-sensitive Modifier.Node/shared-transition APIs.
-- Marked custom Layout's bounded-height assumption explicitly.
+- Reworked the examples to explain the feature scenario, ownership, expected behavior, and failure mode before presenting code.
+- Added or clarified imports and dependency assumptions for representative Compose snippets.
+- Corrected the custom Layout import to `androidx.compose.ui.layout.Layout`.
+- Corrected drawing imports to use `androidx.compose.ui.graphics.drawscope.Stroke` and `androidx.compose.ui.graphics.StrokeCap`.
+- Added explicit pointer-input callback freshness and lifecycle explanation.
+- Documented Kotlin language assumptions such as `data object` (Kotlin 1.9+) and toolchain-sensitive strong-skipping behavior.
+- Added caveats for bounded/unbounded custom layout constraints, overflow, RTL, and font scaling.
+- Clarified that Compose UI tests require the UI-test dependency and an Android instrumented test source set.
+- Added accessibility expectations for Canvas/custom-drawn controls.
+- Added explicit distinctions between rotation, process recreation, and durable domain state.
 
-## Not claimed
+## Not performed — do not infer these passed
 
-No Gradle compilation, Android lint, instrumented test, screenshot test, or Macrobenchmark run has been performed. A static Markdown/API review is not equivalent to a successful build. To complete executable validation, add a minimal Android sample module with pinned Kotlin, Compose compiler plugin, Compose BOM/UI/Foundation/Material3, Lifecycle Compose, Navigation, and Compose UI test dependencies, then run assembleDebug and connectedDebugAndroidTest on CI.
+- No Gradle compilation or Kotlin compiler validation.
+- No Android Lint or Compose compiler report generation.
+- No emulator/device instrumented test execution.
+- No screenshot/golden test execution.
+- No Macrobenchmark, Perfetto capture, or Baseline Profile generation.
 
-## Follow-up acceptance criteria
+A static Markdown/API review is not a substitute for these checks. Some snippets are intentionally focused excerpts and refer to feature-specific models or helper composables that are described in the surrounding text.
 
-1. Every code fence is copied into a sample source file with its stated imports.
-2. Compile against the repository's pinned Kotlin and Compose versions.
-3. Run instrumented UI tests on an emulator.
-4. Add a Macrobenchmark module for at least one feed-scroll and one startup journey.
-5. Record toolchain versions and CI results in this file.
+## Recommended executable validation project
+
+Add a small Android sample module with:
+- Pinned Gradle wrapper, Android Gradle Plugin, Kotlin, and Compose compiler plugin versions.
+- Compose BOM plus UI, Foundation, Material3, tooling, and test dependencies.
+- Lifecycle Compose and Navigation dependencies for the relevant chapters.
+- A sample app containing extracted feature examples.
+- Unit and instrumented test source sets.
+- A Macrobenchmark module for startup and a mixed-content feed scroll.
+
+Then:
+1. Copy each snippet into a named source file with its documented imports.
+2. Compile against the pinned toolchain.
+3. Run unit tests and `connectedDebugAndroidTest` on CI.
+4. Run screenshot tests for RTL, large font, and themes.
+5. Run Macrobenchmark on representative physical/emulated device profiles.
+6. Record toolchain versions, commands, and CI run links below.
+
+## Executable validation results
+
+Not yet run. Leave this section unchanged until a real CI/device run provides evidence.
