@@ -435,3 +435,26 @@ The Compose benchmark test is a successful execution smoke test only. No statist
 - [ ] Capture physical-device traces/benchmarks where performance claims are made; the passing hosted-emulator Macrobenchmark is not a baseline.
 
 Phase 2 is therefore active, not complete. The documentation is broad; implementation proof and the full chapter audit remain explicit work.
+
+
+## Phase 2 implementation closeout update — 2026-12-07
+
+### Implemented on `main`
+
+- Fixed the Compose AndroidView interop fixture by moving it to a dedicated debug-only Activity; this avoids replacing the Activity's existing Compose content and keeps the test host out of release builds.
+- Added negative instrumentation checks for app-owned exported components, unnecessary dangerous permissions, and arbitrary HTTPS deep-link resolution.
+- Added Room schema version 2 with a defaulted `lastEditedAtMillis` column and a 1→2 migration. Added instrumentation that creates a version-1 database, opens it through Room, and verifies existing row data plus the default value.
+- Added WorkManager TestDriver coverage for account-scoped worker input, connected-network constraints, and worker start after constraints are satisfied.
+- Added explicit conflict policies: server-wins (discard queued local revisions) and keep-local (rebase latest local value on server revision with a fresh idempotency key). Added a reusable confirmation dialog for host UI integration.
+- Added sign-out orchestration that revokes the account session, cancels and awaits that account's unique work, and supports either local-data retention or account-scoped deletion. DAO instrumentation verifies deletion does not affect another account.
+- Added client-side retry coverage proving the persisted idempotency key is reused. Added a backend contract test matrix to the networking chapter; the repository has no backend, so atomic server-side idempotency cannot be claimed as tested.
+- Cross-linked Android internals chapters 01–07 to the deeper platform chapters 08–15.
+
+### CI evidence and remaining gate
+
+- Compose Android build/unit job passed on [run 47818116875](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818116875); its Android 15 emulator UI/accessibility + Macrobenchmark job was still running at the time of this update.
+- Room + WorkManager Android instrumentation was running on [run 47817839479](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47817839479) at the time of this update. This run targets the implementation through commit `0c15e254`; later changes to the reusable conflict dialog are documentation/API additions and need a subsequent compile run.
+- Markdown/local-reference check [run 47818116799](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47818116799) passed on the Compose README update revision.
+- Earlier Compose emulator run [47817466835](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47817466835) exposed two test-fixture defects: the interop Activity was registered in the test APK rather than the target debug app, and the manifest assertion counted exported AndroidX tooling components. Both were corrected in subsequent commits; the newer run is the required confirmation.
+
+**Phase 2 remains in progress until the latest Compose and Room device jobs reach terminal success.** Manual TalkBack/accessibility review, a real backend idempotency suite, and host-specific session revocation/retention decisions remain explicit production integration gates; they are not silently marked complete by the sample lab.
