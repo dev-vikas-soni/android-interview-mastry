@@ -71,7 +71,9 @@ class NotesDatabaseMigrationTest {
                 override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
             })
             .build()
-        FrameworkSQLiteOpenHelperFactory().create(legacyConfig).close()
+        val legacyHelper = FrameworkSQLiteOpenHelperFactory().create(legacyConfig)
+        legacyHelper.writableDatabase // Forces onCreate so Room opens a real version-1 file.
+        legacyHelper.close()
     }
 
     @After fun closeDatabase() {
