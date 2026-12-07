@@ -35,3 +35,28 @@ Do not stop at definitions. Be ready to discuss API compatibility, Java consumer
 ## Coverage note
 
 The original four chapters provide the foundations. Chapters 05–11 deepen specific areas with additional examples and exercises. This is a broad interview track, not a claim that every Kotlin compiler feature or every platform target is covered. Verify version-sensitive behavior against the Kotlin version used by the project.
+
+## How the chapters fit together
+
+Some subjects deliberately revisit the same concept from different angles. Use this map to avoid treating those chapters as unrelated repetitions:
+
+| Topic | Foundation | Deeper angle |
+|---|---|---|
+| Nullability, variance, sealed types | [01 — Type system](01-type-system-and-generics.md) | [07 — Type system deep dive](07-type-system-deep-dive.md) |
+| Inline, value classes, Java interop | [02 — Inline and JVM interop](02-inline-value-classes-and-jvm-interop.md) | [08 — Bytecode and compatibility](08-jvm-bytecode-and-library-compatibility.md) |
+| Lambdas, scope functions, collections | [03 — Functions and collections](03-functions-collections-and-compiler.md) | [05 — Function types and dispatch](05-functions-lambdas-and-dispatch.md), [11 — Collection performance](11-collections-sequences-and-performance.md) |
+| Object initialization and properties | [04 — Language fundamentals](04-language-fundamentals-interview-guide.md) | [06 — Properties and delegation](06-properties-delegation-and-initialization.md) |
+| Compiler and generated code | [03 — Compiler concepts](03-functions-collections-and-compiler.md) | [09 — Compiler, K2, KSP](09-kotlin-compiler-and-code-generation.md) |
+
+Read [12 — Integrated engineering case studies](12-integrated-engineering-case-studies.md) after the topic chapters. It connects type modelling, variance, Java/JVM compatibility, collection semantics, Android lifecycle, R8, and code generation through practical scenarios.
+
+## Self-study checkpoint
+
+Do not mark a chapter complete just because you can repeat its definition. For each topic, produce:
+1. A minimal example and a counterexample.
+2. A plain-English explanation of why the counterexample fails.
+3. A real Android/library use case.
+4. A test or compiler experiment that verifies the behavior.
+5. One trade-off and the condition under which you would choose a different design.
+
+The examples across these Markdown chapters are educational excerpts, not a single Gradle application. Compile JVM examples in a pinned Kotlin/JVM scratch project; compile Android examples in an Android module; and use actual Java consumer fixtures for interop claims. Do not infer build validation from a code block appearing in the guide.
