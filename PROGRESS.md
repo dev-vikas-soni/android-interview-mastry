@@ -519,3 +519,6 @@ The Compose API matrix workflow [47822824560](https://github.com/dev-vikas-soni/
 ### Actual process-death test implementation — 2026-12-07
 
 Implemented a debug-only isolated writer service (`:durabilityprobe`) and `NotesProcessDeathDurabilityTest`. The service commits the note/outbox transaction, closes Room, acknowledges the instrumentation process, and kills its own process. The test waits for Binder death before opening the same database from the surviving test process and checking the note/revision/outbox/idempotency key. This closes the previously documented process-death implementation gap if CI passes; sudden power-loss and mid-transaction kill testing remain out of scope. The first compile/run with the full durability + sign-out + retry regression set is [Room run 47823848580](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47823848580), currently in progress.
+
+
+**API matrix result:** Compose emulator workflow [run 47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) passed all jobs: build/unit plus device UI/accessibility and startup benchmark on both API 29 and API 35. This is emulator CI evidence; it does not replace physical-device performance baselines or manual TalkBack review.
