@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.Observer
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -90,7 +91,9 @@ class NotesSyncSchedulerTest {
             }
         }
         val liveData = workManager.getWorkInfoByIdLiveData(info.id)
-        liveData.observeForever(observer)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            liveData.observeForever(observer)
+        }
         try {
             val driver = WorkManagerTestInitHelper.getTestDriver(context)
             assertNotNull(driver)
@@ -101,7 +104,9 @@ class NotesSyncSchedulerTest {
             )
             assertTrue(NotesSyncScheduler.accountWorkTag("account-a") in observed.get().tags)
         } finally {
-            liveData.removeObserver(observer)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                liveData.removeObserver(observer)
+            }
         }
     }
 }
