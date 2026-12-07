@@ -6,7 +6,7 @@
     "entities": [
       {
         "tableName": "notes",
-        "createSql": "CREATE TABLE IF NOT EXISTS \`\${TABLE_NAME}\` (\`accountId\` TEXT NOT NULL, \`id\` TEXT NOT NULL, \`title\` TEXT NOT NULL, \`revision\` INTEGER NOT NULL, \`syncState\` TEXT NOT NULL, \`lastEditedAtMillis\` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(\`accountId\`, \`id\`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountId` TEXT NOT NULL, `id` TEXT NOT NULL, `title` TEXT NOT NULL, `revision` INTEGER NOT NULL, `syncState` TEXT NOT NULL, `lastEditedAtMillis` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`accountId`, `id`))",
         "fields": [
           {"fieldPath": "accountId", "columnName": "accountId", "affinity": "TEXT", "notNull": true},
           {"fieldPath": "id", "columnName": "id", "affinity": "TEXT", "notNull": true},
@@ -19,7 +19,7 @@
       },
       {
         "tableName": "outbox",
-        "createSql": "CREATE TABLE IF NOT EXISTS \`\${TABLE_NAME}\` (\`accountId\` TEXT NOT NULL, \`idempotencyKey\` TEXT NOT NULL, \`noteId\` TEXT NOT NULL, \`title\` TEXT NOT NULL, \`revision\` INTEGER NOT NULL, \`createdAtMillis\` INTEGER NOT NULL, \`attempts\` INTEGER NOT NULL, \`status\` TEXT NOT NULL, \`serverTitle\` TEXT, \`serverRevision\` INTEGER, \`lastError\` TEXT, PRIMARY KEY(\`accountId\`, \`idempotencyKey\`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountId` TEXT NOT NULL, `idempotencyKey` TEXT NOT NULL, `noteId` TEXT NOT NULL, `title` TEXT NOT NULL, `revision` INTEGER NOT NULL, `createdAtMillis` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `status` TEXT NOT NULL, `serverTitle` TEXT, `serverRevision` INTEGER, `lastError` TEXT, PRIMARY KEY(`accountId`, `idempotencyKey`))",
         "fields": [
           {"fieldPath": "accountId", "columnName": "accountId", "affinity": "TEXT", "notNull": true},
           {"fieldPath": "idempotencyKey", "columnName": "idempotencyKey", "affinity": "TEXT", "notNull": true},
@@ -40,14 +40,14 @@
             "unique": true,
             "columnNames": ["accountId", "noteId", "revision"],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS \`index_outbox_accountId_noteId_revision\` ON \`\${TABLE_NAME}\` (\`accountId\`, \`noteId\`, \`revision\`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_outbox_accountId_noteId_revision` ON `${TABLE_NAME}` (`accountId`, `noteId`, `revision`)"
           },
           {
             "name": "index_outbox_accountId_status_createdAtMillis",
             "unique": false,
             "columnNames": ["accountId", "status", "createdAtMillis"],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS \`index_outbox_accountId_status_createdAtMillis\` ON \`\${TABLE_NAME}\` (\`accountId\`, \`status\`, \`createdAtMillis\`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_accountId_status_createdAtMillis` ON `${TABLE_NAME}` (`accountId`, `status`, `createdAtMillis`)"
           }
         ]
       }
