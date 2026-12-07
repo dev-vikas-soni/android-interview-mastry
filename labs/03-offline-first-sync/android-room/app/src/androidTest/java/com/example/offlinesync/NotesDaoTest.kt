@@ -38,6 +38,17 @@ class NotesDaoTest {
         assertNotEquals(mutation.idempotencyKey, otherAccountMutation.idempotencyKey)
     }
 
+    @Test fun outboxInsertFailureRollsBackTheLocalNoteUpdate() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "original", 1, "SYNCED"))
+        dao.insertOutbox(OutboxEntity("acct-a", "reserved-key", "n", "reserved", 2, 1))
+
+        val failure = runCatching { dao.renameOffline("acct-a", "n", "must roll back", 2) }
+
+        assertNotNull(failure.exceptionOrNull())
+        assertEquals("original", dao.note("acct-a", "n")?.title)
+        assertEquals(1L, dao.note("acct-a", "n")?.revision)
+        assertEquals(1, dao.pendingMutations("acct-a").size)
+    }
     @Test fun conflictBlocksLaterRevisionUntilExplicitResolution() = runBlocking {
         dao.insertNote(NoteEntity("acct-a", "n", "v1", 1, "SYNCED"))
         val first = dao.renameOffline("acct-a", "n", "v2", 1)
