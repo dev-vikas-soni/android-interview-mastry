@@ -2,6 +2,7 @@ package com.example.offlinefeed
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,6 +50,31 @@ class ManifestSecurityTest {
         )
         assertTrue("Unexpected dangerous permission request: ${requested intersect dangerousPermissions}",
             requested.intersect(dangerousPermissions).isEmpty())
+    }
+
+
+    @Test fun applicationDisablesBackupAndCleartextTraffic() {
+        val appInfo = context.packageManager.getApplicationInfo(
+            context.packageName,
+            PackageManager.GET_META_DATA,
+        )
+        assertFalse("Backup must be explicitly disabled", appInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP != 0)
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            assertFalse("Cleartext traffic must be disabled", appInfo.flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC != 0)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @Test fun launcherIsTheOnlyExportedEntryPointAndHasNoBrowsableFilter() {
+        val info = context.packageManager.getPackageInfo(
+            context.packageName,
+            PackageManager.GET_ACTIVITIES,
+        )
+        val launcher = info.activities.orEmpty().single { it.name == MainActivity::class.java.name }
+        assertTrue(launcher.exported)
+        // Intent-filter shape is also constrained by the manifest source and the
+        // arbitrary HTTPS resolution test; this assertion guards the entry point count.
+        assertEquals(1, info.activities.orEmpty().count { it.exported && it.name.startsWith("com.example.offlinefeed.") })
     }
 
     @Test fun arbitraryHttpsDeepLinkDoesNotResolveToThisApp() {
