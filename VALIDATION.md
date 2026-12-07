@@ -64,7 +64,7 @@ The workflow files now set a bounded job timeout, extend emulator boot allowance
 - Compose retry: [run 47789074580](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789074580).
 - Room retry: [run 47789082609](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789082609).
 
-A final paired run against one shared commit is being triggered by the next workflow update. A retry is not a pass: instrumentation is validated only if the emulator boots and the Gradle connected task completes successfully.
+The paired KVM-enabled run against shared commit [a40c66c](https://github.com/dev-vikas-soni/android-interview-mastry/commit/a40c66cf7b089b7c68d36747576f625327bd779b) is [Compose run 47789335700](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335700) and [Room run 47789335481](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335481). The corresponding Markdown/local-reference check passed [run 47789335488](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335488). At the latest check both emulator jobs were still running. A retry is not a pass: instrumentation is validated only if the emulator boots and the Gradle connected task completes successfully.
 
 ## Chapter quality gate
 
@@ -105,6 +105,21 @@ For each substantial chapter:
 - KMP smoke tests do not establish signed XCFramework publication, distribution, or full Swift app compatibility.
 - Documentation-only chapters and uncompiled snippets remain D0/D1 unless a specific fixture validates them.
 - Markdown link CI checks relative Markdown/image references; it does not verify external links or technical accuracy.
+
+## Phase 2 Android platform-depth additions
+
+The Android internals learning path now includes six new D0/D1 chapters:
+
+- [08 — Views and Compose interoperability](03-android-internals/08-views-compose-interoperability.md): MeasureSpec, custom View/ViewGroup behavior, ComposeView, AndroidView, lifecycle disposal, state bridging, nested scroll, insets and migration.
+- [09 — Networking and HTTP](03-android-internals/09-networking-and-http.md): HTTP semantics, OkHttp ownership, retries/deadlines, cancellation, auth refresh, cache policy, connectivity, transfer and idempotency.
+- [10 — Storage engineering](03-android-internals/10-storage-room-files-and-backup.md): Room transactions/outbox, WAL/contention, migrations, DataStore, atomic files, URI permissions, backup and account isolation.
+- [11 — Permissions and app security](03-android-internals/11-permissions-and-app-security.md): permission lifecycle, location, notifications, exported components, PendingIntent, providers, WebView, TLS, Keystore and telemetry.
+- [12 — Startup and components](03-android-internals/12-startup-components-and-app-initialization.md): process startup, ContentProviders/App Startup, multi-process Application scope, components, StrictMode, Baseline Profiles and measurement.
+- [13 — Platform compatibility/testing](03-android-internals/13-platform-compatibility-and-testing-matrix.md): target-SDK behavior, device/test layers, upgrade paths and release matrix.
+
+Added five production interview scenarios to [03-interview-scenarios.md](03-android-internals/03-interview-scenarios.md): ComposeView lifecycle leak, duplicate payment after timeout, cross-account data leak, unauthorized notification deep link and startup regression from SDK initialization.
+
+**Evidence boundary:** these are documentation and illustrative examples only. No new executable Android sample, compiler check, instrumentation run, Perfetto trace or benchmark has been produced for these chapters. The existing lab CI validates only its named lab fixtures.
 
 ## Phase 1 exit criteria
 
