@@ -71,5 +71,6 @@ jobs:
           disable-animations: true
           retry-count: 3
           emulator-boot-timeout: 900
+          disable-linux-hardware-acceleration: false
           working-directory: labs/02-compose-state
           script: gradle :app:connectedDebugAndroidTest :benchmark:connectedCheck --no-daemon
