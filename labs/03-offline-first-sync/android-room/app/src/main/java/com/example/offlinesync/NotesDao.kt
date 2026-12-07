@@ -62,31 +62,31 @@ abstract class NotesDao {
 
     /** Server-wins policy. A host must obtain user confirmation before calling. */
     @Transaction
-    open suspend fun resolveConflictUseServer(account: String, note: String) {
-        val conflict = conflictMutation(account, note) ?: error("No conflict for $note")
+    open suspend fun resolveConflictUseServer(account: String, noteId: String) {
+        val conflict = conflictMutation(account, noteId) ?: error("No conflict for $noteId")
         val serverTitle = conflict.serverTitle ?: error("Conflict has no server snapshot")
         val serverRevision = conflict.serverRevision ?: error("Conflict has no server revision")
-        deleteOutboxForNote(account, note)
-        setNoteSnapshot(account, note, serverTitle, serverRevision, "SYNCED")
+        deleteOutboxForNote(account, noteId)
+        setNoteSnapshot(account, noteId, serverTitle, serverRevision, "SYNCED")
     }
 
     /** Rebase the latest local title on the server revision using a fresh idempotency key. */
     @Transaction
     open suspend fun resolveConflictKeepLocal(
         account: String,
-        note: String,
+        noteId: String,
         nowMillis: Long,
     ): OutboxEntity {
         val conflict = conflictMutation(account, note) ?: error("No conflict for $note")
         val serverRevision = conflict.serverRevision ?: error("Conflict has no server revision")
-        val local = note(account, note) ?: error("Note not found: $note")
+        val local = note(account, noteId) ?: error("Note not found: $noteId")
         val rebasedRevision = serverRevision + 1
         deleteOutboxForNote(account, note)
         setNoteSnapshot(account, note, local.title, rebasedRevision, "PENDING")
         return OutboxEntity(
             accountId = account,
             idempotencyKey = java.util.UUID.randomUUID().toString(),
-            noteId = note,
+            noteId = noteId,
             title = local.title,
             revision = rebasedRevision,
             createdAtMillis = nowMillis,
