@@ -535,3 +535,6 @@ Expanded the Android platform scenario bank from 17 to 19 with concrete senior-l
 ### Startup benchmark coverage expansion
 
 The Compose Macrobenchmark now measures cold, warm and hot startup separately (10 iterations per mode, same partial-compilation configuration) rather than only cold start. The workflow runs the benchmark on API 29 and API 35 emulator legs. This improves mode coverage but still does not establish a physical-device release SLO; results must be collected on controlled representative hardware before setting thresholds.
+
+
+The Compose device workflow now uploads per-API emulator instrumentation reports and Macrobenchmark report/additional-output directories as 14-day artifacts, so startup distributions can be inspected rather than relying only on a green job. Artifact availability/path coverage is pending the workflow run for commit `6dcde51649f7c8ff37ed0c2ae66fb3518b1d4e42`.
