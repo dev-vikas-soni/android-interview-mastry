@@ -169,3 +169,32 @@ At the owner whose lifetime should bound the work: a request, ViewModel, lifecyc
 
 ### “What does withContext guarantee?”
 It switches coroutine context for the block and suspends the caller until the block completes; it does not create an unstructured fire-and-forget task. Cancellation propagates through the structured call.
+## 12. Cancellation-safe result mapping
+
+Kotlin's runCatching catches Throwable, which includes CancellationException. That makes it convenient for synchronous parsing but dangerous around suspending work unless cancellation is explicitly rethrown.
+
+Avoid:
+
+~~~kotlin
+suspend fun load(): Result<Data> = runCatching {
+    api.fetch() // CancellationException can become Result.failure
+}
+~~~
+
+Prefer:
+
+~~~kotlin
+suspend fun load(): Result<Data> = try {
+    Result.success(api.fetch())
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (failure: IOException) {
+    Result.failure(failure)
+}
+~~~
+
+Catch only failures the layer can meaningfully classify. Do not convert programmer errors into routine network errors. The same rule applies to broad catch blocks, retry wrappers, and optional-child aggregation.
+
+## 13. Structured concurrency does not make external effects transactional
+
+Cancelling a coroutine stops or requests cancellation of local work; it cannot roll back a request already committed by a server or a database transaction already committed. For writes, use idempotency keys, durable operation IDs, reconciliation, and explicit in-progress/confirmed/unknown states. A timeout can mean "the client stopped waiting", not "the server did nothing".
