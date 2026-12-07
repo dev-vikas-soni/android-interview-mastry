@@ -32,5 +32,5 @@ fun showConflictResolutionDialog(
             onChoice(ConflictResolutionChoice.KEEP_LOCAL)
         }
         .create()
-        .also(AlertDialog::show)
+        .also { it.show() }
 }
