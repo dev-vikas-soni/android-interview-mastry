@@ -64,6 +64,27 @@ class NotesDaoTest {
         assertEquals(1, dao.pendingMutations("acct-a").size)
         assertNotEquals(first.idempotencyKey, rebased.idempotencyKey)
     }
+    @Test fun retryReusesThePersistedIdempotencyKey() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "n", "before", 1, "SYNCED"))
+        val mutation = dao.renameOffline("acct-a", "n", "after", 10)
+        val seenKeys = mutableListOf<String>()
+        var calls = 0
+        val remote = NotesRemote { submitted ->
+            seenKeys += submitted.idempotencyKey
+            calls += 1
+            if (calls == 1) RemoteRenameResult.Retryable("connection lost")
+            else RemoteRenameResult.Applied
+        }
+        val repository = NotesSyncRepository(dao, remote)
+
+        val firstAttempt = repository.drain("acct-a")
+        val secondAttempt = repository.drain("acct-a")
+
+        assertEquals(1, firstAttempt.deferred)
+        assertEquals(1, secondAttempt.applied)
+        assertEquals(listOf(mutation.idempotencyKey, mutation.idempotencyKey), seenKeys)
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+    }
     @Test fun deletingAnAccountRemovesOnlyItsNotesAndOutbox() = runBlocking {
         dao.insertNote(NoteEntity("acct-a", "same-id", "A", 1, "SYNCED"))
         dao.insertNote(NoteEntity("acct-b", "same-id", "B", 1, "SYNCED"))
