@@ -148,3 +148,61 @@ Clarify required lifetime. A screen-only upload can belong to a ViewModel. An up
 - [Android coroutine guidance](https://developer.android.com/kotlin/coroutines)
 - [Lifecycle-aware coroutine APIs](https://developer.android.com/topic/libraries/architecture/coroutines)
 - [Compose and Kotlin coroutines](https://developer.android.com/develop/ui/compose/kotlin)
+## 7. Multiple flows with repeatOnLifecycle
+
+Launch one child collection per stream inside the lifecycle block. The block is cancelled below the target state and recreated when the lifecycle returns.
+
+~~~kotlin
+viewLifecycleOwner.lifecycleScope.launch {
+    viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        launch { viewModel.uiState.collect(::render) }
+        launch { viewModel.effects.collect(::handleEffect) }
+    }
+}
+~~~
+
+Do not write sequential infinite collections in the same block:
+
+~~~kotlin
+repeatOnLifecycle(Lifecycle.State.STARTED) {
+    viewModel.uiState.collect(::render) // Never completes
+    viewModel.effects.collect(::handleEffect) // Usually never reached
+}
+~~~
+
+A lifecycle restart creates new collectors. Therefore event replay and consumption semantics still matter; repeatOnLifecycle does not make a SharedFlow durable.
+
+## 8. ViewModel work versus UI collection
+
+A common architecture is: ViewModel owns state production in viewModelScope; the Fragment/Composable owns only the active UI subscription. When the UI stops, collection stops, but a StateFlow retains its latest value. Whether upstream work also stops depends on the ViewModel pipeline—for example, stateIn(WhileSubscribed) observes subscriber count, while a separately launched viewModelScope job continues until the ViewModel is cleared.
+
+Do not infer upstream cancellation merely because the screen is not rendering. Trace the actual Job owner and sharing policy.
+
+## 9. Compose keys and stale callbacks
+
+LaunchedEffect restarts when a key changes. Use stable keys that represent the operation identity; using a constant key for work that depends on changing input can leave stale work running. Conversely, keying on an unstable object can restart expensive work on every recomposition. For a long-lived effect that should keep running but invoke the latest callback, use rememberUpdatedState rather than restarting solely for callback identity.
+
+~~~kotlin
+@Composable
+fun ObserveConnection(
+    source: ConnectionSource,
+    onChanged: (ConnectionState) -> Unit,
+) {
+    val latestOnChanged by rememberUpdatedState(onChanged)
+    LaunchedEffect(source) {
+        source.states.collect { latestOnChanged(it) }
+    }
+}
+~~~
+
+This does not make the source process-durable; it only handles callback freshness within the composition lifetime.
+
+## 10. Lifecycle decision table
+
+| Requirement | Appropriate owner/pattern | Important caveat |
+|---|---|---|
+| Render screen state only while visible | repeatOnLifecycle / collectAsStateWithLifecycle | Stops collection, not necessarily ViewModel work |
+| Load data for a ViewModel | viewModelScope | Ends when ViewModel is cleared, not on every STOP |
+| Work tied to a composable identity | LaunchedEffect(key) | Key changes cancel/restart |
+| User-triggered short UI operation | rememberCoroutineScope or ViewModel event | Pick owner based on whether it is UI-only or business work |
+| Must survive process death | Persist operation + WorkManager or platform-appropriate service | A coroutine scope alone cannot survive process death |
