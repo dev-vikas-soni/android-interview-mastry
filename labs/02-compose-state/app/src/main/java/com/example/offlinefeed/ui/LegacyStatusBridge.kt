@@ -24,7 +24,6 @@ fun LegacyStatusBridge(
         factory = { context ->
             TextView(context).apply {
                 textSize = 14f
-                contentDescription = "Legacy status"
             }
         },
         update = { view ->
