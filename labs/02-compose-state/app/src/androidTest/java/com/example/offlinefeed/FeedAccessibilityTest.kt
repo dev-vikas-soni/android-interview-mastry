@@ -2,13 +2,18 @@ package com.example.offlinefeed
 
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.onNodeWithText\nimport androidx.compose.ui.test.performClick
+import org.junit.Assert.assertEquals\nimport org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.Test
+import org.junit.Test\nimport com.example.offlinefeed.ui.LegacyStatusBridge
 
 class FeedAccessibilityTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
