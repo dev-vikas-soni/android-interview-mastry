@@ -1,72 +1,107 @@
-# Advanced Compose Case Studies and Engineering Labs
+# Advanced Compose: Production Case Studies and Engineering Labs
 
-This chapter is deliberately scenario-driven. Foundational state ownership, effect APIs, stability, and profiling mechanics are covered in chapters 01–04 and 06–14. Use these exercises to connect them under production constraints.
+This chapter is a set of guided investigations. Each case starts with a user-visible symptom, develops a causal model, selects a fix, and defines how to prove the fix. Do not jump to the API name before understanding the failure.
 
 ## Case 1: stale search results overwrite the current query
 
-**Symptom:** User enters "ca", then "cat". The "ca" request completes last and replaces the newer results.
+**Product context:** A marketplace search screen sends requests as the user types. Query `ca` starts request A; query `cat` starts request B. B returns first, then A returns and replaces the newer results.
 
-**Investigation:** Identify request policy (latest-wins), cancellation behavior of the repository, and the point where results become UI state. Determine whether the API cooperates with cancellation.
+**Why it happens:** The UI state holder publishes whichever response completes last. Network completion order is not the same as user intent order.
 
-**Fix:** Cancel obsolete work and validate request identity before publishing. If cancellation is not reliable, request IDs prevent stale publication. Test with a fake repository that deliberately completes requests out of order.
+**Choose a policy:** latest-wins is usually right for search. Cancel obsolete work to save resources, but also validate request identity before publishing because cancellation may not stop every underlying operation immediately.
 
-**Interview signal:** Explain both cancellation and stale-result protection; do not claim cancellation alone is always sufficient.
+**Prove it:** A fake repository exposes deferred responses. Complete B before A and assert the state still represents `cat`. Also test cancellation propagation separately. See [chapter 01](01-state-and-recomposition.md) for the full state-holder implementation.
 
-## Case 2: row expansion state moves after insertion
+**Interview follow-up:** When would latest-wins be wrong? For uploads, payments, or queued commands, dropping earlier work may violate the business contract. Define whether requests should merge, queue, reject duplicates, or execute independently.
 
-**Symptom:** An expanded row appears expanded on a different item after a new item is inserted at index zero.
+## Case 2: expanded state moves to the wrong row
 
-**Cause:** Remembered state followed positional identity rather than the domain item.
+**Product context:** A message list has an expandable reaction panel. A user expands message M2. A new message arrives at the top; now a different row appears expanded.
 
-**Fix:** Give lazy items stable unique keys. Keep state inside the item if it is genuinely row-local; hoist it if the state must survive removal/recreation or be coordinated elsewhere.
+**Causal chain:** The row remembered state by position. Inserting at the beginning changes which logical message occupies that position. The remembered value remains associated with the positional composition identity.
 
-**Validation:** Insert, delete, reorder, and refresh. Verify state follows the logical item and keys remain unique.
+**Fix:** Give each lazy item a stable domain key. Decide whether expansion is truly row-local or must survive row removal/recreation. If it must be coordinated or restored, hoist it to a state holder keyed by message ID.
 
-## Case 3: scroll jank despite low recomposition count
+**Prove it:** Insert, delete, reorder, and refresh. Verify the expansion remains associated with the same message ID. Add a duplicate-key test at the model boundary.
 
-**Symptom:** A feed has few recompositions but misses frames during fling.
+## Case 3: low recomposition count, but scrolling is still janky
 
-**Hypotheses:** Image decode, expensive measurement, GPU overdraw, large graphics layers, allocation/GC, or main-thread contention.
+**Product context:** A feed's Layout Inspector shows few recompositions, yet fling frames are missed.
 
-**Workflow:** Reproduce in release-like build, capture Perfetto, classify the critical path, change one cause, benchmark the same journey, and compare frame-time percentiles. Do not optimize recomposition until the trace supports it.
+**Do not conclude:** “Compose is not recomposing, so Compose cannot be the problem.” Measurement, image decode, allocation/GC, drawing, RenderThread, and GPU work can all cause missed frames.
 
-## Case 4: listener leaks after navigation
+**Investigation:**
+1. Reproduce on a representative physical device with a release-like build.
+2. Capture a Perfetto trace during the exact fling.
+3. Identify the critical path and whether it is main thread, RenderThread, GPU, image pipeline, or scheduling.
+4. Change one measured cause.
+5. Repeat the same journey and compare frame-time distributions.
 
-**Symptom:** Connectivity callbacks continue after leaving the destination.
+**Prove it:** Preserve trace and benchmark artifacts with device/build/dataset metadata. See [chapters 02 and 14](02-stability-and-performance.md).
 
-**Investigation:** Confirm registration and cleanup pair, effect key identity, whether the callback retains an Activity, and whether the observer is scoped at the right level.
+## Case 4: connectivity callbacks continue after navigation
 
-**Fix:** Use DisposableEffect for composition-bound subscription, remove the exact listener instance, and keep long-lived services free of UI references. If subscription should outlive the destination, move ownership to a longer-lived component.
+**Product context:** A screen registers a connectivity listener. After navigating away, callbacks continue and retain a screen or Activity.
 
-## Case 5: process death loses a critical operation
+**Causal chain:** Registration was not paired with cleanup, cleanup used a different listener instance, or the observer was placed at a longer-lived owner than intended.
 
-**Symptom:** A user submits a payment/upload, process is killed, and the screen restarts in an ambiguous state.
+**Fix:** Use `DisposableEffect` for a destination-bound listener, capture the exact listener instance for both add/remove, and key the effect by the resource. If the product requires app-wide observation, move ownership to an app-scoped component that does not retain UI objects.
 
-**Design:** Persist operation identity/status in the data layer; make the operation idempotent; reconstruct UI from durable state. SavedStateHandle may retain a small identifier but is not the durable operation store.
+**Prove it:** A fake source counts active listeners. Navigate in/out repeatedly and assert the count returns to zero. Replace the callback and verify the registered listener invokes the latest callback.
 
-## Lab A: reducer and request-race test
+## Case 5: process death leaves a payment in an ambiguous state
 
-Create a ViewModel/state holder with query, loading, and results. Use a fake repository whose responses can be completed manually. Assert that a response for an obsolete request cannot overwrite the current query. Test cancellation and request identity separately.
+**Product context:** The user taps Pay. The process dies while the request is in flight. On relaunch, the app cannot tell whether payment succeeded.
 
-## Lab B: lazy identity
+**Why saved state is insufficient:** `rememberSaveable` and `SavedStateHandle` restore small UI inputs. They are not durable transaction logs and do not guarantee a remote operation's outcome.
 
-Create a LazyColumn with local expansion state. Insert and reorder rows. Demonstrate the failure without keys and the correct behavior with stable keys. Add a test for duplicate key detection in your model validation.
+**Design:** Give the operation a stable idempotency key; persist operation identity/status in a durable data layer; reconcile with the backend after restart; render the screen from authoritative operation state. A small operation ID may be saved for navigation/restoration, but the durable status belongs in the repository/backend.
+
+**Prove it:** Simulate process recreation at each boundary: before request, request sent, response received but not persisted, persisted success. Verify retry cannot double-charge and UI converges to backend truth.
+
+## Lab A: deterministic request-race harness
+
+Build a ViewModel with query, loading, and results. Use a fake repository that exposes controllable deferred responses. Write one test that fails without request identity and passes after the fix. Include cancellation and non-cooperative repository behavior.
+
+## Lab B: lazy item identity
+
+Build a LazyColumn with row-local expansion state. Demonstrate the positional bug, add stable keys, then decide what should happen when a row is removed and later reinserted. Explain the difference between composition identity and durable UI state.
 
 ## Lab C: lifecycle cleanup
 
-Create a fake listener source that tracks active subscriptions. Navigate into and out of a screen. Assert registration once, cleanup once, and callback freshness when the callback changes.
+Create a fake listener source that tracks active registrations. Navigate into/out of a screen, change the callback, change the source, and toggle observation enabled/disabled. Verify exactly which operations trigger disposal and registration.
 
-## Lab D: performance evidence
+## Lab D: performance evidence pack
 
-Build a mixed-content feed. Record device/build/dataset and benchmark scroll. Capture a trace and identify the critical path. Make one targeted change and record before/after jank and frame-time distributions. Keep the trace and benchmark setup as an artifact.
+Create a mixed-content feed and benchmark a fixed scroll journey. Record device, OS, build, refresh rate, dataset, cache state, and thermal conditions. Capture Perfetto. Classify the bottleneck, make one change, and attach before/after frame-time distributions. Do not report recomposition count as the success metric.
 
 ## Senior/Staff discussion prompts
 
-1. How would you set a shared Compose performance budget across teams?
-2. When would you reject a custom layout abstraction in favor of standard primitives?
-3. How would you roll out a design-system component that changes semantics and interaction behavior?
-4. How would you prioritize a stability refactor when no user-visible regression exists?
-5. How do you decide what UI state must survive process death?
-6. How do you make an animation test deterministic without disabling the behavior under test?
+1. **Shared component jank:** How do you establish a performance contract across six teams without forcing identical device assumptions?
+2. **Custom layout review:** What user requirement justifies owning a custom measure/placement algorithm and its accessibility burden?
+3. **Design system rollout:** How do you migrate semantics and interaction behavior without silently breaking automation or TalkBack?
+4. **Stability refactor:** What evidence justifies a broad API change when no user-visible regression has been measured?
+5. **Process restoration:** Which data is a restoration input, which is durable domain state, and which must be re-fetched?
+6. **Animation testing:** How do you control time without removing the behavior under test?
 
-A strong answer includes ownership, trade-offs, failure modes, measurable outcomes, and prevention mechanisms—not just API names.
+A strong answer states the invariant, ownership boundary, failure mode, alternatives, operational cost, and verification plan. A weak answer only names `remember`, `key`, `LaunchedEffect`, or `derivedStateOf`.
+
+## Capstone: build a production-ready marketplace screen
+
+Deliver a search/feed/detail flow with:
+- Search request race protection and explicit UI state.
+- Lazy list stable identity and mixed content types.
+- A detail screen with lifecycle-aware state collection.
+- A composition-bound listener with deterministic cleanup.
+- Accessible custom interaction and semantics.
+- A repeatable scroll benchmark and trace-based investigation.
+- Restoration rules for query, selected filters, and durable favourites.
+
+**Review checklist:** Can another engineer understand the ownership model without asking you? Can they reproduce the failure before the fix? Are all code examples tied to explicit dependencies and platform assumptions? Is the claimed improvement backed by a measurement?
+
+## Further reading
+
+- [Compose mental model](https://developer.android.com/develop/ui/compose/mental-model)
+- [Compose performance](https://developer.android.com/develop/ui/compose/performance)
+- [Compose side effects](https://developer.android.com/develop/ui/compose/side-effects)
+- [Saving UI state](https://developer.android.com/topic/libraries/architecture/saving-states)
