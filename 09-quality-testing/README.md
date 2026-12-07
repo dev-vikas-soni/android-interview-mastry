@@ -11,3 +11,5 @@ This section explains how to choose the right tests and how to know whether an a
 Which behavior belongs in a unit test, an integration test, or a UI test? How do you make tests reliable? What do you do when a test is flaky? Which checks must pass before release? How do crashes and user reports change your test plan?
 
 Explain the risk each test covers, what it does not cover, and how you would investigate a failure.
+## Integrated practice
+- [Safe offline checkout release](04-quality-engineering-case-study.md) — derive tests from invariants, prove server contracts, control coroutine time, and define release gates.
