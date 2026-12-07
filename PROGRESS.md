@@ -369,3 +369,10 @@ New material:
 
 ### New scope boundary
 The numbered subject curriculum 01–19 has now received a strengthening pass across the earlier work and this continuation. The separate hands-on labs, mock interview scripts, and external research tracker remain distinct assets and should be validated on their own lifecycle rather than inferred complete from the subject-folder expansion.
+
+
+## Generative AI engineering track — 2026-12-07
+
+- Added [20 — Generative AI Engineering](20-generative-ai/README.md), separate from [12 — LLM & AI mobile engineering](12-llm-ai-mobile/README.md). The mobile track remains focused on app/client integration; this track covers model/application engineering and production systems.
+- Added 13 chapters spanning model foundations, inference and context, APIs and multimodal systems, RAG, search/reranking, fine-tuning, tools/agents/MCP, evaluation, security/privacy, production operations, system design, hands-on exercises, and Senior/Staff interview drills.
+- Validation boundary: documentation-only. No runnable GenAI service or provider integration is claimed; no model API execution or code compilation was performed for this addition.

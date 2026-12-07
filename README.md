@@ -21,7 +21,8 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 | Quality & testing | [Test strategy and release confidence](09-quality-testing/README.md) |
 | Build, Gradle & CI/CD | [Lifecycle, caching, convention plugins](10-build-gradle-cicd/README.md) |
 | SDK & library engineering | [API design and compatibility](11-sdk-library-development/README.md) |
-| LLM & AI mobile engineering | [Streaming, tools, RAG, MCP](12-llm-ai-mobile/README.md) |
+| LLM & AI mobile engineering | [Mobile integration and app architecture](12-llm-ai-mobile/README.md) |
+| Generative AI engineering | [Models, RAG, agents, evaluation and production](20-generative-ai/README.md) |
 | Security | [Threat modeling and controls](13-security/README.md) |
 | Leadership & ownership | [Staff behavioral scenarios](14-leadership-ownership/README.md) |
 | Production ownership | [Incident response and SLOs](15-production-ownership/README.md) |
@@ -32,6 +33,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 - [Kotlin coding practice bank](17-coding-practice/README.md) — 15 curated problems with reference implementations, plus timed Android machine-coding exercises.
 - [Mobile system design cases](18-mobile-system-design/README.md) — ride-hailing, food delivery, and e-commerce client architecture, state, consistency, failure recovery, and metrics.
 - [Production debugging drills](19-production-debugging/README.md) — ANR, Compose jank, memory growth, retry storms, and stale UI incidents.
+- [Generative AI engineering](20-generative-ai/README.md) — framework-independent preparation for building, evaluating, securing, and operating GenAI systems.
 - [Hands-on labs](labs/README.md) — six runnable engineering labs. Android quality now includes Compose instrumentation/accessibility semantics tests and a cold-start Macrobenchmark; offline sync has a Room + WorkManager adapter; KMP has a Swift consumer/API compatibility path; and real-time messaging has a tested reducer core. Check CI before treating newly added work as validated.
 - [Timed mock interview rounds](interview-rounds/README.md) — four technical/leadership rounds plus a recorded five-session Senior/Staff mobile mock loop with private recording templates and an evidence-based scorecard.
 - [GitHub Actions link check](.github/workflows/markdown-links.yml) — checks relative Markdown and local image references on pushes and pull requests.
