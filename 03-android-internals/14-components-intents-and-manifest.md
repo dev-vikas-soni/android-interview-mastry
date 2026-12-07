@@ -101,6 +101,14 @@ Keep manifest merge reports in release debugging artifacts when a change unexpec
 
 “I treat components as system-managed entry points with explicit contracts. I choose explicit versus implicit Intents based on trust and routing, design task/Back behavior before flags, give PendingIntents unique identity and minimum mutability, keep receiver callbacks bounded, and treat Services as components rather than threads. Providers and exported components are IPC/security boundaries. I inspect the merged release manifest and test cold/warm task behavior plus unauthorized callers.”
 
+## Staff-level follow-ups
+
+- How do you prevent a transitive SDK from silently adding an exported component or permission?
+- How would you create a manifest/component security gate that scales across many app modules?
+- How do you evolve a deep-link contract while old app versions and external senders remain active?
+
+A strong Staff answer covers merged-manifest diffs, policy-as-code, compatibility windows, telemetry and incident containment.
+
 ## Official references
 
 - [App fundamentals](https://developer.android.com/guide/components/fundamentals)
