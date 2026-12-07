@@ -9,8 +9,9 @@ A cold start can include process creation, class loading, Application creation, 
 ~~~text
 process start
  -> runtime/class loading
- -> ContentProvider initializers
- -> Application creation/onCreate
+ -> Application instance creation / attachBaseContext
+ -> ContentProvider initialization
+ -> Application.onCreate
  -> Activity creation
  -> first draw/first frame
  -> deferred work
