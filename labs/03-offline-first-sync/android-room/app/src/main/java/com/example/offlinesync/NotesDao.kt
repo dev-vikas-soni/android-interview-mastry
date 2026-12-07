@@ -40,6 +40,18 @@ abstract class NotesDao {
     @Query("UPDATE outbox SET status = 'FAILED', lastError = :reason WHERE accountId = :account AND idempotencyKey = :key")
     abstract suspend fun markFailedRow(account: String, key: String, reason: String)
 
+    @Query("DELETE FROM outbox WHERE accountId = :account")
+    abstract suspend fun deleteOutboxForAccount(account: String)
+
+    @Query("DELETE FROM notes WHERE accountId = :account")
+    abstract suspend fun deleteNotesForAccount(account: String)
+
+    @Transaction
+    open suspend fun deleteAccountData(account: String) {
+        deleteOutboxForAccount(account)
+        deleteNotesForAccount(account)
+    }
+
     @Transaction
     open suspend fun renameOffline(account: String, id: String, title: String, nowMillis: Long): OutboxEntity {
         require(account.isNotBlank() && title.isNotBlank())
