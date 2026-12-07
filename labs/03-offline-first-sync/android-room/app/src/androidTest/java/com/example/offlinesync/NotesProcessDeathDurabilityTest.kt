@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.Message
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 @RunWith(AndroidJUnit4::class)
 class NotesProcessDeathDurabilityTest {
@@ -30,8 +32,10 @@ class NotesProcessDeathDurabilityTest {
         val serviceConnected = CountDownLatch(1)
         val writeCompleted = CountDownLatch(1)
         val writerProcessDied = CountDownLatch(1)
+        val requestSent = AtomicBoolean(false)
+        val replyThread = HandlerThread("durability-probe-replies").apply { start() }
 
-        val replyMessenger = Messenger(object : Handler(Looper.getMainLooper()) {
+        val replyMessenger = Messenger(object : Handler(replyThread.looper) {
             override fun handleMessage(message: Message) {
                 if (message.what == DurabilityProbeService.MSG_WRITE_COMPLETE) {
                     writeCompleted.countDown()
@@ -42,13 +46,15 @@ class NotesProcessDeathDurabilityTest {
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                 binder.linkToDeath({ writerProcessDied.countDown() }, 0)
-                writer = Messenger(binder)
                 serviceConnected.countDown()
-                writer.send(
-                    Message.obtain(null, DurabilityProbeService.MSG_WRITE_AND_DIE).apply {
-                        replyTo = replyMessenger
-                    },
-                )
+                if (requestSent.compareAndSet(false, true)) {
+                    writer = Messenger(binder)
+                    writer.send(
+                        Message.obtain(null, DurabilityProbeService.MSG_WRITE_AND_DIE).apply {
+                            replyTo = replyMessenger
+                        },
+                    )
+                }
             }
 
             override fun onServiceDisconnected(name: ComponentName) = Unit
@@ -66,6 +72,7 @@ class NotesProcessDeathDurabilityTest {
             assertTrue("Writer process did not die after its committed write", writerProcessDied.await(10, TimeUnit.SECONDS))
         } finally {
             runCatching { context.unbindService(connection) }
+            replyThread.quitSafely()
         }
 
         val reopened = Room.databaseBuilder(
