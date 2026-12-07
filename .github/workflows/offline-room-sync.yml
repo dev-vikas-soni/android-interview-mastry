@@ -1,4 +1,5 @@
 name: Android Room offline sync
+# Phase 1 full validation refresh: run all lab workflows on a shared main revision.
 on:
   push:
     branches: [main]
