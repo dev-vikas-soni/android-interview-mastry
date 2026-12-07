@@ -40,6 +40,25 @@ The following runs are historical evidence, not a claim that they ran against th
 - Coroutine ownership, Gradle convention plugin, KMP boundary, SQLite offline sync, messaging reducer, and coding-practice fixture have recorded successful runs in [PROGRESS.md](PROGRESS.md). These are scoped to their listed commands and historical commits.
 - The current main revision before the Phase 1 documentation update was e2ddc35fe213d699db69270d9203e935878bc9a2; its Markdown/local-reference workflow passed in [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528).
 
+## Chapter quality gate
+
+A substantial interview-preparation chapter should contain the following, with depth appropriate to the topic:
+
+- **Mental model:** what the concept solves, when it applies, and what it does not solve.
+- **Mechanism/internals:** the runtime, framework, lifecycle, compiler, or distributed-system behavior that explains the outcome.
+- **Implementation:** realistic Kotlin/Android examples with required context and ownership made explicit.
+- **Production scenario:** a concrete product problem and the constraints that shape the design.
+- **Trade-offs:** viable alternatives, selection criteria, costs, and migration considerations.
+- **Failure modes:** race conditions, cancellation, process death, stale data, resource leaks, security risks, and operational failure where relevant.
+- **Debugging evidence:** which logs, traces, metrics, heap/CPU/network evidence, or platform tools distinguish competing hypotheses.
+- **Testing:** focused unit/contract/integration/device tests, negative cases, determinism, and known coverage gaps.
+- **Interview execution:** a concise Senior-level answer plus Staff-level follow-ups on scale, ownership, rollout, and organizational impact.
+- **Practice:** exercises with observable acceptance criteria, not only discussion prompts.
+
+### Technical accuracy review
+
+Before treating guidance as interview-ready, check API contracts and version assumptions against normative sources; distinguish platform guarantees from implementation details; verify lifecycle and threading ownership; inspect cancellation and exception propagation; reason about concurrency and consistency; qualify performance claims with measurement context; avoid unjustified exactly-once or durability claims; include security/privacy boundaries; and verify every claimed runnable example against its named fixture and command. If a point is not verified, label it as an assumption, illustrative example, or open question.
+
 ## Chapter and code-example contract
 
 For each substantial chapter:

@@ -41,7 +41,7 @@ Senior, Staff, and Lead Android candidates working with Kotlin/Java, Jetpack Com
 
 ## How to use this repository
 
-Use [VALIDATION.md](VALIDATION.md) to distinguish documentation coverage from code compilation, JVM tests, Android instrumentation, iOS/Swift consumer checks, and device benchmarks. The [progress tracker](PROGRESS.md) records completed work and outstanding validation; the [roadmap](ROADMAP.md) is a learning sequence, not a completion checklist.
+Use [VALIDATION.md](VALIDATION.md) for the chapter quality gate and to distinguish documentation coverage from code compilation, JVM tests, Android instrumentation, iOS/Swift consumer checks, and device benchmarks. The [progress tracker](PROGRESS.md) records completed work and outstanding validation; the [roadmap](ROADMAP.md) is a learning sequence, not a completion checklist.
 
 1. Follow the [roadmap](ROADMAP.md) and [progress tracker](PROGRESS.md).
 2. Read each chapter for its mental model, implementation details, edge cases, and trade-offs.

@@ -2,11 +2,11 @@
 
 Last updated: 2026-12-07
 
-## Current phase status
+## Prior curriculum-expansion status
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest current-main documentation link check before this Phase 1 update: [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528) — passed for commit e2ddc35fe213d699db69270d9203e935878bc9a2. A new check is expected for the Phase 1 commit.
+Latest current-main documentation link check: [run 47786930398](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786930398) — passed for the Phase 1 documentation revision. The earlier pre-Phase 1 check [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528) passed on commit e2ddc35fe213d699db69270d9203e935878bc9a2.
 
 ## Repository status
 
