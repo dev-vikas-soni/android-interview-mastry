@@ -165,3 +165,67 @@ catch handles upstream exceptions relative to its position and is transparent to
 
 ### “When do you use buffer, conflate or collectLatest?”
 buffer decouples producer/consumer with a channel and can increase concurrency/queued work; conflate allows the current collector action to finish while retaining the latest pending value; collectLatest cancels the previous action when a new value arrives. I choose based on whether every item matters, whether in-flight work is cancellable and what ordering the product requires.
+## 14. SharedFlow delivery semantics in detail
+
+A SharedFlow is a broadcast stream. Every active subscriber is offered each emission according to the configured replay/buffer/overflow policy; it is not a work queue where one consumer takes ownership of each item.
+
+~~~kotlin
+val signals = MutableSharedFlow<UiSignal>(
+    replay = 0,
+    extraBufferCapacity = 1,
+    onBufferOverflow = BufferOverflow.DROP_OLDEST,
+)
+~~~
+
+Interpret these settings precisely:
+
+- replay is the number of most-recent values retained for future subscribers.
+- extraBufferCapacity adds lag capacity for active subscribers beyond replay.
+- onBufferOverflow applies when the buffer is full and a subscriber is too slow. It is meaningful only when there is a buffer to overflow.
+- With no subscribers, only replay values are retained. Extra buffer capacity does not become an offline queue. With replay zero, an emission made while nobody is collecting is not delivered later.
+- emit can suspend under the SUSPEND policy when active subscribers cannot keep up. tryEmit reports whether the emission was accepted under current conditions; do not treat true as proof that every future subscriber will observe it.
+
+A SharedFlow with replay zero is suitable for intentionally ephemeral signals, not durable commands. If the user must eventually see or acknowledge an outcome, persist the outcome as state and derive the UI from that state.
+
+## 15. Callback adapters: callbackFlow and awaitClose
+
+Use callbackFlow when adapting a multi-shot callback API. Register the callback inside the builder, send values with trySend/send, and unregister it in awaitClose.
+
+~~~kotlin
+fun LocationClient.locations(): Flow<Location> = callbackFlow {
+    val listener = LocationListener { location ->
+        trySend(location).onFailure { cause ->
+            // Collector may have cancelled or channel may be closed.
+            // Record actionable failures; do not crash a callback thread.
+        }
+    }
+    register(listener)
+    awaitClose { unregister(listener) }
+}.buffer(Channel.CONFLATED)
+~~~
+
+The conflated buffer is a domain choice: it is reasonable when only the latest location matters, but wrong if every sample must be processed. The adapter must handle registration failure and ensure unregistration runs exactly once. Do not launch an unbounded coroutine for every callback. For a one-shot callback, use suspendCancellableCoroutine and unregister/cancel the underlying request in invokeOnCancellation.
+
+## 16. Flattening and concurrency limits
+
+- flatMapConcat collects inner flows sequentially; the next inner flow waits for the previous one to complete.
+- flatMapMerge(concurrency = n) collects up to the configured number of inner flows concurrently. It can improve throughput but changes ordering and increases resource pressure.
+- flatMapLatest cancels the previous inner collection when a new upstream value arrives; use it when prior work is obsolete.
+
+A concurrency limit is not a rate limit. If a backend allows only a certain request rate, use an explicit rate-limiting policy as well. Concurrency does not guarantee output order: if results must be presented in input order, attach sequence identifiers and reorder deliberately or choose sequential processing.
+
+## 17. Operator fusion and measurement caution
+
+Adjacent channel-based operators can be fused by the Flow implementation, so do not assume every buffer call allocates an independent queue. Correctness should depend on documented semantics, not an imagined internal topology. Benchmark the real pipeline with representative payload sizes, producer rates, cancellation, and slow-consumer behavior. Measure queue depth/latency and dropped values, not only total throughput.
+
+## 18. Production review checklist
+
+Before shipping a Flow pipeline, document:
+1. Is the source cold, hot, callback-backed, or shared?
+2. Who owns the upstream Job and when does it stop?
+3. Can more than one collector duplicate work?
+4. Are all values required, or can values be conflated/dropped?
+5. What are replay, buffer capacity, and overflow semantics?
+6. Can operators cancel in-flight work, and does the dependency cooperate?
+7. Which failures are retried, with what budget and idempotency guarantee?
+8. What telemetry reveals stalled collectors, duplicate subscriptions, or drops?
