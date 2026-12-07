@@ -36,6 +36,7 @@ class NotesSyncSchedulerTest {
 
     @After fun cancelTestWork() {
         workManager.cancelAllWork().result.get(5, TimeUnit.SECONDS)
+        WorkManagerTestInitHelper.closeWorkDatabase()
     }
 
     @Test fun accountQueueCarriesAccountAndWaitsForNetworkConstraint() {
