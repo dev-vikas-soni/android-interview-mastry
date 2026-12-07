@@ -18,6 +18,7 @@ android {
     buildTypes {
         create("benchmark") {
             initWith(getByName("release"))
+            isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
