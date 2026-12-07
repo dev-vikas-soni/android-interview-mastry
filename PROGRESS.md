@@ -488,3 +488,14 @@ These latest runs are the validation gate for the corrections above. Earlier fai
 - Compose [run 47819123337](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47819123337) has a passing Android build/unit job; its Android 15 emulator UI/accessibility + Macrobenchmark job was still in progress at last check.
 
 **No Phase 2 green closeout is claimed yet.** The latest Room run must compile and pass all Room/WorkManager instrumentation; the latest Compose run must pass its emulator UI tests and Macrobenchmark harness.
+
+
+## Phase 2 Room validation closeout — 2026-12-07
+
+The latest Room/WorkManager and SQLite sync validations passed on the same corrected source commit:
+
+- **Room + WorkManager instrumentation:** [run 47821390892](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47821390892), commit [7e4d4ac](https://github.com/dev-vikas-soni/android-interview-mastry/commit/7e4d4ac61e15b316da57c530817d1886fa516370) — emulator Android 15 booted; all 10 instrumentation tests passed. The WorkInfo observer is now attached and removed on the instrumentation main thread; the latch wait remains off-main.
+- **SQLite outbox regression suite:** [run 47821391077](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47821391077), same commit — passed.
+- The prior Room failure [run 47820827815](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47820827815) was a test-threading defect (`LiveData.observeForever` called from a background thread), corrected in 7e4d4ac. It was not a scheduler behavior failure.
+
+Phase 2 implementation evidence now includes Compose/View interop and manifest-security instrumentation, Room migration/schema/outbox/conflict/account policy tests, WorkManager TestDriver constraint/retry/account-isolation coverage, and the Android 12–16 platform guidance. Phase 2 remains **in progress**: the remaining gates are (1) explicit process-death/reopen coverage beyond database migration/restart semantics, (2) negative component/deep-link/permission behavior across more than the single Android 15 emulator API level, (3) a repeatable startup/performance baseline on a controlled physical-device configuration, and (4) manual TalkBack/accessibility review plus host-owned real-backend idempotency/auth contracts. These cannot be inferred from the current green CI runs.
