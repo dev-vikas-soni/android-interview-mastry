@@ -40,6 +40,23 @@ The following runs are historical evidence, not a claim that they ran against th
 - Coroutine ownership, Gradle convention plugin, KMP boundary, SQLite offline sync, messaging reducer, and coding-practice fixture have recorded successful runs in [PROGRESS.md](PROGRESS.md). These are scoped to their listed commands and historical commits.
 - The current main revision before the Phase 1 documentation update was e2ddc35fe213d699db69270d9203e935878bc9a2; its Markdown/local-reference workflow passed in [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528).
 
+## Phase 1 current-main CI refresh
+
+All eight executable lab workflows were triggered by the lab-entry-point update on commit 4f84ca398287dcc7999ef648502d69699109c89f. The results below are scoped to that source revision:
+
+- Coroutine ownership: [run 47786762848](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762848) — passed.
+- Compose feed: [run 47786762900](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762900) — Android build, unit tests, and debug APK assembly passed; device UI/accessibility and Macrobenchmark job was still running at the latest status check.
+- SQLite offline sync: [run 47786762670](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762670) — passed.
+- Room + WorkManager: [run 47786762637](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762637) — emulator instrumentation job was still running at the latest status check; no pass is claimed.
+- Gradle convention plugin: [run 47786762713](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762713) — passed.
+- KMP boundary: [run 47786762753](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762753) — JVM/API check, Android target compile, iOS simulator framework link, and Swift consumer compile passed.
+- Real-time messaging: [run 47786762829](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762829) — passed.
+- Coding-practice JVM fixtures: [run 47786762649](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762649) — passed.
+- Markdown/local-reference check on the same lab commit: [run 47786762644](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762644) — passed.
+- Final documentation-only follow-up link check after the chapter quality gate was added: [run 47787429821](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47787429821) — passed.
+
+The Compose device and Room emulator jobs were still active when this matrix was refreshed. Do not mark Phase 1 complete until their terminal results are recorded and any failures are classified. Later documentation-only commits do not change the lab source revision used by the eight workflows above.
+
 ## Chapter quality gate
 
 A substantial interview-preparation chapter should contain the following, with depth appropriate to the topic:

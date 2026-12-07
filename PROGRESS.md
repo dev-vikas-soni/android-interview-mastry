@@ -6,7 +6,11 @@ Last updated: 2026-12-07
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest current-main documentation link check: [run 47786930398](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786930398) — passed for the Phase 1 documentation revision. The earlier pre-Phase 1 check [run 47785000528](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47785000528) passed on commit e2ddc35fe213d699db69270d9203e935878bc9a2.
+Latest documentation link check: [run 47787429821](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47787429821) — passed after the Phase 1 chapter-quality-gate update.
+
+## Phase 1 CI refresh — 2026-12-07
+
+The eight executable lab workflows were triggered against source commit [4f84ca3](https://github.com/dev-vikas-soni/android-interview-mastry/commit/4f84ca398287dcc7999ef648502d69699109c89f). Coroutine ownership, SQLite sync, Gradle TestKit, KMP (including Swift consumer), real-time messaging, and coding-practice fixtures passed. Compose build/unit tests passed; its device UI/Macrobenchmark job remained in progress at the last status check. Room instrumentation also remained in progress. See [VALIDATION.md](VALIDATION.md) for run-by-run evidence. Phase 1 remains open until the two emulator jobs reach terminal states.
 
 ## Repository status
 
