@@ -355,3 +355,37 @@ Continued the remaining subject-file pass with focused additions to the files th
 All nine documentation updates passed the Markdown link workflow individually; latest checked run [47625402976](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625402976) succeeded. The coding-practice executable suite remains green at [47625087716](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625087716). This batch changed interview guidance and documentation, not executable source, so the JVM suite was not rerun for these prose-only commits.
 
 Files still require targeted review and platform-level validation; a successful Markdown check is not a technical correctness proof. The earlier stated limits on Android emulator, Room instrumentation, and full-repository line-by-line audit remain in force.
+
+
+## Repository-wide parallel subject-folder expansion — 2026-12-07
+
+### Scope completed in this pass
+The remaining numbered subject folders 06–19 were expanded directly on main. Each folder received an integrated scenario/case-study chapter, and each corresponding README was updated to link the new material. Existing chapters and representative excerpts were reviewed for topic coverage and technical precision; this pass was an expansion and navigation pass, not a claim that every legacy Markdown paragraph was line-edited.
+
+New material:
+- 06 modularization: checkout extraction, dependency boundaries, build governance, migration measurement.
+- 07 KMP: shared authentication SDK, Swift facade, Kotlin/Native interop, target/release gates.
+- 08 performance: missing frame-pipeline/benchmarking chapter; README sequence corrected.
+- 09 quality/testing: offline checkout risk model, layered contracts, deterministic coroutine tests, release gates.
+- 10 build/Gradle/CI: convention plugins, TestKit, cache trust, CI isolation, migration metrics.
+- 11 SDK/library: consumer-only R8/metadata failure, compatibility dimensions, immutable remediation.
+- 12 LLM/AI mobile: grounded support assistant, typed streaming, retrieval authorization, idempotent tools, evaluation.
+- 13 security: credential exposure incident response, telemetry redaction, account isolation, negative tests.
+- 14 leadership: evidence-backed Staff story workshop and follow-up pressure tests.
+- 15 production ownership: checkout incident simulation, command roles, reconciliation, rollout guardrails.
+- 16 Staff scenarios: organization-scale platform standardization, decision rights, paved roads, team autonomy.
+- 17 coding practice: foundational algorithms, concurrency/API contracts, Android feature implementation.
+- 18 mobile system design: chat/realtime, offline-first commerce, location-aware delivery.
+- 19 production debugging: cross-layer duplicate-upload and stale-state investigation.
+
+### Navigation and verification
+- Added links for all new chapters in their folder READMEs.
+- Re-fetched the 18 new Markdown chapters from main; confirmed their paths exist and code-fence markers are balanced.
+- Re-fetched the 14 affected folder READMEs and confirmed the new chapter links are present.
+- Corrected the recorded mock-loop README's duplicated numbered step.
+- No new Kotlin/Android/KMP/Gradle implementation code was added in this pass. Therefore no new compiler, Android device, Xcode, TestKit, or benchmark validation is claimed.
+- Existing executable labs remain separate validation assets; their prior CI evidence is not extended to the newly authored design chapters.
+- This is not a line-by-line re-audit of every pre-existing chapter, nor a claim of production readiness. Legacy chapter-specific validation gaps remain as documented above.
+
+### New scope boundary
+The numbered subject curriculum 01–19 has now received a strengthening pass across the earlier work and this continuation. The separate hands-on labs, mock interview scripts, and external research tracker remain distinct assets and should be validated on their own lifecycle rather than inferred complete from the subject-folder expansion.
