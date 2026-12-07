@@ -40,3 +40,5 @@ Cancel obsolete work where possible and guard state updates with request identit
 8. **Learning:** What should the team change to avoid a repeat?
 
 Do not call a guess a root cause. Say what evidence you still need.
+## Integrated practice
+- [Duplicate uploads and stale UI walkthrough](04-cross-layer-incident-walkthrough.md) — trace one operation across UI, database, worker, network, server, and cache.
