@@ -146,3 +146,10 @@ Use multiple signals rather than treating one heap number as proof:
 - Bitmap dimensions, decoded pixel formats and cache budgets for image-heavy screens.
 
 A leak is an object retained beyond its intended lifetime. A large but bounded cache may be intentional; a transient peak may come from duplicate decoded images or concurrent parsing. Fix the owner/budget, not just the symptom by clearing every cache on every callback.
+
+
+## Related platform deep dives
+
+- [Components, Intents and manifest](14-components-intents-and-manifest.md) — service/provider contracts and manifest exposure.
+- [Permissions and app security](11-permissions-and-app-security.md) — caller authorization, URI grants and exported IPC surfaces.
+- [Networking and HTTP](09-networking-and-http.md) — remote-operation ambiguity, idempotency and retry semantics.

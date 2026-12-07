@@ -100,3 +100,10 @@ When a thread is blocked, inspect both the waiting thread and the lock owner. A 
 | Partial file write | Fault injection between write and rename |
 | Race in repository cache | Concurrent tests with deterministic barriers |
 | URI permission loss | Reopen after process restart and handle revoked grant |
+
+
+## Related platform deep dives
+
+- [Views and Compose interoperability](08-views-compose-interoperability.md) — measurement, composition disposal, nested scroll and insets.
+- [Storage engineering](10-storage-room-files-and-backup.md) — Room transactions, migrations, DataStore and atomic file publication.
+- [Startup and components](12-startup-components-and-app-initialization.md) — first-frame critical path and performance measurement.

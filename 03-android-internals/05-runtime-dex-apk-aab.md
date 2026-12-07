@@ -244,3 +244,9 @@ For a release candidate, verify the artifact users actually receive:
 - Compare download size and installed size; they are not the same metric.
 
 A successful debug install does not validate Play-generated splits, release shrinking, signing, or dynamic feature delivery.
+
+
+## Related platform deep dives
+
+- [Startup and app initialization](12-startup-components-and-app-initialization.md) — ContentProvider/App Startup and Baseline Profiles.
+- [Platform compatibility/testing matrix](13-platform-compatibility-and-testing-matrix.md) — minified release, split installation and upgrade coverage.

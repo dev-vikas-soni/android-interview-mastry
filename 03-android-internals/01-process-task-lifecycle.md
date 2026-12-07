@@ -223,3 +223,10 @@ SavedStateHandle and saved instance state are intended for small values needed t
 ## 13. Task and PendingIntent identity checklist
 
 When a notification or deep link opens the wrong destination, inspect the complete identity used to create the PendingIntent: operation type, request code, component/action/data/type/categories and relevant flags. Extras alone do not participate in PendingIntent matching. Use unique data URIs or request codes for distinct notification targets, and choose mutability only when a platform/API contract requires it. Then test two notifications with different target IDs and both cold and warm task states.
+
+
+## Related platform deep dives
+
+- [Components, Intents and manifest](14-components-intents-and-manifest.md) — task routing, PendingIntent identity and component entry points.
+- [Permissions and app security](11-permissions-and-app-security.md) — exported destinations, deep-link authorization and capability lifecycle.
+- [Startup and components](12-startup-components-and-app-initialization.md) — process creation and Application/provider initialization.
