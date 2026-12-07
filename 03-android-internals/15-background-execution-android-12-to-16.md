@@ -104,7 +104,7 @@ UIDT jobs are not “unlimited background execution.” They remain subject to s
 
 For apps targeting API 35+, dataSync and mediaProcessing FGS types have a shared per-type six-hour allowance in a 24-hour period while the app is in the background. The allowance is shared across all services of the same type in the app; it is not six hours per Service instance. Bringing the app to the foreground resets the timer.
 
-When the limit is reached, the system calls Service.onTimeout(type, startId). The service has only a few seconds to stop itself. If it does not, the system reports a fatal service exception. Implement the timeout callback and stop promptly; do not start another instance expecting a fresh allowance.
+When the limit is reached, the system calls Service.onTimeout(startId, fgsType). The service has only a few seconds to stop itself. If it does not, the system reports a fatal service exception. Implement the timeout callback and stop promptly; do not start another instance expecting a fresh allowance.
 
 The mediaProcessing type was introduced in Android 15. The shortService type has its own shorter limit and different rules; do not conflate it with the six-hour dataSync/mediaProcessing limit.
 
