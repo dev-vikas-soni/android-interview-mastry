@@ -1,57 +1,143 @@
-# Compose Runtime Internals
+# Compose Runtime Internals: From State Write to Pixels
 
-This chapter explains the runtime model behind the public API. Internal representations evolve; treat details such as slot storage as implementation knowledge, not a compatibility promise.
+This chapter follows one concrete event through Compose: **a user taps Like on a product card**. The heart icon changes, the product count updates, and perhaps a parent summary changes. Understanding the pipeline helps explain identity, recomposition, skipping, and why a composable body must not perform side effects.
 
-## Composition as a tree transformation
+> Runtime implementation details evolve. The public mental model is stable enough for engineering reasoning; slot-table structures and generated implementation details are not APIs to depend on.
 
-A composable call contributes groups and nodes to a composition. The runtime retains identity and positional information so it can reuse prior work, associate remembered values with call sites, and update the host UI tree through an Applier.
+## 1. The declarative contract
 
-Conceptual pipeline:
-1. Snapshot writes or changed inputs invalidate relevant scopes.
-2. The Recomposer schedules work.
-3. The Composer executes affected composable scopes and reconciles the result with the prior composition.
-4. Changes are recorded.
-5. The Applier applies those changes to the UI tree.
-6. Measurement, placement, and drawing run as required.
+A composable describes what UI should look like for the current inputs. It is not an imperative script that must run exactly once.
 
-Do not call this a conventional virtual-DOM diff. Compose uses compiler/runtime cooperation, positional groups, remembered slots, and Applier-based updates. The analogy to other declarative frameworks is limited.
+```kotlin
+@Composable
+fun LikeButton(liked: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            contentDescription = if (liked) "Unlike" else "Like",
+        )
+    }
+}
+```
 
-## Identity, groups, and remember
+The caller owns `liked`. The composable renders it. When the user taps, the callback expresses intent; the owner changes state; Compose updates the UI. If you put a network call directly in the composable body, recomposition could repeat it because the body is not an event handler.
 
-Remembered values belong to a position and identity in the composition. Moving a call between branches or changing loop structure can change which logical item owns remembered state. Explicit keys provide identity when position alone is insufficient.
+## 2. The lifecycle of an observed state write
 
-For repeated content, use stable keys. Lazy layouts provide their own key parameter; use it rather than wrapping a whole list in arbitrary key blocks. Keys must be unique within the relevant container and stable across refreshes when item identity matters.
+Conceptually, the path is:
 
-## Restartable and skippable functions
+1. The composable reads snapshot state while composing. Compose records which scope observed that state.
+2. A user event changes the state.
+3. The snapshot system makes the write observable and invalidates scopes that read the changed state.
+4. The Recomposer schedules affected work.
+5. The Composer re-executes affected scopes and reconciles the new description with the existing composition.
+6. Changes are applied to the UI tree through an Applier.
+7. Measurement, placement, and drawing run as required to produce the frame.
 
-The Compose compiler transforms composable functions so the runtime can track calls, parameters, and restart scopes. A restartable scope can be re-executed when observed inputs change. A skippable function can be skipped when the compiler/runtime can establish that its inputs have not meaningfully changed under the active stability and skipping rules.
+This is not a guarantee of one recomposition per state write. Several writes can be coalesced; a recomposition can be skipped or cancelled; and a state change that only affects drawing may not require a full composition pass.
 
-These are not synonyms. A function can be restartable without being skippable. Generated parameter names such as $changed are implementation details, not public APIs. Inspect compiler reports for the exact toolchain when investigating generated behavior.
+**Interview precision:** do not say “Compose diffs a virtual DOM.” Both systems are declarative, but Compose uses compiler/runtime cooperation, positional groups, remembered slots, and Applier-based updates. The analogy is limited.
 
-## Optimistic recomposition
+## 3. Composition identity: why remember belongs to a call site
 
-Composable bodies must be side-effect free. Recomposition can be cancelled, restarted, or skipped. A body may execute without its changes being applied. Network requests, analytics events, navigation, and external mutation do not belong directly in a composable body.
+Consider a list of users where each row remembers whether its menu is open. Remembered values are associated with a position and identity in the composition. If the list is reordered without stable item identity, a remembered value can become associated with a different logical user.
 
-Use event callbacks for user-initiated work, LaunchedEffect for suspend work whose lifetime follows composition identity, DisposableEffect for paired registration and cleanup, and ViewModel/repository ownership for operations that must outlive a composition.
+```kotlin
+LazyColumn {
+    items(users, key = { it.id }) { user ->
+        UserRow(user)
+    }
+}
+```
 
-## Recomposer and frame coordination
+The key tells the lazy layout which logical item is which across insertions and moves. Keys must be stable and unique within the relevant collection.
 
-The Recomposer coordinates invalidated compositions. It does not promise one composition per state write. Multiple writes may be coalesced and work is scheduled around frame production. Composition, apply, measure, placement, and draw are distinct concerns within a visible frame.
+There are three related concepts:
+- **Call-site identity:** the source location and structure of a composable call.
+- **Explicit composition key:** disambiguates identity when the same call site represents different logical entities.
+- **Lazy item key:** gives each lazy item stable domain identity for insertions, removals, and reorder.
 
-When debugging a missed frame, identify the expensive phase. A composition count cannot tell you whether the critical path was Kotlin execution, measurement, drawing, RenderThread, GPU, image decode, or main-thread contention.
+Do not add keys everywhere mechanically. Use them where logical identity differs from positional identity. If a value must survive removal from composition, a key alone is not enough; the state needs a longer-lived owner.
 
-## Senior interview answers
+## 4. Groups, slots, and the Composer
 
-**What happens after mutableStateOf changes?** A write participates in the snapshot system. Compositions and scopes that observed the relevant state can be invalidated. The Recomposer schedules work; the Composer re-executes affected scopes and records changes; the Applier applies tree updates. Layout and draw run as required. Scheduling can coalesce writes, so there is no one-write/one-recomposition guarantee.
+The compiler transforms composable calls so the runtime can track groups and restart scopes. The runtime retains remembered values and identity information associated with those groups. This retained structure is often discussed in terms of a slot table.
 
-**Is Compose a virtual DOM?** Not in the strict sense. Both are declarative systems, but Compose's compiler/runtime cooperation, positional groups, slot-based remembered state, and Applier-based tree updates form a different model. The analogy helps explain declarative UI, not implementation details.
+Useful conceptual mapping:
+- A **group** represents a region of composition with identity and structure.
+- A **slot** stores retained information such as remembered values.
+- A **restart scope** is a region that can be re-executed when observed inputs change.
+- The **Applier** applies structural changes to the target UI tree.
 
-## Exercise
+These terms help explain behavior, but do not build application logic around internal slot indexes, generated parameter masks, or exact group layouts. Those are implementation details.
 
-Build a list with per-row remembered expansion state. Reorder the backing list. Observe how positional identity can associate remembered state with a different logical item, then add stable item keys. Explain call-site identity, explicit keys, and lazy item keys separately.
+## 5. Restartable is not the same as skippable
+
+A restartable composable can be re-executed when its observed inputs change. A skippable composable can be skipped when the compiler/runtime determines its inputs have not meaningfully changed under the active stability and skipping rules.
+
+A function may be restartable without being skippable. Strong skipping changes which functions can be skipped; it does not make mutable data contracts safe. See [chapter 07](07-compiler-stability-and-snapshots.md) for compiler and stability behavior.
+
+When investigating a suspected issue:
+1. Check the actual compiler/runtime versions.
+2. Inspect compiler reports.
+3. Identify the state reads and parameters involved.
+4. Confirm whether the scope is actually on the slow path.
+5. Measure before changing annotations or splitting composables.
+
+## 6. Optimistic recomposition explains why side effects are unsafe in the body
+
+Compose can perform optimistic recomposition: work may be cancelled or restarted before changes are applied. A body can execute without its proposed UI changes becoming the committed result.
+
+Therefore, this is incorrect:
+
+```kotlin
+@Composable
+fun ProductCard(product: Product) {
+    analytics.track("card_rendered") // Wrong: rendering is not a user event
+    repository.refresh(product.id)  // Wrong: body execution is not request ownership
+    Text(product.name)
+}
+```
+
+Move analytics to the actual impression/event policy, and repository work to a ViewModel or an effect with a clearly defined lifecycle. Choose `LaunchedEffect`, `DisposableEffect`, or event callbacks based on the trigger and lifetime, not because they are convenient.
+
+## 7. Recomposer and frame production
+
+The Recomposer coordinates invalidated compositions. It does not promise a one-to-one mapping between state writes and recompositions. Composition, apply, measure, placement, draw, RenderThread, and GPU work are distinct parts of producing a visible frame.
+
+A missed frame may be caused by:
+- Expensive Kotlin work during composition.
+- Repeated or complex measurement.
+- Expensive drawing, clipping, or offscreen layers.
+- Image decode or allocation/GC.
+- Main-thread blocking or lock contention.
+- RenderThread/GPU fill or texture pressure.
+
+A recomposition counter cannot identify all of these. Use Layout Inspector to form hypotheses and Perfetto/Macrobenchmark to validate them.
+
+## 8. Worked debugging exercise
+
+Create a product feed with a Like button and per-row menu state.
+
+1. Start with positional list identity and reproduce state moving after insertion.
+2. Add stable lazy keys and explain why the behavior changes.
+3. Add a state write that affects only a color; inspect whether the full screen needs composition.
+4. Add an expensive operation to the composable body and observe why it can repeat.
+5. Move the operation to an explicit owner.
+6. Capture a trace before and after a deliberately expensive UI change.
+
+**Acceptance criteria:** explain the state-write pipeline in order; distinguish composition identity from durable state ownership; explain why recomposition count is not a frame-time metric.
+
+## Interview answers
+
+**What happens after mutableStateOf changes?** “The write participates in snapshot observation. Scopes that read the changed state can be invalidated. The Recomposer schedules work; the Composer re-executes affected scopes and records changes; the Applier updates the UI tree. Layout and draw run as needed. Scheduling can coalesce work.”
+
+**Is Compose a virtual DOM?** “It is declarative, but that analogy does not describe the implementation. Compose uses compiler/runtime cooperation, positional groups, remembered slots, restart scopes, and Applier-based updates.”
+
+**Why must composables be side-effect free?** “A composable body may be skipped, restarted, or cancelled. A render pass is not a reliable event-delivery mechanism. Effects and state holders give work an explicit trigger and lifetime.”
 
 ## References
 
 - [Compose mental model](https://developer.android.com/develop/ui/compose/mental-model)
-- [Compose compiler stability diagnostics](https://developer.android.com/develop/ui/compose/performance/stability/diagnose)
 - [Compose runtime source](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/runtime/)
+- [Stability diagnostics](https://developer.android.com/develop/ui/compose/performance/stability/diagnose)
