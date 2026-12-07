@@ -514,3 +514,8 @@ Phase 2 implementation evidence now includes Compose/View interop and manifest-s
 Expanded [Android startup and initialization](03-android-internals/12-startup-components-and-app-initialization.md) with a reproducible Macrobenchmark design, cold/warm/hot and compilation controls, initial-display versus fully-drawn semantics, trace interpretation, Baseline Profile verification boundaries, and multi-team startup budgets. The included Kotlin benchmark is explicitly a skeleton, not a claimed measured result.
 
 The Compose API matrix workflow [47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) has its build/unit job passing; API 29 and API 35 emulator jobs were still executing at the time of this update. Do not mark the matrix complete until both device jobs pass.
+
+
+### Actual process-death test implementation — 2026-12-07
+
+Implemented a debug-only isolated writer service (`:durabilityprobe`) and `NotesProcessDeathDurabilityTest`. The service commits the note/outbox transaction, closes Room, acknowledges the instrumentation process, and kills its own process. The test waits for Binder death before opening the same database from the surviving test process and checking the note/revision/outbox/idempotency key. This closes the previously documented process-death implementation gap if CI passes; sudden power-loss and mid-transaction kill testing remain out of scope. The first compile/run with the full durability + sign-out + retry regression set is [Room run 47823848580](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47823848580), currently in progress.
