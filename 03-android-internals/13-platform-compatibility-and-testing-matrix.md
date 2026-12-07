@@ -22,6 +22,18 @@ Target SDK upgrades can change permission, background execution, notification, s
 | Runtime/package | ABI splits, R8, desugaring, dynamic features | Minified release, split install, upgrade |
 | Security | Exported components, TLS, Keystore | Untrusted caller, invalid cert, key invalidation |
 
+### Current platform-change regression set
+
+Keep a target-SDK upgrade test list alongside the general device matrix:
+
+- Android 12 / target 31: background FGS start denial, explicit exported attributes for manifest components with intent filters, PendingIntent mutability declaration, exact-alarm access.
+- Android 13 / target 33: notification permission granted/denied, media permission split, notification-channel disabled state.
+- Android 14 / target 34: FGS type/type-specific permission validation, partial photo-library access, dynamic receiver export flags, implicit Intent and mutable PendingIntent restrictions.
+- Android 15 / target 35: dataSync/mediaProcessing FGS timeout and BOOT_COMPLETED launch restrictions.
+- Android 16 / API 36: job quota behavior while an FGS is active, stop-reason diagnostics and UIDT suitability.
+
+Run each test against both the relevant OS version and target-SDK behavior. A device upgrade and an app target-SDK upgrade are different migrations; test both.
+
 ## 3. Test layers and what they prove
 
 - JVM unit: deterministic business logic, parsers, reducers and retry policy.
