@@ -57,7 +57,8 @@ Latest current-main documentation link check before this Phase 1 update: [run 47
 - KMP full validation: [run 47551307612](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551307612) — JVM tests + binary API check, Android target compilation, iOS simulator framework link, and Swift consumer compile all succeeded.
 - SQLite offline-sync outbox tests: [run 47548156711](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47548156711) — success.
 - Real-time messaging reducer tests: [run 47550261495](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47550261495) — success.
-- Room + WorkManager instrumentation: [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) — failed during emulator startup (emulator-5554 unavailable); instrumentation tests did not start, so this is an environment failure rather than a test assertion failure.\n- Markdown/local-reference checks passed for commit 7cb2fbd286198f138c6a756e90239855e2fd0b6f (run 47617656272). The workflow checks local references, not external URL availability. Newer documentation commits still need their own link-check result.
+- Room + WorkManager instrumentation: [run 47551493874](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47551493874) — failed during emulator startup (emulator-5554 unavailable); instrumentation tests did not start, so this is an environment failure rather than a test assertion failure.
+- Markdown/local-reference checks passed for commit 7cb2fbd286198f138c6a756e90239855e2fd0b6f (run 47617656272). The workflow checks local references, not external URL availability. Newer documentation commits still need their own link-check result.
 
 ## Remaining gaps before claiming full production readiness
 
@@ -72,7 +73,19 @@ Latest current-main documentation link check before this Phase 1 update: [run 47
 - [ ] Verify external URLs separately; current CI checks local relative references only.
 - [ ] Complete recorded mock rounds and capture private scored reviews; templates and prompts do not themselves constitute completed practice.
 
-## Phase-based improvement status\n\n- [x] Initial curriculum expansion and targeted chapter improvements.\n- [ ] Phase 1 — trust, consistency, and validation refresh (in progress as of 2026-12-07).\n- [ ] Phase 2 — Android platform depth.\n- [ ] Phase 3 — coding and machine-coding interview execution.\n- [ ] Phase 4 — system design and performance proof.\n- [ ] Phase 5 — interview simulation and evidence-based Staff stories.\n- [ ] Phase 6 — runnable GenAI engineering.\n\nPhase completion is based on the exit criteria in the project plan, not on the existence of documentation. See [VALIDATION.md](VALIDATION.md) for the evidence model.\n\n## Quality standard
+## Phase-based improvement status
+
+- [x] Initial curriculum expansion and targeted chapter improvements.
+- [ ] Phase 1 — trust, consistency, and validation refresh (in progress as of 2026-12-07).
+- [ ] Phase 2 — Android platform depth.
+- [ ] Phase 3 — coding and machine-coding interview execution.
+- [ ] Phase 4 — system design and performance proof.
+- [ ] Phase 5 — interview simulation and evidence-based Staff stories.
+- [ ] Phase 6 — runnable GenAI engineering.
+
+Phase completion is based on the exit criteria in the project plan, not on the existence of documentation. See [VALIDATION.md](VALIDATION.md) for the evidence model.
+
+## Quality standard
 
 A lab is not complete merely because source files exist. CI evidence is scoped to the checks listed above. Device-level behavior, backend contracts, distribution, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
 
@@ -175,8 +188,8 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 
 - Real-time messaging lab: removed a project-level Maven repository declaration that contradicted settings-level FAIL_ON_PROJECT_REPOS. The lab workflow passed after the fix.
 - Real-time messaging reducer: an own-message WebSocket echo now confirms the optimistic message as SENT even if the separate ACK arrives later. Client IDs are matched within sender identity, and deduplication distinguishes server IDs from sender-scoped client IDs. Added regression tests for echo-before-ACK and sender-scoped client IDs. The messaging test workflow passed after these changes.
-- Compose feed CI: upgraded Android SDK setup from v3 to v4 because the old action attempted to install the removed SDK tools package. The Android unit-test and debug-APK job passed. The emulator UI/macrobenchmark job was still running at the time of this note.
-- Android Room outbox: changed the idempotency key from a predictable note/revision string to a fresh opaque UUID persisted with the mutation, and added account-isolation coverage. The Room emulator workflow was still running at the time of this note.
+- Compose feed CI: upgraded Android SDK setup from v3 to v4 because the old action attempted to install the removed SDK tools package. The Android unit-test and debug-APK job passed. The emulator UI/macrobenchmark job was still running at the time of this note; its later recorded run 47551270671 failed before instrumentation because the emulator did not boot.
+- Android Room outbox: changed the idempotency key from a predictable note/revision string to a fresh opaque UUID persisted with the mutation, and added account-isolation coverage. The Room emulator workflow was still running at the time of this note; its later recorded run 47551493874 failed before instrumentation because the emulator did not boot.
 - Updated runnable-lab instructions to match the CI Gradle versions and distinguish JVM model tests from Android instrumentation and Swift consumer validation.
 
 ### CI evidence observed during this pass
@@ -205,7 +218,7 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 - Strengthened the coroutine interview scenario chapter with model answers covering latest-wins search, optional dashboard panels, duplicate cold-flow collection, durable uploads, cancellation, and event delivery semantics.
 - Expanded the Staff technical-strategy chapter with a worked cross-platform adoption decision and an evidence-based answer example.
 - Audited the section README indexes against their chapter files. Found two performance chapters that existed but were omitted from the learning path; restored both links. Fixed a duplicate numbered step in the recorded Staff mock-interview guide.
-- Latest Markdown link-check run passed. Coroutine ownership lab, offline SQLite sync lab, Gradle convention plugin/TestKit lab, and real-time messaging reducer lab have green CI runs. Compose Android unit tests/debug APK assembly are green. Compose emulator UI/Macrobenchmark and Android Room instrumentation jobs were still running; their results are not claimed as passed.
+- Latest Markdown link-check run passed. Coroutine ownership lab, offline SQLite sync lab, Gradle convention plugin/TestKit lab, and real-time messaging reducer lab have green CI runs. Compose Android unit tests/debug APK assembly are green. Compose emulator UI/Macrobenchmark and Android Room instrumentation did not pass in the subsequent runs: both jobs stopped at emulator startup before the instrumentation tasks began. See the linked run details and VALIDATION.md.
 
 ## Chapter-by-chapter continuation and CI follow-up — 2026-12-06
 
