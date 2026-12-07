@@ -120,7 +120,7 @@ The Android internals learning path now includes seven new D0/D1 chapters:
 
 Added five production interview scenarios to [03-interview-scenarios.md](03-android-internals/03-interview-scenarios.md): ComposeView lifecycle leak, duplicate payment after timeout, cross-account data leak, unauthorized notification deep link and startup regression from SDK initialization.
 
-**Evidence boundary:** these are documentation and illustrative examples only. No new executable Android sample, compiler check, instrumentation run, Perfetto trace or benchmark has been produced for these chapters. The existing lab CI validates only its named lab fixtures.
+**Evidence boundary:** these are documentation and illustrative examples only. All 14 Android internals chapters were fetched for static review; code-fence balance and local relative links were checked with no issues. Markdown CI passed after the chapter changes in [run 47790827719](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790827719). No new executable Android sample, compiler check, instrumentation run, Perfetto trace or benchmark has been produced for these chapters. Existing lab CI validates only its named lab fixtures.
 
 ## Phase 2 exit criteria — Android platform depth
 
