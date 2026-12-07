@@ -93,3 +93,31 @@ It provides coordination around WorkManager's named work chains and a selected E
 - Foreground-service start restrictions, service types, permissions and notification behavior vary by Android release and target SDK. Verify current requirements for the exact service use case.
 - Worker input Data is size-limited and intended for small values. Store large payloads in durable storage and pass identifiers/URIs.
 - Retry only transient failures. Return failure for permanent errors only when retry is not appropriate; use backoff and server guidance to avoid retry storms.
+## 11. WorkManager execution model and worker boundaries
+
+WorkManager persists a work specification and schedules execution through platform schedulers appropriate to the device/API level. It coordinates constraints, retries, chaining and state; it is not a real-time scheduler and does not promise a precise execution deadline. A Worker instance is not a durable object: WorkManager may instantiate a new worker when executing or retrying. Put durable progress in a database or remote upload session, not worker fields.
+
+Choose the worker type to match execution needs:
+
+- `Worker`: synchronous work within the worker's execution call.
+- `CoroutineWorker`: suspending Kotlin work; cancellation is signalled through coroutine cancellation.
+- `ListenableWorker`: callback/future-based integration with explicit completion and cancellation handling.
+
+Do not block a worker thread waiting on a coroutine or future. Do not assume a worker instance will receive a final cleanup callback after process death. Use try/finally for in-process resource cleanup and durable state for recovery.
+
+## 12. Unique work is a scheduling policy, not remote deduplication
+
+- KEEP avoids enqueuing a new chain when unfinished work with that unique name already exists.
+- REPLACE cancels/replaces unfinished work with the new request.
+- APPEND adds work after existing work; failure/cancellation propagation matters.
+- APPEND_OR_REPLACE appends while avoiding a failed/cancelled predecessor blocking the new chain.
+
+Verify exact semantics against the WorkManager version in use. Unique names should include the intended account/operation scope. None of these policies makes a backend write exactly once; use server-side idempotency keys.
+
+## 13. Foreground service versus expedited work
+
+Expedited WorkManager work is intended for important, time-sensitive work that should be scheduled promptly, subject to quota and fallback/out-of-quota policy. It is not equivalent to a foreground service and does not imply an indefinite user-visible operation. A foreground service is for qualifying ongoing user-noticeable work and must satisfy current start restrictions, service-type declarations, permissions and notification requirements. Select based on the actual user contract and current target SDK/platform rules, not merely a desire to avoid scheduling delay.
+
+## 14. Worker cancellation and cooperative dependencies
+
+When WorkManager stops a worker, the worker should stop promptly and release local resources. CoroutineWorker cancellation is cooperative; blocking calls may not stop unless the client library exposes cancellation/interruption. Bridge cancellation to the underlying request when possible. If a remote operation may already have committed, record an unknown/reconciliation state rather than claiming rollback. Test cancellation while queued, while waiting on I/O, during upload, and after remote commit but before local success persistence.
