@@ -6,11 +6,11 @@ Last updated: 2026-12-07
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest documentation link check: [run 47789881955](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789881955) — passed after the Android platform-depth chapters and navigation updates.
+Latest completed documentation link check: [run 47790208853](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790208853) — passed after the Android background-execution updates. A later cross-link/exit-criteria check is queued.
 
 ## Phase 1 CI refresh — 2026-12-07
 
-The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-soni/android-interview-mastry/commit/4f84ca398287dcc7999ef648502d69699109c89f) produced six non-emulator passes, a Compose build/unit pass, and two emulator-startup failures before tests. The logs confirmed ADB could not find emulator-5554 and the runner timed out. Both workflows now enable Linux hardware acceleration, allow 900 seconds for boot and have bounded job timeouts. A paired retry was triggered against [a40c66c](https://github.com/dev-vikas-soni/android-interview-mastry/commit/a40c66cf7b089b7c68d36747576f625327bd779b): [Compose run 47789335700](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335700) and [Room run 47789335481](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335481). Both were still running at the latest check; no device-test pass is claimed. The paired revision's Markdown check passed [run 47789335488](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335488).
+The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-soni/android-interview-mastry/commit/4f84ca398287dcc7999ef648502d69699109c89f) produced six non-emulator passes, a Compose build/unit pass, and two emulator-startup failures before tests. The logs confirmed ADB could not find emulator-5554 and the runner timed out. Both workflows now enable Linux hardware acceleration, allow 900 seconds for boot and have bounded job timeouts. A paired retry against [a40c66c](https://github.com/dev-vikas-soni/android-interview-mastry/commit/a40c66cf7b089b7c68d36747576f625327bd779b) remains in progress, but a full eight-workflow refresh was then triggered against shared commit [fd755bd](https://github.com/dev-vikas-soni/android-interview-mastry/commit/fd755bd438582e9091b7b1a2b104525870f9988a). At the latest check, coroutine, SQLite sync, messaging and coding-practice passed; Compose device, Room instrumentation, Gradle TestKit and KMP were still running/queued. The shared-revision Markdown check passed [run 47790385017](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790385017). The follow-up cross-link/Phase 2 exit-criteria check is [run 47790557108](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790557108), queued at the time of this update.
 
 ## Repository status
 
@@ -81,7 +81,7 @@ The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-son
 
 - [x] Initial curriculum expansion and targeted chapter improvements.
 - [ ] Phase 1 — trust, consistency, and validation refresh (documentation/status work complete; paired emulator retry results pending).
-- [ ] Phase 2 — Android platform depth (in progress: seven chapters 08–14, five new incident-style interview scenarios, updated roadmap and chapter navigation).
+- [ ] Phase 2 — Android platform depth (in progress: chapters 08–14, five production scenarios, expanded WorkManager force-stop/FGS caveats, cross-links through chapters 01–07, and explicit Phase 2 exit criteria).
 - [ ] Phase 3 — coding and machine-coding interview execution.
 - [ ] Phase 4 — system design and performance proof.
 - [ ] Phase 5 — interview simulation and evidence-based Staff stories.
