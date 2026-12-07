@@ -123,7 +123,7 @@ A strong Staff answer covers merged-manifest diffs, policy-as-code, compatibilit
 
 ## Official references
 
-- [App fundamentals](https://developer.android.com/guide/components/fundamentals)
+- [App fundamentals](https://developer.android.com/guide/components/fundamentals)\n- [Android 12 behavior changes: exported components and PendingIntent mutability](https://developer.android.com/about/versions/12/behavior-changes-12)\n- [Android 14 behavior changes: implicit Intents and dynamic receivers](https://developer.android.com/about/versions/14/behavior-changes-14)\n- [PendingIntent security risks](https://developer.android.com/privacy-and-security/risks/pending-intent)
 - [Intents and intent filters](https://developer.android.com/guide/components/intents-filters)
 - [Tasks and back stack](https://developer.android.com/guide/components/activities/tasks-and-back-stack)
 - [PendingIntent](https://developer.android.com/reference/android/app/PendingIntent)
