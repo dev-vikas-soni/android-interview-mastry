@@ -230,3 +230,8 @@ When a notification or deep link opens the wrong destination, inspect the comple
 - [Components, Intents and manifest](14-components-intents-and-manifest.md) — task routing, PendingIntent identity and component entry points.
 - [Permissions and app security](11-permissions-and-app-security.md) — exported destinations, deep-link authorization and capability lifecycle.
 - [Startup and components](12-startup-components-and-app-initialization.md) — process creation and Application/provider initialization.
+
+
+## Related platform-depth chapters
+
+[Views and Compose interoperability](08-views-compose-interoperability.md) explains UI-owner recreation across a mixed View/Compose tree; [storage engineering](10-storage-room-files-and-backup.md) covers durable restoration inputs; [background execution on Android 12–16](15-background-execution-android-12-to-16.md) separates process lifetime from scheduler eligibility.
