@@ -10,7 +10,7 @@ The Android app demonstrates a Room-backed feed, Compose UI, lifecycle-aware Sta
 
 The instrumentation suite asserts primary-screen visibility, readable labels for clickable Compose nodes, and an AndroidView legacy bridge that updates from Compose state and invokes its release callback when removed. The interop test runs in a dedicated debug-only Activity so it does not replace MainActivity's existing Compose content. Manifest security tests assert the app-owned exported-component surface, reject unneeded dangerous permission declarations, and verify that an arbitrary HTTPS URL does not resolve to the app. These are focused regression checks, not a full View/Compose migration, WCAG audit, permission-revocation campaign, or penetration test.
 
-Macrobenchmark reports cold-start timing over ten iterations. Establish a device-specific baseline before setting regression thresholds; emulator numbers are not release SLOs. Device UI/benchmark results are valid only when the emulator starts and the Gradle instrumentation tasks actually execute.
+Macrobenchmark reports cold, warm and hot startup timing over ten iterations per mode using the same partial-compilation configuration. Treat each mode as a separate distribution; do not combine them into one startup number. Establish a device-specific baseline before setting regression thresholds; emulator numbers are not release SLOs. Device UI/benchmark results are valid only when the emulator starts and the Gradle instrumentation tasks actually execute.
 
 
 ## Manual accessibility pass before release
