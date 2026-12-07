@@ -223,3 +223,24 @@ Release may enable shrinking/obfuscation, resource optimization, different build
 
 ### “Is an AAB installed on a device?”
 The Play delivery pipeline generates device-targeted APKs from the app bundle. An AAB is a publishing format, not the direct install artifact in the usual Play flow. I test generated APK sets and verify splits, ABI, density, language resources and signing.
+## 11. ART execution: interpretation, JIT, AOT and profiles
+
+ART is not simply "an interpreter" or "an AOT compiler". Depending on Android version, device state and runtime policy, code can be interpreted, JIT-compiled while running, and AOT-compiled using profile information. Profile-guided compilation can prioritize hot code paths. The exact compilation state can change over time and across installs/devices, so do not infer production performance from one debug run.
+
+Baseline Profiles let an app/library provide rules describing important code paths so ART can optimize startup and critical journeys earlier. They complement—not replace—runtime measurement, correct startup architecture and Macrobenchmark validation. A profile that does not represent real user journeys may optimize the wrong paths.
+
+## 12. DEX reference limits: what is counted
+
+The 65,536 limit is per DEX file's method-reference index space (with the maximum index value reserved by the format); it is not a limit on source declarations or total methods across all DEX files. Multi-dex splits references across DEX files. APK size, number of classes, native symbols and method-reference count are different metrics; use APK Analyzer and build reports to identify the actual constraint.
+
+## 13. Release artifact verification
+
+For a release candidate, verify the artifact users actually receive:
+- Build the same variant/signing configuration used for distribution.
+- Inspect the AAB and generated APK set with bundletool.
+- Verify ABI/density/language splits and dynamic feature delivery.
+- Retain the matching R8 mapping file and native debug symbols for crash de-obfuscation.
+- Run startup and critical-flow smoke tests against minified release artifacts.
+- Compare download size and installed size; they are not the same metric.
+
+A successful debug install does not validate Play-generated splits, release shrinking, signing, or dynamic feature delivery.
