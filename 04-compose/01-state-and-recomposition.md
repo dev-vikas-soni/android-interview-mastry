@@ -35,7 +35,7 @@ fun QuantityControl(
 }
 ~~~
 
-Imports: Compose foundation.layout.Row, Material3 Button/Text, and runtime Composable. This component does not own the quantity; its caller is the source of truth.
+Imports: androidx.compose.foundation.layout.Row, androidx.compose.material3.Button, androidx.compose.material3.Text, and androidx.compose.runtime.Composable. This component does not own the quantity; its caller is the source of truth.
 
 ## 3. Immutable UI snapshots
 
