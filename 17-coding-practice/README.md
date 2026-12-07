@@ -54,3 +54,7 @@ Practise product-style timed tasks in [Android machine-coding exercises](android
 ### Executable validation
 
 Solutions 01–15 have Kotlin/JVM counterparts under [labs/07-coding-practice](../labs/07-coding-practice/README.md). The fixtures exercise Unicode code-point windows, interval boundaries, deterministic top-K ties, LRU promotion/eviction, debounced cancellation, bounded concurrency, TTL expiry, anagram ordering, retry cancellation, tree traversal, rate-limit boundaries, pagination deduplication, graph cycles and deep-link validation. These fixtures validate JVM counterparts and selected edge cases; they do not replace Android instrumentation, Swift consumer tests, distributed-system tests or fuzz/property testing.
+## Foundational practice paths
+1. [Algorithms and data structures](01-algorithms-and-data-structures.md) — patterns, Kotlin correctness, complexity, and edge-case testing.
+2. [Kotlin concurrency and API contracts](02-kotlin-concurrency-and-api-design.md) — bounded concurrency, cancellation, retry, and deterministic tests.
+3. [Android feature implementation](03-android-feature-implementation.md) — state, lifecycle, vertical-slice delivery, and machine-coding execution.
