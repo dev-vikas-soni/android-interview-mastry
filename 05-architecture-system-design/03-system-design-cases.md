@@ -116,3 +116,41 @@ For every prompt, draw read/write sequence diagrams, list three failure cases, d
 - Retry policy must distinguish transient, permanent and ambiguous outcomes. A timeout is often ambiguous, not proof that the server did nothing.
 - Offline conflict resolution is a product policy (last-write-wins, field merge, server authority, user resolution), not a generic database feature.
 - Capacity estimates should expose assumptions and units. Distinguish peak from average, request count from bytes, and logical events from physical retries.
+## 9. Capacity estimation and API contracts
+
+A senior mobile system-design answer should quantify order of magnitude rather than invent false precision. State assumptions, calculate, then identify the bottleneck that would change the design.
+
+For example, if a feed page contains 30 items averaging 2 KB of JSON metadata, the payload is roughly 60 KB before protocol/compression overhead. If each item also triggers a 300 KB image request, image transfer dominates metadata by orders of magnitude. This suggests image resizing/CDN variants, caching and bounded prefetch matter more than shaving a few JSON fields. Replace assumptions with measured production distributions.
+
+For each API, define stable resource/operation identifiers, pagination cursor semantics, version/ETag behavior, idempotency-key scope and retention, typed error categories, retry hints, account ownership, payload limits and partial-response behavior. Omitting idempotency and version semantics leaves the client unable to recover safely from ambiguous timeouts and concurrent edits.
+
+## 10. Case: large media upload
+
+Clarify maximum file size, background/foreground expectations, resumability, encryption, retention, metered-network policy and cancellation. Avoid loading the entire file into memory. Persist an upload operation ID, source URI and granted URI permission where applicable; stream bounded chunks; persist acknowledged offsets/session tokens; and resume only after validating the remote session.
+
+Use a stable idempotency/session identity so a lost response does not create duplicate media. The server must define chunk numbering, checksum validation, finalization semantics and expired-session behavior. WorkManager may schedule deferrable uploads; a qualifying user-visible ongoing transfer may require a foreground execution path under current platform rules. Explain the UX if the OS delays background work.
+
+## 11. Case: account and session architecture
+
+Clarify whether multiple accounts can be active, whether data is tenant-scoped, and what happens to offline work on logout. Keep authentication/session state separate from domain entities. Every cached row and queued operation should carry account ownership. On account switch, cancel or pause old-account work, never send it using the new account's credentials, and apply the agreed retention/deletion policy.
+
+Refresh-token rotation requires serialized refresh or a single-flight mechanism so concurrent unauthorized responses do not race and invalidate each other's tokens. A failed refresh should transition the session to reauthentication, not cause an infinite retry loop. Do not log tokens or authorization headers.
+
+## 12. Case: architecture migration without a rewrite
+
+Start by defining the desired dependency rule and one vertical slice. Add adapters around legacy APIs, migrate one feature behind a stable contract, and measure the result. Keep old and new paths observable during rollout where safe. Define a rollback switch and data compatibility strategy before changing persistence schemas. Migrate by business capability and team ownership, not by moving every file into newly named layers.
+
+A useful migration scorecard includes build graph/cycle count, affected modules per change, build time, duplicate business rules, test isolation, incident rate and lead time. Do not claim architecture improved solely because the package tree looks cleaner.
+
+## 13. System design scoring rubric
+
+A strong answer earns evidence in these areas:
+- Requirements and explicit non-goals.
+- Domain invariants and ownership.
+- API/data model, identity, versioning and pagination.
+- Read/write flows including offline and process death.
+- Concurrency, idempotency and conflict behavior.
+- Security/privacy and account isolation.
+- Capacity/performance/battery considerations.
+- Observability, rollout, migration and rollback.
+- Trade-offs and triggers for future evolution.
