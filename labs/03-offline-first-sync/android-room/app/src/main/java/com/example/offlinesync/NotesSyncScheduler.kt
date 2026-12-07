@@ -20,6 +20,9 @@ object NotesSyncScheduler {
     }
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
+    fun cancelDrain(context: Context, accountId: String) =
+        WorkManager.getInstance(context).cancelUniqueWork(accountWorkName(accountId))
+
     fun enqueueDrain(context: Context, accountId: String) {
         require(accountId.isNotBlank())
         val request = OneTimeWorkRequestBuilder<NotesSyncWorker>()
