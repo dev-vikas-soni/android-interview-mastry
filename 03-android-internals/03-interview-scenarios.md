@@ -138,3 +138,8 @@ Inspect WorkInfo state, constraints, initial delay, unique-work predecessor chai
 ## Platform scenario references
 
 Use the [Views/Compose interoperability guide](08-views-compose-interoperability.md) for composition lifetime and nested-scroll issues; [networking and HTTP](09-networking-and-http.md) for timeout/retry/payment ambiguity; [storage engineering](10-storage-room-files-and-backup.md) for durability and account isolation; [permissions/security](11-permissions-and-app-security.md) and [component routing](14-components-intents-and-manifest.md) for untrusted entry points; and [startup initialization](12-startup-components-and-app-initialization.md) for first-frame regressions.
+
+
+## Related platform-depth chapters
+
+Use [Views and Compose interoperability](08-views-compose-interoperability.md), [networking and HTTP](09-networking-and-http.md), [storage engineering](10-storage-room-files-and-backup.md), [permissions and app security](11-permissions-and-app-security.md), [startup and initialization](12-startup-components-and-app-initialization.md), [platform compatibility](13-platform-compatibility-and-testing-matrix.md), [components and manifest](14-components-intents-and-manifest.md), and [Android 12–16 background execution](15-background-execution-android-12-to-16.md) as the deeper reference for each incident.
