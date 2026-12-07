@@ -151,3 +151,8 @@ The solution is complete when:
 - each invariant has a regression test and an observable production signal.
 
 **Validation status:** This is an interview and investigation exercise with illustrative architecture, not a runnable Android sample. The folder was statically reviewed and edited; no Android build, device test, Macrobenchmark, Perfetto capture or WorkManager integration test was run as part of this repository pass.
+
+
+## Related platform-depth chapters
+
+Use [networking and HTTP](09-networking-and-http.md) for retry budgets and ambiguous writes; [storage engineering](10-storage-room-files-and-backup.md) for schema and account isolation; [permissions and app security](11-permissions-and-app-security.md) for caller and URI boundaries; [startup and initialization](12-startup-components-and-app-initialization.md) for launch traces; [platform compatibility](13-platform-compatibility-and-testing-matrix.md) and [Android 12–16 background execution](15-background-execution-android-12-to-16.md) for target-SDK and scheduler behavior.
