@@ -14,3 +14,5 @@ Source sets, `expect`/`actual`, Kotlin/Native compilation, memory management, Sw
 
 ## How to discuss a KMP decision
 Explain which code you would share and why. Also explain what stays native, how Swift calls the shared code, how you test both platforms, and what extra build and release work KMP adds.
+## Integrated practice
+- [Shipping a shared authentication SDK](05-shipping-a-shared-sdk-case.md) — sharing boundaries, Swift facade, native memory/interoperability, target matrix, and release gates.
