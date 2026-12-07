@@ -27,7 +27,7 @@ Implement `NotesSyncDependencies` in the Application, provide an authenticated `
 
 ## Implemented validation and remaining host-owned work
 
-- Room schema version 2 adds `lastEditedAtMillis` with a defaulted 1-to-2 migration; instrumentation creates a version-1 database, opens it through Room migration, and verifies existing rows survive.
+- Room schema version 2 adds `lastEditedAtMillis` with a defaulted 1-to-2 migration; the generated v2 snapshot is checked in at `app/schemas/com.example.offlinesync.NotesDatabase/2.json`, and instrumentation creates the legacy v1 database, opens it through Room migration, and verifies existing rows survive.
 - WorkManager TestDriver coverage checks account-specific input, connected-network constraints, worker start after constraints are satisfied, and cancellation isolation (signing out Account A does not cancel Account B's queue).
 - DAO tests cover transaction visibility, account isolation/deletion, stable idempotency-key reuse across retry, conflict blocking, server-wins resolution, and local rebase.
 - The sign-out helper exposes retain-versus-delete policy and awaits account-scoped work cancellation after session revocation.
