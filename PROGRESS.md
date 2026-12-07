@@ -6,7 +6,7 @@ Last updated: 2026-12-07
 
 **Status: COMPLETE** The requested chapter-improvement and coding-practice expansion phase is marked complete. This means the planned targeted chapter additions, senior-level interview-answer improvements, and Kotlin/JVM coding fixtures for problems 01–15 are committed. It does **not** mean every Markdown file has received a line-by-line audit or that every Android/iOS integration path is production-validated; the outstanding validation and future-practice items below remain explicitly open.
 
-Latest completed documentation link check: [run 47790208853](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790208853) — passed after the Android background-execution updates. A later cross-link/exit-criteria check is queued.
+Latest documentation link check: [run 47790827719](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47790827719) — passed after the Android platform-depth chapter and Staff follow-up updates.
 
 ## Phase 1 CI refresh — 2026-12-07
 
@@ -258,7 +258,7 @@ Additional chapter-level work after the first executable-validation pass:
 - [SDK publishing](11-sdk-library-development/02-publishing-and-release-engineering.md): added clean-consumer, R8 and immutable rollback guidance.
 - [Mobile system design cases](05-architecture-system-design/03-system-design-cases.md): added a worked Staff-level offline-upload answer and distributed-systems precision checklist.
 
-The latest link-check runs for the two newest documentation commits were queued/in progress at the time of this update (run IDs 47623803231 and 47623799994); do not claim those runs passed until their final status is observed. Earlier link-check runs for the preceding commits passed.
+The link-check runs for those two documentation commits later completed successfully: [run 47623803231](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47623803231) and [run 47623799994](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47623799994).
 
 No new Kotlin/Android compilation is claimed for the added Markdown-only examples. Existing runnable lab CI remains the evidence for executable behavior; broader compilation fixtures for the remaining Markdown code examples are still required.
 
