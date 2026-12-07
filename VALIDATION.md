@@ -210,3 +210,6 @@ Expanded Room DAO instrumentation to cover three subtle repository invariants: (
 ## Actual writer-process death durability test
 
 Added `NotesProcessDeathDurabilityTest` plus a debug-only `DurabilityProbeService` declared in the debug manifest with its own `android:process`. The isolated process commits a Room note and outbox row, closes the database, replies to the instrumentation process, then kills itself. The test waits for Binder death before reopening the same database from the test process and checking the note, revision, outbox mutation and persisted idempotency key. This is stronger than a database close/reopen test: it proves recovery after committed writer-process death. It does not simulate sudden power loss or death during an uncommitted SQLite transaction. First CI run is pending for commit `95ed4d1be5668488d3c76d2b8e98096e953d81b4`.
+
+
+**API matrix result:** [Compose workflow 47822824560](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47822824560) completed successfully for build/unit and both emulator matrix legs (API 29 and API 35), including connected UI/accessibility tests and startup benchmark checks. Emulator benchmark values are not a physical-device SLO.
