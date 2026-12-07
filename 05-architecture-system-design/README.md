@@ -8,6 +8,7 @@ This section teaches you how to design an Android app that can grow without beco
 - [Mobile system design examples](03-system-design-cases.md)
 - [Android design patterns](04-android-design-patterns.md)
 - [Consistency, caching, and resilient data flows](05-consistency-caching-and-resilient-data-flows.md)
+- [Integrated offline-capable task system](06-integrated-offline-task-system.md) — end-to-end design for local-first reads, durable outbox, idempotency, conflict resolution, account isolation and rollout.
 
 ## A simple interview plan
 1. Ask what users need to do and what limits the system has.
