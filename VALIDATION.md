@@ -200,3 +200,8 @@ The latest passes close the immediate Room/WorkManager automated gate. They do n
 ## Sign-out orchestration regression tests
 
 Added `NotesAccountSignOutTest` to exercise orchestration, not just DAO deletion: when remote session revocation throws, the helper still awaits cancellation of the selected account's unique WorkManager queue, leaves another account's queue untouched, and does not execute the local-delete policy; on successful revocation with `DELETE_LOCAL_DATA`, only the selected account's rows are removed. Room workflow [run 47823204640](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47823204640) and SQLite workflow [run 47823204825](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47823204825) were queued/in progress at the time this was recorded; results must be checked before claiming these new tests passed.
+
+
+## Retry semantics regression tests
+
+Expanded Room DAO instrumentation to cover three subtle repository invariants: (1) a retryable earlier revision stops the drain before later revisions, (2) exhausting the configured retry budget marks the mutation failed and prevents a later revision from bypassing it, and (3) coroutine cancellation is rethrown without incrementing the retry budget. These tests complement the existing idempotency-key reuse and conflict tests. The first validation for the new cases is [Room run 47823374784](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47823374784); it was still running when documented.
