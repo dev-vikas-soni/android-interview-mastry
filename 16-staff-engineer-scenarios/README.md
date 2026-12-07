@@ -23,3 +23,5 @@ These cases help you answer questions where there is no single correct technical
 8. State what evidence would make you revisit the decision.
 
 A Staff answer should show leverage through other people and repeatable mechanisms, not just a technically clever design.
+## Integrated practice
+- [Standardize the mobile platform without blocking teams](03-org-scale-technical-strategy-case.md) — decision rights, paved roads, guardrails, team autonomy, and measurable adoption.
