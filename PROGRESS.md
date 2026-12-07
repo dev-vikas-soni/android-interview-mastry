@@ -81,7 +81,7 @@ The initial eight-workflow refresh on [4f84ca3](https://github.com/dev-vikas-son
 
 - [x] Initial curriculum expansion and targeted chapter improvements.
 - [x] Phase 1 — trust, consistency, and validation refresh (Room instrumentation and Compose UI/Macrobenchmark emulator runs now completed successfully; see exact evidence below).
-- [ ] Phase 2 — Android platform depth (in progress: chapters 08–15, five production scenarios, Android 12–16 execution matrix including UIDT and job quotas, and cross-links through chapters 01–07; remaining work is a chapter-by-chapter technical audit and targeted implementation/validation).
+- [ ] Phase 2 — Android platform depth (in progress: chapters 08–15, 17 production scenarios, Android 12–16 execution matrix including UIDT and job quotas, cross-links through chapters 01–07, and targeted Compose/Room/security instrumentation; remaining gates are terminal CI results, schema snapshot review, manual accessibility, and host-specific backend/auth contracts).
 - [ ] Phase 3 — coding and machine-coding interview execution.
 - [ ] Phase 4 — system design and performance proof.
 - [ ] Phase 5 — interview simulation and evidence-based Staff stories.
