@@ -64,3 +64,39 @@ No. A dispatcher selects execution resources; it does not make shared mutable st
 
 ### “What is the difference between internal storage and scoped external storage?”
 Internal app-specific storage is private to the app sandbox by default and is removed on uninstall. App-specific external storage may be on shared/removable storage and has different availability/backup characteristics. Shared media/documents should use the platform's scoped access mechanisms such as MediaStore or Storage Access Framework. I choose based on user ownership, backup, privacy and retention requirements.
+## 8. Frame deadlines and trace-driven rendering diagnosis
+
+At 60 Hz a display refresh interval is about 16.7 ms; higher refresh rates have shorter intervals. This is not a guaranteed app execution budget because input, scheduling, synchronization and composition consume time too. Use frame timelines/system traces to identify which stage missed the deadline.
+
+A practical investigation:
+1. Reproduce the same gesture and screen state on a representative device.
+2. Capture a Perfetto/system trace with frame timeline and app threads.
+3. Inspect main-thread slices for long composition, measure/layout, draw recording, allocations, locks, Binder waits or disk work.
+4. Inspect RenderThread/GPU and SurfaceFlinger timing when the main thread finishes early.
+5. Check GC, memory pressure, CPU frequency and thermal throttling.
+6. Change one cause at a time and compare slow-frame distribution, not just average FPS.
+
+Avoid diagnosing every dropped frame as overdraw. GPU-bound, main-thread-bound and scheduler-bound jank need different fixes.
+
+## 9. Storage correctness: atomicity, migration and ownership
+
+For a file update that must not leave a truncated document, write to a temporary file in the same storage area, flush/close it, then atomically rename/replace where the filesystem/API supports it. For database state, group related writes in one transaction and define conflict handling. For migrations, test upgrades from every supported historical schema, not only an empty database. For document URIs, persist URI permissions when the user grants access and handle revoked/missing access later.
+
+Cache invalidation must be explicit: define key, owner, freshness, maximum size and eviction. A cache is not the source of truth for user-authored data.
+
+## 10. Synchronization and lock-order debugging
+
+When a thread is blocked, inspect both the waiting thread and the lock owner. A main thread waiting on a background lock can still cause an ANR even when the critical work itself runs off-main. Avoid holding locks across disk/network/Binder calls or invoking callbacks while holding locks. Define a lock ordering if multiple locks are unavoidable, and prefer single-owner confinement or immutable snapshots for state that crosses threads.
+
+## 11. Rendering and storage validation matrix
+
+| Risk | Useful evidence/test |
+|---|---|
+| Main-thread blocking | StrictMode in debug, trace, ANR stack |
+| UI frame jank | Macrobenchmark + Perfetto frame timeline |
+| GPU/overdraw bottleneck | GPU rendering/profile tools and system trace |
+| Allocation/GC churn | Allocation recording, heap/GC trace |
+| Migration data loss | Upgrade tests from supported schema versions |
+| Partial file write | Fault injection between write and rename |
+| Race in repository cache | Concurrent tests with deterministic barriers |
+| URI permission loss | Reopen after process restart and handle revoked grant |
