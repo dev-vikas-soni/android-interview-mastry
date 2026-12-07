@@ -61,3 +61,14 @@ Understand that Android may kill a process without calling application cleanup c
 Strong answers distinguish Activity/Fragment lifecycle from process lifetime and task lifetime; saved state from durable user data; screen work from persistent work; and callback execution windows from background scheduling. They clarify exact requirements before selecting APIs and include process-death, cold-start, duplicate-delivery, account-switch, and low-end-device tests.
 
 Weak answers jump to "use a Service", "save in onDestroy", or "increase the timeout" without stating the user contract or platform constraints.
+## 10. A screen is smooth on flagship devices but janks on mid-range devices
+
+Start with frame-time evidence, not a generic "optimize Compose" response. Capture a reproducible scroll/interaction trace on representative hardware. Separate main-thread work (input, measure/layout, composition, allocations, locks) from RenderThread/GPU work (recording, rasterization, texture upload, overdraw) and scheduler/thermal contention. Compare p50/p90/p95 frame durations and slow-frame clusters, then correlate with the exact UI state and device class. A fix is accepted only when the same scenario improves without regressing memory, startup or correctness.
+
+## 11. A bound service reconnects but requests execute twice
+
+Track connection generations and registration ownership. On disconnect, invalidate the old binder reference and clean up local callback state; on reconnect, register once for the new connection. Make remote operations idempotent using operation IDs because a response can be lost after remote completion. Test rapid disconnect/reconnect, duplicate callbacks, late callbacks from the old connection, and client process recreation.
+
+## 12. A worker appears stuck despite being enqueued
+
+Inspect WorkInfo state, constraints, initial delay, unique-work predecessor chain, quota/out-of-quota behavior, app standby/force-stop state, and scheduler logs. Distinguish ENQUEUED from RUNNING and from BLOCKED behind prerequisites. Do not use a foreground service just to force a deferrable job to start. If the product truly requires immediate user-visible progress, revisit the requirement and evaluate an appropriate foreground execution path under current policy.
