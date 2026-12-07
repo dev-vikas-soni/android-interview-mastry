@@ -53,7 +53,7 @@ suspend fun loadProfile(): Profile = withContext(Dispatchers.IO) {
 }
 ~~~
 
-The example assumes a suspend client that correctly propagates cancellation. A manual callback bridge must cancel the underlying Call and complete at most once. Cancellation stops the caller's interest or aborts transport where possible; it does not prove a remote write rolled back.
+A Retrofit/OkHttp suspend adapter performs its network work without requiring the caller to wrap it in Dispatchers.IO; use IO for genuinely blocking APIs. The example assumes a suspend client that correctly propagates cancellation. A manual callback bridge must cancel the underlying Call and complete at most once. Cancellation stops the caller's interest or aborts transport where possible; it does not prove a remote write rolled back.
 
 Never swallow CancellationException in broad error handling.
 

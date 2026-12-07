@@ -55,7 +55,16 @@ All eight executable lab workflows were triggered by the lab-entry-point update 
 - Markdown/local-reference check on the same lab commit: [run 47786762644](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47786762644) — passed.
 - Final documentation-only follow-up link check after the chapter quality gate was added: [run 47787429821](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47787429821) — passed.
 
-The Compose device and Room emulator jobs were still active when this matrix was refreshed. Do not mark Phase 1 complete until their terminal results are recorded and any failures are classified. Later documentation-only commits do not change the lab source revision used by the eight workflows above.
+The Compose device and Room emulator jobs subsequently failed before instrumentation. Logs show the emulator process did not expose emulator-5554 to ADB; the runner repeatedly returned device-not-found and ended with “Timeout waiting for emulator to boot.” The Gradle instrumentation commands did not run. This is classified as emulator infrastructure/startup failure, not an application test failure.
+
+## Emulator retry configuration and current attempts
+
+The workflow files now set a bounded job timeout, extend emulator boot allowance to 900 seconds, and explicitly enable Linux hardware acceleration (KVM) rather than launching with acceleration disabled. The first KVM-enabled attempts were triggered separately while diagnosing the configuration:
+
+- Compose retry: [run 47789074580](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789074580).
+- Room retry: [run 47789082609](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789082609).
+
+A final paired run against one shared commit is being triggered by the next workflow update. A retry is not a pass: instrumentation is validated only if the emulator boots and the Gradle connected task completes successfully.
 
 ## Chapter quality gate
 

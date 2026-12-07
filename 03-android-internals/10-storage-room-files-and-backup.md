@@ -29,7 +29,7 @@ suspend fun updateDraftAndQueueSync(draft: DraftEntity, operation: OutboxEntity)
 }
 ~~~
 
-This is conceptual: @Transaction belongs on supported Room DAO methods and both operations must execute in the same database transaction. Verify generated behavior for the pinned Room version.
+This shows a Room DAO transaction method calling DAO methods on the same DAO/database. Verify annotation and upsert support against the pinned Room version; if entities live in separate DAO interfaces, expose a transaction method through an appropriate abstract DAO/database boundary rather than assuming unrelated DAO calls share a transaction.
 
 Outbox invariants:
 - Stable operation ID and account owner captured at creation.

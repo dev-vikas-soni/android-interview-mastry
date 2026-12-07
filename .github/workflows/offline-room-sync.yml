@@ -45,5 +45,6 @@ jobs:
           retry-count: 3
           emulator-boot-timeout: 900
           disable-linux-hardware-acceleration: false
+          # Keep the paired emulator workflow runs aligned on this commit.
           working-directory: labs/03-offline-first-sync/android-room
           script: gradle :app:connectedDebugAndroidTest --no-daemon

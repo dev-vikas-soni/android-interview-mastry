@@ -9,6 +9,10 @@ The sequence below is a learning order, not a completion tracker. Work through t
 - Android fundamentals: lifecycle, process recreation/death, tasks, services, permissions, storage, threading.
 - Compose: state ownership, recomposition, stability, effects, navigation, accessibility, performance.
 
+## Android platform depth
+
+Use the [Android internals track](03-android-internals/README.md) as a platform-mechanics curriculum. The expanded chapters cover [Views/Compose interoperability](03-android-internals/08-views-compose-interoperability.md), [networking and HTTP](03-android-internals/09-networking-and-http.md), [storage and migrations](03-android-internals/10-storage-room-files-and-backup.md), [permissions and app security](03-android-internals/11-permissions-and-app-security.md), [startup and components](03-android-internals/12-startup-components-and-app-initialization.md), and the [compatibility/testing matrix](03-android-internals/13-platform-compatibility-and-testing-matrix.md). Treat these as D0/D1 learning material until a named fixture or device run proves more.
+
 ## Phase 2 — Architecture and scale
 
 - Architecture/system design: boundaries, offline-first, synchronization, caching, resiliency, migration.
