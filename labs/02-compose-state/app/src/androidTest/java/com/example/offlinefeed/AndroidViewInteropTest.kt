@@ -1,9 +1,13 @@
 package com.example.offlinefeed
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +34,7 @@ class AndroidViewInteropTest {
                 if (showLegacyView.value) {
                     LegacyStatusBridge(
                         status = status.value,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp),
                         onReleased = { releaseCount += 1 },
                     )
                 }
