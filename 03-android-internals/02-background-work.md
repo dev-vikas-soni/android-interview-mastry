@@ -121,3 +121,46 @@ Expedited WorkManager work is intended for important, time-sensitive work that s
 ## 14. Worker cancellation and cooperative dependencies
 
 When WorkManager stops a worker, the worker should stop promptly and release local resources. CoroutineWorker cancellation is cooperative; blocking calls may not stop unless the client library exposes cancellation/interruption. Bridge cancellation to the underlying request when possible. If a remote operation may already have committed, record an unknown/reconciliation state rather than claiming rollback. Test cancellation while queued, while waiting on I/O, during upload, and after remote commit but before local success persistence.
+
+
+## 15. Platform behavior traps: force-stop, reboot, expedited work and FGS types
+
+### Force-stop is different from process death
+
+A process kill or ordinary process recreation does not mean the user force-stopped the package. Force-stop places the package in a stopped state; scheduled work, alarms and component delivery must not be treated as a reliable way to relaunch it. WorkManager work can resume only after the package is explicitly launched again and platform scheduling permits it. Test force-stop separately from swipe-away/task removal and process kill.
+
+### Reboot and app update
+
+WorkManager persists its scheduling state and normally reschedules eligible work across reboot/app update through its platform integration. That does not mean every worker runs immediately after reboot: constraints, quotas, app state and scheduler policy still apply. Verify the exact dependency/version and do not build correctness around a precise restart time.
+
+### Expedited work is quota-limited
+
+Expedited WorkManager work is intended for short, important work that should run promptly, not arbitrary long uploads. It is subject to quota and out-of-quota policy. Choose whether to fall back to ordinary work or fail/replace the request; do not silently assume expedited execution is unlimited.
+
+### Foreground services require a declared purpose
+
+Foreground services are subject to start restrictions, notification requirements, service-type declarations and type-specific permissions/eligibility that vary by OS and target SDK. A location, media playback, data sync or health use case must use the correct declared type and satisfy the current policy. A foreground service is not a general-purpose keep-alive mechanism and does not guarantee process immortality.
+
+### Exact alarms are a separate contract
+
+Use AlarmManager only when the product truly requires user-visible exact timing and the app qualifies for the relevant access. Exact alarm access and behavior are platform/version-sensitive. WorkManager is deferrable scheduling; it is not a substitute for an exact alarm.
+
+## 16. Test the platform transition, not only Worker code
+
+For a durable upload, include separate tests for:
+- Process kill while the worker is running.
+- Task removal/swipe-away.
+- Package force-stop, followed by explicit relaunch.
+- Device reboot with eligible and ineligible constraints.
+- App update while work is enqueued.
+- Network loss after server commit but before local acknowledgement.
+- Expedited quota exhaustion and the configured fallback.
+- Foreground-service start denied by platform policy.
+
+Use WorkManager TestDriver for deterministic constraint tests, but retain at least one emulator/device integration path because TestDriver does not reproduce all OS scheduler and background restriction behavior.
+
+## Senior follow-up
+
+If an interviewer says “WorkManager guarantees the upload continues even after force-stop,” correct the premise. WorkManager provides persistent scheduling for eligible work across normal process death and reboot, but force-stop is a user/system stop boundary. The product must show pending state and resume/reconcile after the user relaunches the app; it must not promise background execution while the package remains force-stopped.
+
+See also [components and Intent routing](14-components-intents-and-manifest.md) for receiver/service entry-point rules and [storage engineering](10-storage-room-files-and-backup.md) for durable outbox state.
