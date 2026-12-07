@@ -221,3 +221,6 @@ Added `NotesProcessDeathDurabilityTest` plus a debug-only `DurabilityProbeServic
 ## Cold/warm/hot startup benchmark coverage
 
 Expanded `FeedStartupBenchmark` to run separate `StartupTimingMetric` cases for `StartupMode.COLD`, `WARM` and `HOT`, each with 10 iterations and the same `CompilationMode.Partial()` configuration. The Compose workflow validates these on API 29 and API 35 emulators. This is mode coverage and a repeatable harness, not a physical-device baseline or a release regression threshold. Await the CI run for commit `3dd05103c41deebabad477268c7855c20ceafbc7` before claiming the expanded benchmark suite passed.
+
+
+The Compose emulator workflow now uploads benchmark and connected-instrumentation report directories per API level (14-day retention). This is intended to preserve raw Macrobenchmark distributions and device test reports for review; verify the artifact contents in [workflow run 47825932857](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47825932857) before treating artifact collection as validated.
