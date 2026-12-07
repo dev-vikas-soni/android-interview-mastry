@@ -54,6 +54,14 @@ For each platform feature record API contract/version behavior, owner/lifetime, 
 
 “I define support as an explicit compatibility matrix across API levels, target-SDK behavior, device classes, form factors and release artifacts. I use unit tests for logic, instrumentation for framework integration, physical devices for hardware/OEM behavior, and benchmarks for measured performance. Upgrade, permission revocation, process death and account changes are first-class test scenarios.”
 
+## Staff-level follow-ups
+
+- How do you decide which API/device combinations deserve physical-device coverage based on fleet risk?
+- How do you coordinate target-SDK upgrades across product teams and SDK dependencies?
+- Which compatibility failures block rollout, and who owns exception approval?
+
+A strong Staff answer describes data-driven fleet selection, staged upgrades, ownership, risk acceptance and rollback signals.
+
 ## Official references
 
 - [Android versions and API levels](https://developer.android.com/tools/releases/platforms)
