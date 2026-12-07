@@ -44,5 +44,6 @@ jobs:
           disable-animations: true
           retry-count: 3
           emulator-boot-timeout: 900
+          disable-linux-hardware-acceleration: false
           working-directory: labs/03-offline-first-sync/android-room
           script: gradle :app:connectedDebugAndroidTest --no-daemon
