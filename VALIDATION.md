@@ -108,7 +108,7 @@ For each substantial chapter:
 
 ## Phase 2 Android platform-depth additions
 
-The Android internals learning path now includes six new D0/D1 chapters:
+The Android internals learning path now includes seven new D0/D1 chapters:
 
 - [08 — Views and Compose interoperability](03-android-internals/08-views-compose-interoperability.md): MeasureSpec, custom View/ViewGroup behavior, ComposeView, AndroidView, lifecycle disposal, state bridging, nested scroll, insets and migration.
 - [09 — Networking and HTTP](03-android-internals/09-networking-and-http.md): HTTP semantics, OkHttp ownership, retries/deadlines, cancellation, auth refresh, cache policy, connectivity, transfer and idempotency.
@@ -116,6 +116,7 @@ The Android internals learning path now includes six new D0/D1 chapters:
 - [11 — Permissions and app security](03-android-internals/11-permissions-and-app-security.md): permission lifecycle, location, notifications, exported components, PendingIntent, providers, WebView, TLS, Keystore and telemetry.
 - [12 — Startup and components](03-android-internals/12-startup-components-and-app-initialization.md): process startup, ContentProviders/App Startup, multi-process Application scope, components, StrictMode, Baseline Profiles and measurement.
 - [13 — Platform compatibility/testing](03-android-internals/13-platform-compatibility-and-testing-matrix.md): target-SDK behavior, device/test layers, upgrade paths and release matrix.
+- [14 — Components, Intents and manifest](03-android-internals/14-components-intents-and-manifest.md): explicit/implicit routing, tasks, PendingIntent identity, receivers, services, providers and merged-manifest review.
 
 Added five production interview scenarios to [03-interview-scenarios.md](03-android-internals/03-interview-scenarios.md): ComposeView lifecycle leak, duplicate payment after timeout, cross-account data leak, unauthorized notification deep link and startup regression from SDK initialization.
 
