@@ -17,7 +17,7 @@ fun LongPressSurface(
                 onLongPress = { latestOnLongPress() }
             )
         }
-    )
+    ) { }
 }
 ~~~
 
