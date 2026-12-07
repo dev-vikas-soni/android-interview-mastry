@@ -17,7 +17,8 @@ This section explains how Android manages app processes, Activities, background 
 11. [Permissions and app security](11-permissions-and-app-security.md) — runtime permissions, exported components, deep links, WebView, TLS, Keystore and privacy.
 12. [Startup and app components](12-startup-components-and-app-initialization.md) — process startup, ContentProviders, App Startup, components, Baseline Profiles and traces.
 13. [Platform compatibility and testing](13-platform-compatibility-and-testing-matrix.md) — target-SDK behavior, device matrix, upgrades and test evidence.
-14. [Official resources](resources.md).
+14. [Components, Intents and manifest](14-components-intents-and-manifest.md) — Activities, Services, receivers, providers, task routing, PendingIntent identity and manifest merging.
+15. [Official resources](resources.md).
 
 ## Senior/Staff expectations
 
