@@ -177,3 +177,14 @@ The documentation updates are D0/D1. External links are normative references, no
 - The client fake-remote test does not prove server-side idempotency. A real backend contract suite must verify concurrent duplicate requests, payload mismatch rejection, commit-then-lost-response replay, tenant scoping, key retention and revision preconditions.
 - `NotesAccountSignOut` is an integration helper. The host must supply a real session-revocation callback and decide whether account data is retained or deleted; a client-side cancellation cannot undo a remote write already accepted.
 - Compose and Room emulator workflow results are tracked in the Phase 2 closeout in `PROGRESS.md`; do not infer D4 success from a successful compile or a still-running emulator job.
+
+
+## Phase 2 Room observer-thread fix and latest validation
+
+Commit [7e4d4ac61e15b316da57c530817d1886fa516370](https://github.com/dev-vikas-soni/android-interview-mastry/commit/7e4d4ac61e15b316da57c530817d1886fa516370) moves both `LiveData.observeForever` and `removeObserver` in `NotesSyncSchedulerTest` onto the instrumentation main thread via `InstrumentationRegistry.runOnMainSync`. The test waits on its latch from the instrumentation test thread, so it does not block the main thread needed by WorkManager/LiveData.
+
+- Room + WorkManager [run 47821390892](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47821390892): Android 15 emulator instrumentation, 10 tests, success.
+- SQLite outbox [run 47821391077](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47821391077): success.
+- Earlier [run 47820827815](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47820827815) failed because the test called LiveData observer APIs from a background thread. This is a test-thread ownership issue, not evidence of a scheduler failure.
+
+The latest passes close the immediate Room/WorkManager automated gate. They do not close Phase 2's wider gates: process-death durability/reconciliation, API-level spread for manifest/security behavior, physical-device performance baseline, manual TalkBack validation, or host backend/auth contract tests remain open.
