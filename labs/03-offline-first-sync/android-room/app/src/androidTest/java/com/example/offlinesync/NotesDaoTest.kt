@@ -45,4 +45,17 @@ class NotesDaoTest {
         dao.markConflict("acct-a", first.idempotencyKey, "n", "server", 9)
         assertEquals(0, dao.pendingMutations("acct-a").size)
     }
+    @Test fun deletingAnAccountRemovesOnlyItsNotesAndOutbox() = runBlocking {
+        dao.insertNote(NoteEntity("acct-a", "same-id", "A", 1, "SYNCED"))
+        dao.insertNote(NoteEntity("acct-b", "same-id", "B", 1, "SYNCED"))
+        dao.renameOffline("acct-a", "same-id", "A pending", 10)
+        dao.renameOffline("acct-b", "same-id", "B pending", 10)
+
+        dao.deleteAccountData("acct-a")
+
+        assertEquals(null, dao.note("acct-a", "same-id"))
+        assertEquals(0, dao.pendingMutations("acct-a").size)
+        assertEquals("B pending", dao.note("acct-b", "same-id")?.title)
+        assertEquals(1, dao.pendingMutations("acct-b").size)
+    }
 }
