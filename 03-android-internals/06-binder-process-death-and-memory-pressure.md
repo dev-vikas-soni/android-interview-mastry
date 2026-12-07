@@ -118,3 +118,31 @@ No. It raises process importance while performing qualifying user-visible work, 
 
 ### “How do you debug memory pressure?”
 I correlate heap/native allocations, retained object paths, bitmap/large-object usage, lifecycle leaks, process PSS and system kill signals. A memory leak is retained memory that should have been released; high memory use may instead be legitimate cache growth or transient allocation pressure. I use heap dumps and allocation profiling to distinguish them.
+## 13. Binder threading details that change design
+
+Incoming Binder transactions are dispatched on Binder-managed threads in the service process. A service can receive concurrent calls; do not assume a single-threaded callback model. A local in-process Binder call may execute directly on the caller's thread, while a remote call crosses the process boundary—this distinction can expose bugs that appear only after a service moves to another process.
+
+AIDL `oneway` calls are asynchronous from the caller's perspective and do not return a result. They still consume remote resources and need ordering, backpressure and failure semantics designed explicitly. Do not use one-way calls as an unbounded fire-and-forget queue.
+
+Never hold a shared lock while making a remote Binder call or invoking a client callback. The remote side may call back reentrantly or block on another lock. Copy the required state under lock, release it, then perform IPC/callback work.
+
+## 14. Death recipients and reconnection discipline
+
+For a raw Binder interface, link a death recipient when the remote binder's lifetime matters. On binder death, invalidate the cached proxy, fail or mark in-flight operations as unknown, and reconnect through the owning service mechanism. Unlink recipients when no longer needed. Bound reconnection attempts and prevent duplicate listener registration.
+
+A death notification tells you the remote binder died; it does not tell you whether an in-flight write committed before death. Use operation IDs and query/reconcile remote state before retrying a non-idempotent action.
+
+## 15. Binder payload and transaction diagnostics
+
+TransactionTooLargeException is not a reliable byte-count meter for one specific argument: transaction buffers are finite and shared by in-flight transactions. Inspect the full request/reply, saved-state and concurrent IPC pattern. A large reply can fail just as a large request can. Prefer content URIs, file descriptors, paging or stable identifiers, with explicit access control and lifecycle for the referenced data.
+
+## 16. Memory diagnosis: leak, cache or transient peak?
+
+Use multiple signals rather than treating one heap number as proof:
+- Java/Kotlin heap dump and dominator/retained-size analysis for object retention.
+- Native allocation profiling for JNI, graphics and native libraries.
+- Process PSS/RSS and system traces for total process footprint.
+- Allocation/GC traces for churn and pauses.
+- Bitmap dimensions, decoded pixel formats and cache budgets for image-heavy screens.
+
+A leak is an object retained beyond its intended lifetime. A large but bounded cache may be intentional; a transient peak may come from duplicate decoded images or concurrent parsing. Fix the owner/budget, not just the symptom by clearing every cache on every callback.
