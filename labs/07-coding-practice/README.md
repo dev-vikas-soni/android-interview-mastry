@@ -26,3 +26,8 @@ gradle test --no-daemon
 - HTTPS deep-link allowlisting, exact hostname matching, user-info rejection and traversal checks.
 
 The fixture is a JVM executable validation of the algorithms and selected edge cases. It is not a substitute for Android integration tests, a distributed rate limiter, a production URL-routing policy review, or a full property-based/fuzz test suite. See [the coding solutions](../../17-coding-practice/solutions-11-15.md) for the interview contracts and complexity discussion.
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.

@@ -44,7 +44,7 @@ enum class SyncState { PENDING, SYNCED, CONFLICT }
 
 ## Runnable project
 
-This lab now includes a Kotlin/JVM SQLite implementation of a durable mutation outbox, an idempotent sync engine, bounded retry attempts, conflict preservation, and tests for restart persistence and the remote-success/local-ack crash window. See [RUNNABLE-LAB.md](RUNNABLE-LAB.md). CI executes the tests. The project is a portable model; Android production integration should use Room transactions and WorkManager.
+This lab now includes a Kotlin/JVM SQLite implementation of a durable mutation outbox, an idempotent sync engine, bounded retry attempts, conflict preservation, and tests for restart persistence and the remote-success/local-ack crash window. See [RUNNABLE-LAB.md](RUNNABLE-LAB.md). CI executes the SQLite/JVM tests; the separate Room + WorkManager Android adapter has its own emulator instrumentation workflow and validation status. The project is a portable model; Android production integration should use Room transactions and WorkManager.
 
 ## Interview probes
 
@@ -53,3 +53,8 @@ This lab now includes a Kotlin/JVM SQLite implementation of a durable mutation o
 3. Can exactly-once delivery be guaranteed across a client/server boundary? Explain practical idempotency.
 4. How do you handle account switching and stale queued mutations?
 5. What metrics distinguish a temporary offline population from a stuck sync pipeline?
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.

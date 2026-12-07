@@ -65,3 +65,8 @@ This folder now contains an included-build convention plugin, a sample Kotlin li
 - What makes a task cacheable, and which inputs/outputs must be declared?
 - Why are configuration-time file reads and process environment access dangerous?
 - How would you roll out a convention plugin across 100 modules without blocking teams?
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.

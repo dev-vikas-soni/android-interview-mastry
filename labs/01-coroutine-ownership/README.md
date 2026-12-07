@@ -12,7 +12,7 @@ This lab now includes a standalone Kotlin/JVM Gradle project:
 - [Production-style implementation](src/main/kotlin/lab/ProfileLoader.kt)
 - [Deterministic tests](src/test/kotlin/lab/ProfileLoaderTest.kt)
 
-The implementation uses structured concurrency and a semaphore to bound active fetches while preserving input order. The tests cover empty input, completion reordering, concurrency limits, caller cancellation, invalid configuration, and child failure. The project has been authored but still needs an actual Gradle test run; do not assume tests pass until executed.
+The implementation uses structured concurrency and a semaphore to bound active fetches while preserving input order. The tests cover empty input, completion reordering, concurrency limits, caller cancellation, invalid configuration, and child failure. The project is covered by the coroutine ownership CI workflow; check the repository [validation matrix](../../VALIDATION.md) for the latest run against the current main revision.
 
 ## Dependency guidance
 
@@ -44,3 +44,8 @@ Use runTest, CompletableDeferred, and counters to control completion order and m
 ## Strong answer signals
 
 The candidate states the ownership tree, cancellation contract, ordering guarantee, concurrency bound, and failure policy before choosing operators. They test cancellation as a behavior, not merely a thrown exception.
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.

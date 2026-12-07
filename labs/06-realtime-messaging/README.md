@@ -45,3 +45,8 @@ gradle test --no-daemon
 ## Production caveats
 
 The reducer is not a complete chat implementation. A production app still needs durable Room storage, a transactional outbox, reconnect/backoff policy, token refresh, foreground/background constraints, push notification handoff, attachment upload, moderation, encryption policy, telemetry, and multi-device conflict semantics. Do not claim exactly-once delivery: describe at-least-once transport plus server-side idempotency and deduplication.
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.

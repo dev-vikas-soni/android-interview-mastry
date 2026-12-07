@@ -26,4 +26,9 @@ Implement `NotesSyncDependencies` in the Application, provide an authenticated `
 
 ## Remaining production work
 
-Add a real backend contract, sign-out retention/deletion policy, conflict resolution UI, schema export/migration tests, WorkManager TestDriver tests, telemetry, and device/network fault tests. The included instrumentation tests cover Room transaction visibility and account isolation; they do not validate backend idempotency.
+Add a real backend contract, sign-out retention/deletion policy, conflict resolution UI, schema export/migration tests, WorkManager TestDriver tests, telemetry, and device/network fault tests. The included instrumentation tests cover Room transaction visibility and account isolation; they do not validate backend idempotency. A workflow failure before emulator boot is not evidence that these assertions failed.
+
+
+## CI validation scope
+
+The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.
