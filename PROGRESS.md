@@ -28,11 +28,8 @@ Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-
 
 ## External interview article review
 
-- Started a topic-by-topic review of AB nay's public Medium profile and the Android Interview Prep 28-part series.
-- Added [the article review and topic map](research/AB-NAY-ARTICLE-REVIEW.md). This is an audit log, not a claim that every article has been reviewed; parts 6–22 and several standalone posts remain to be checked.
 - Added [Android Runtime, DEX, APK and AAB](03-android-internals/05-runtime-dex-apk-aab.md) in plain English. It covers the build-to-runtime path, DEX, 64K method references, multidex, APK/AAB, D8/R8, desugaring, startup, release-only crashes, exercises, and interview answers.
 - Reviewed the accessible outlines for series Parts 26–28 and added [Android design patterns](05-architecture-system-design/04-android-design-patterns.md), [image-loading library system design](18-mobile-system-design/04-image-loading-library.md), [OTT video streaming system design](18-mobile-system-design/05-ott-video-streaming.md), and [RxJava for Android engineers](02-coroutines-flow/06-rxjava-for-android-engineers.md), with plain-English explanations, examples, trade-offs, interview questions, and exercises.
-- Started a separate audit for AB nay's [Senior Android Engineer Interview Bank](https://medium.com/stackademic/senior-android-engineer-interview-bank-10-years-kotlin-76f0262a571a) and 28-part [Android Interview Prep series](https://abhinay212.medium.com/android-interview-prep-complete-index-1a07cfc24b6d). Added [Kotlin Language Fundamentals — Senior Interview Questions](01-kotlin-advanced/04-language-fundamentals-interview-guide.md), covering the visible Part 1 topic set in plain English. The senior bank's full page is member-only and only its opening Compose section is publicly visible.
 - Opened Parts 2–4 individually from the series index. Their publicly visible introductions and first topics confirm that Part 2 starts with inline functions, Part 3 explains coroutine suspension versus thread blocking, and Part 4 begins with scope/context/Job ownership; the rest of each page is member-only. Added a practical comparison of Kotlin `let`, `run`, `with`, `apply`, and `also` to the functions/collections chapter. The full articles are not marked as read.
 - Expanded the author-wide inventory beyond the 28-part series: opened Parts 16–20 through profile links; reviewed searchable excerpts for Parts 21 and 24–28; located standalone posts on R8/reflection, nested vs inner classes, serialization, inline visibility/allocations, GC requests, Binder transaction size, OTT streaming, and output-prediction puzzles. Added [Android memory management, garbage collection, and leak debugging](08-performance/04-memory-management-and-leak-debugging.md) in plain English. In this pass, verified the direct URL for the pinned Clean Architecture guide, confirmed Part 23's title but not its article contents, and used cross-references from Parts 24–25 and 27 to add [Performance investigation and startup](08-performance/05-performance-investigation-and-startup.md). The new performance chapter covers startup, Baseline Profiles, frame budgets, jank, battery, production metrics, and a repeatable profiling workflow. Parts 5–15 and 22–23 still need individual article retrieval and review; Part 23's title is visible in the author's tag archive but its direct story page is still missing.
 
@@ -79,14 +76,9 @@ Latest documentation link check: [run 47625433915](https://github.com/dev-vikas-
 
 A lab is not complete merely because source files exist. CI evidence is scoped to the checks listed above. Device-level behavior, backend contracts, distribution, production rollout, and the remaining integration work must be validated separately before claiming production readiness.
 
-
-- Continued the AB nay profile audit: opened [Part 23 — Testing](https://medium.com/cross-commit/part-23-testing-de5231c52eba). Public excerpts cover ViewModel/coroutine test setup and Robolectric vs instrumented testing; this is recorded as a partial review, not a full article read.
 - Added [ViewModel, coroutine and Compose testing](09-quality-testing/03-viewmodel-coroutine-and-compose-testing.md) and linked it from the quality/testing index. It covers fakes, test Main dispatchers, virtual time, hot Flow collection, Robolectric, instrumented tests, Compose UI tests, flaky-test causes, and natural interview answers.
 
-
-- Continued the AB nay audit using the public excerpt from [What Does This Print? 70+ Android Interview Puzzles](https://abhinay212.medium.com/what-does-this-print-70-android-interview-puzzles-coroutines-flow-kotlin-compose-19f7f1c81bee). Added [Kotlin Flow output-prediction drills](02-coroutines-flow/07-flow-output-prediction.md), covering cold Flow collection, operator order, collectLatest, conflate, flowOn, catch direction, and StateFlow conflation. This is based on the publicly indexed Flow section, not a claim that all 70+ puzzles were reviewed.
 - Part 5 — Kotlin Flow remains individually unverified; the handbook's existing Flow semantics chapter and new drills cover the known topic area, but are not counted as a full source review.
-
 
 ## Kotlin advanced section quality reset — 2026-12-06
 
@@ -100,7 +92,6 @@ A lab is not complete merely because source files exist. CI evidence is scoped t
 - Reworked [the Kotlin advanced index](01-kotlin-advanced/README.md) into a recommended learning order and made the depth standard explicit.
 - Scope of this reset: six new substantive chapters plus a rebuilt index. The original foundation chapters remain in place and still need a further editorial/deepening pass; this update does not claim exhaustive coverage of every Kotlin language feature.
 - Validation: documentation-only changes were committed directly to `main`. No Kotlin compilation or CI workflow was run for these Markdown chapters; no CI pass is claimed.
-
 
 ## Cross-folder quality audit and expansion — 2026-12-06
 
@@ -128,7 +119,6 @@ The user asked for a quality reset beyond Kotlin. I inventoried the Markdown tre
 - The next highest-value gaps are deeper Compose architecture/performance labs, Android internals exercises around Binder/process death, a fuller leadership interview question bank, and additional mobile system-design cases with explicit capacity/failure analysis.
 - This was a targeted quality expansion, not a claim that every file in all 19 directories has been exhaustively edited or independently verified.
 - Validation: changes are Markdown documentation and index updates. No application build or test suite was run for these edits. A Markdown link-check should be run on the latest commit; no new CI pass is claimed until the workflow reports success.
-
 
 ## Follow-up quality completion — 2026-12-06
 
@@ -160,7 +150,6 @@ The next editorial pass should prioritize:
 
 These are documentation changes. The Markdown link-check workflow is configured to run on pushes, but its result for the latest commit must be checked before claiming validation. No Android build, benchmark, or application test is implied by these documentation commits.
 
-
 ## Additional parallel-track completion — 2026-12-06
 
 Added three further senior-level chapters after identifying narrow coverage in architecture, mobile AI client engineering, and production release ownership:
@@ -170,7 +159,6 @@ Added three further senior-level chapters after identifying narrow coverage in a
 - [Release rollout and incident command](15-production-ownership/03-release-rollout-and-incident-command.md): app/backend compatibility, staged rollout, feature flags, user-facing SLOs, incident roles, mitigation, timeline, and blameless follow-up.
 
 Updated the three section indexes. These are documentation additions only. No Android build, provider integration test, backend contract test, or production rollout was run; no such validation is claimed. A repository-wide technical fact-check and link-check remain separate work.
-
 
 ## Technical accuracy and executable-code audit — first remediation pass — 2026-12-06
 
@@ -209,7 +197,6 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 - KMP Swift consumer validation requires the macOS/Xcode workflow; JVM success alone is insufficient.
 - Continue file-by-file review of all remaining chapters, especially version-sensitive APIs, code samples, incomplete model answers, duplicated concepts, and cross-chapter terminology. Record each confirmed defect and its test evidence rather than marking a whole directory complete based on its README.
 
-
 ## Follow-up corrections from executable validation — 2026-12-06
 
 - Added a compiled coroutine Flow test fixture for debounce and cancellation in the coroutine ownership lab. The first CI attempt caught an invalid import of TestScope.backgroundScope; removed the import (it is a TestScope property), reran the workflow, and the corrected coroutine lab passed.
@@ -219,7 +206,6 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 - Expanded the Staff technical-strategy chapter with a worked cross-platform adoption decision and an evidence-based answer example.
 - Audited the section README indexes against their chapter files. Found two performance chapters that existed but were omitted from the learning path; restored both links. Fixed a duplicate numbered step in the recorded Staff mock-interview guide.
 - Latest Markdown link-check run passed. Coroutine ownership lab, offline SQLite sync lab, Gradle convention plugin/TestKit lab, and real-time messaging reducer lab have green CI runs. Compose Android unit tests/debug APK assembly are green. Compose emulator UI/Macrobenchmark and Android Room instrumentation jobs were still running; their results are not claimed as passed.
-
 
 ## Chapter-by-chapter continuation and CI follow-up — 2026-12-06
 
@@ -241,7 +227,6 @@ The current repository inventory is 135 Markdown files across 19 subject areas. 
 
 This is still a targeted chapter-by-chapter continuation, not a complete line-by-line audit of all 135 Markdown files. Code snippets outside runnable labs remain examples unless compiled in a dedicated fixture. Continue the review through the remaining Kotlin, Compose, architecture, modularization, KMP, quality, build, SDK, security, AI, leadership and production chapters. Keep platform guarantees distinct from implementation details and recommendations. A new link-check and targeted executable tests are required after each batch of edits.
 
-
 ## Further individual chapter review — 2026-12-06
 
 Additional chapter-level work after the first executable-validation pass:
@@ -260,7 +245,6 @@ The latest link-check runs for the two newest documentation commits were queued/
 
 No new Kotlin/Android compilation is claimed for the added Markdown-only examples. Existing runnable lab CI remains the evidence for executable behavior; broader compilation fixtures for the remaining Markdown code examples are still required.
 
-
 ## Security, AI, leadership and incident ownership review — 2026-12-06
 
 - [Authentication, storage and network security](13-security/02-authentication-storage-and-network.md): added precise Keystore-vs-data-encryption explanation, token refresh race handling, certificate-pinning trade-offs, backend authorization and logout/offline-work answers.
@@ -269,7 +253,6 @@ No new Kotlin/Android compilation is claimed for the added Markdown-only example
 - [Incident response and SLOs](15-production-ownership/01-incident-response-and-slos.md): added mitigation-first, mobile SLI, error-budget and postmortem answers; clarified SLI/SLO/SLA distinctions.
 
 These are documentation-level editorial improvements. No security penetration test, live model evaluation, incident exercise, or executable code validation is implied by these chapter edits.
-
 
 ## Chapter-by-chapter continuation and coding-practice executable fixtures — 2026-12-06
 
@@ -308,14 +291,12 @@ Solutions 01–10 are **not yet all compiled** in this new fixture. Their Markdo
 - Documentation edits do not imply security penetration tests, live model/provider evaluations, Swift consumer validation for every KMP change, or production rollout exercises.
 - This batch is still not a full line-by-line audit of all 135 Markdown files. Some chapters received targeted answer additions; other chapters, code examples, external references and cross-chapter duplication remain to be audited individually.
 
-
 ### Additional remaining chapters covered in this continuation
 
 - [Modularization interview scenarios](06-modularization/02-modularization-interview-scenarios.md): feature-to-feature coupling, build-time diagnosis and incremental monolith extraction.
 - [Staff architecture and organization-scale cases](16-staff-engineer-scenarios/01-architecture-and-org-scale-cases.md): decision ownership, migration, reversible experiments, rollout and leverage beyond an individual team.
 - [Network, sync and stale-state debugging](19-production-debugging/03-network-sync-and-stale-state-investigation.md): ambiguous server commit/timeouts and account-bound queued work.
 - [Coroutine/Flow output prediction coding drills](17-coding-practice/04-kotlin-coroutines-flow-output-prediction.md): parent-child failure, async/await, StateFlow/SharedFlow, cancellation and virtual-time precision.
-
 
 ### Final validation refresh for this batch
 
@@ -355,7 +336,6 @@ Continued the remaining subject-file pass with focused additions to the files th
 All nine documentation updates passed the Markdown link workflow individually; latest checked run [47625402976](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625402976) succeeded. The coding-practice executable suite remains green at [47625087716](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47625087716). This batch changed interview guidance and documentation, not executable source, so the JVM suite was not rerun for these prose-only commits.
 
 Files still require targeted review and platform-level validation; a successful Markdown check is not a technical correctness proof. The earlier stated limits on Android emulator, Room instrumentation, and full-repository line-by-line audit remain in force.
-
 
 ## Repository-wide parallel subject-folder expansion — 2026-12-07
 
