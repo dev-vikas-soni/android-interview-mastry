@@ -143,3 +143,28 @@ Use the [Views/Compose interoperability guide](08-views-compose-interoperability
 ## Related platform-depth chapters
 
 Use [Views and Compose interoperability](08-views-compose-interoperability.md), [networking and HTTP](09-networking-and-http.md), [storage engineering](10-storage-room-files-and-backup.md), [permissions and app security](11-permissions-and-app-security.md), [startup and initialization](12-startup-components-and-app-initialization.md), [platform compatibility](13-platform-compatibility-and-testing-matrix.md), [components and manifest](14-components-intents-and-manifest.md), and [Android 12–16 background execution](15-background-execution-android-12-to-16.md) as the deeper reference for each incident.
+
+
+## 18. A long data sync is stopped by the system on Android 15+
+
+**Symptom:** a data export or media processing operation used to run for hours, but now the foreground service stops or the app records an ANR.
+
+**Investigate:** confirm target SDK, declared foreground-service type, runtime type passed to `startForeground`, whether the work is genuinely user-visible, and the service's timeout callback/logs. For apps targeting Android 15+, the `dataSync` and `mediaProcessing` foreground-service types have separate time budgets (six hours per type in a 24-hour period). When the budget expires, the service receives the API 35 timeout callback and must stop promptly; treating the callback as an opportunity to restart the same work is not a valid recovery strategy.
+
+**Fix invariant:** choose an execution API from the product contract. Use a user-initiated data transfer job for an explicitly user-started transfer that needs to continue under that contract; use WorkManager for deferrable, constraint-based work; use a foreground service only while its type, visibility and policy requirements are satisfied. Persist checkpoints and make server writes idempotent.
+
+**Regression test:** test timeout handling on API 35, checkpoint persistence, user cancellation, app backgrounding and resumption through the selected supported mechanism.
+
+**Answer signal:** foreground does not mean unlimited, and the six-hour budget is tracked by FGS type rather than as one generic service timer.
+
+## 19. Work started from a foreground service still hits job quota on Android 16
+
+**Symptom:** a team starts a foreground service and then enqueues WorkManager/JobScheduler work, expecting the foreground state to exempt the job from scheduler limits. The job is delayed or stopped.
+
+**Investigate:** identify which execution primitive actually performs the work. A foreground service and a scheduled job have distinct lifecycles and quotas. On Android 16, jobs started while an app is running a foreground service are still subject to job runtime quota rules. Inspect JobScheduler/WorkManager state and stop reason rather than inferring eligibility from the app's foreground-service notification.
+
+**Fix invariant:** do not use an FGS as a quota bypass. If the task is deferrable, schedule it normally and tolerate system timing. If it is a user-initiated data transfer, evaluate the dedicated UIDT JobScheduler API and its notification, cancellation and eligibility contract. Keep a compatibility path for older releases and persist progress independently of the scheduler.
+
+**Regression test:** exercise the same operation on API 35 and API 36, recording job state/stop reason, user-visible progress, cancellation and restart behavior. Verify that no correctness property depends on an assumed quota exemption.
+
+**Answer signal:** distinguish the process's foreground importance from the job's scheduler policy; an FGS does not grant an unlimited JobScheduler runtime budget.
