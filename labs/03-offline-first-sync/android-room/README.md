@@ -34,6 +34,21 @@ Implement `NotesSyncDependencies` in the Application, provide an authenticated `
 - A host app still must supply a real authenticated backend, prove atomic idempotency-key enforcement and revision preconditions with server contract tests, choose retention/deletion policy, add a user-facing conflict confirmation UI, and instrument network/worker outcomes. The included fake-remote test verifies client key reuse only; it cannot prove server-side exactly-once effects.
 - Device/network fault tests and multi-process coordination remain host/fleet-specific. A workflow failure before emulator boot is not evidence that assertions failed.
 
+Host sign-out integration example:
+
+```kotlin
+NotesAccountSignOut.apply(
+    context = context,
+    database = dependencies.notesDatabase,
+    accountId = accountId,
+    dataPolicy = SignOutDataPolicy.DELETE_LOCAL_DATA,
+) { account ->
+    authRepository.revokeSession(account)
+}
+```
+
+Use `RETAIN_FOR_REAUTHENTICATION` only when the product explicitly permits local retention and the data is protected appropriately. The host should also clear account-specific in-memory caches and credentials; this helper owns only the Room rows and WorkManager queue shown in this lab.
+
 ## CI validation scope
 
 The authoritative test commands and exact evidence boundaries for this lab are recorded in the repository [validation matrix](../../../VALIDATION.md). A green workflow proves only the commands executed by that workflow; it does not establish production readiness or validate omitted platform/backend behavior.
