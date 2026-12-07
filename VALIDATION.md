@@ -59,12 +59,12 @@ The Compose device and Room emulator jobs subsequently failed before instrumenta
 
 ## Emulator retry configuration and current attempts
 
-The workflow files now set a bounded job timeout, extend emulator boot allowance to 900 seconds, and explicitly enable Linux hardware acceleration (KVM) rather than launching with acceleration disabled. The first KVM-enabled attempts were triggered separately while diagnosing the configuration:
+The workflow files now set a bounded job timeout and extend emulator boot allowance to 900 seconds. The first retry attempt used an invalid input name, so the action ignored the hardware-acceleration override; it also lacked the documented KVM udev permission setup. The corrected workflow uses the action's actual input name, disable-linux-hw-accel: false, and installs the KVM udev rule before launching the emulator. The first KVM-enabled attempts were triggered separately while diagnosing the configuration:
 
 - Compose retry: [run 47789074580](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789074580).
 - Room retry: [run 47789082609](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789082609).
 
-The paired KVM-enabled run against shared commit [a40c66c](https://github.com/dev-vikas-soni/android-interview-mastry/commit/a40c66cf7b089b7c68d36747576f625327bd779b) is [Compose run 47789335700](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335700) and [Room run 47789335481](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335481). The corresponding Markdown/local-reference check passed [run 47789335488](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47789335488). At the latest check both emulator jobs were still running. A retry is not a pass: instrumentation is validated only if the emulator boots and the Gradle connected task completes successfully.
+The first retry attempt against [a40c66c](https://github.com/dev-vikas-soni/android-interview-mastry/commit/a40c66cf7b089b7c68d36747576f625327bd779b) was superseded after discovering the invalid action input name and missing KVM setup. The corrected paired retry is against [4ba0ed7](https://github.com/dev-vikas-soni/android-interview-mastry/commit/4ba0ed7cbfe1e0ddec440fd0ddecb1b9cd8d9dc3): [Compose run 47792267411](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47792267411) and [Room run 47792267427](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47792267427). The Markdown check for this workflow correction is [run 47792267415](https://github.com/dev-vikas-soni/android-interview-mastry/actions/runs/47792267415). Both emulator jobs were in progress at the latest check. A retry is not a pass: instrumentation is validated only if the emulator boots and the Gradle connected task completes successfully.
 
 ## Chapter quality gate
 
