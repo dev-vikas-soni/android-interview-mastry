@@ -27,7 +27,7 @@ fun ProgressRing(progress: Float, modifier: Modifier = Modifier) {
 }
 ~~~
 
-Imports: androidx.compose.foundation.Canvas, androidx.compose.foundation.layout.size, androidx.compose.ui.Modifier, androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.StrokeCap, androidx.compose.ui.graphics.drawscope.Stroke, and androidx.compose.ui.unit.dp. Custom drawing does not automatically expose meaningful accessibility semantics; add a semantic description/value or an equivalent accessible control.
+Imports: androidx.compose.foundation.Canvas, androidx.compose.foundation.layout.size, androidx.compose.runtime.Composable, androidx.compose.ui.Modifier, androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.StrokeCap, androidx.compose.ui.graphics.drawscope.Stroke, and androidx.compose.ui.unit.dp. Custom drawing does not automatically expose meaningful accessibility semantics; add a semantic description/value or an equivalent accessible control.
 
 ## Graphics layers
 
