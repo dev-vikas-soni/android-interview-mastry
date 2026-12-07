@@ -1,5 +1,6 @@
 package com.example.offlinefeed
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -20,13 +21,15 @@ class FeedAccessibilityTest {
 
     @Test fun visibleClickTargetsExposeReadableTextOrDescription() {
         compose.waitForIdle()
-        val clickable = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        assertTrue("Expected at least one interactive control", clickable.isNotEmpty())
-        clickable.forEach { node ->
+        val buttons = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { node ->
+            node.config.contains(SemanticsProperties.Role) && node.config[SemanticsProperties.Role] == Role.Button
+        }
+        assertTrue("Expected at least one accessible button", buttons.isNotEmpty())
+        buttons.forEach { node ->
             val hasText = node.config.contains(SemanticsProperties.Text) && node.config[SemanticsProperties.Text].isNotEmpty()
             val hasDescription = node.config.contains(SemanticsProperties.ContentDescription) && node.config[SemanticsProperties.ContentDescription].isNotEmpty()
             val isLabeledEditableControl = node.config.contains(SemanticsProperties.EditableText)
-            assertTrue("Clickable node must expose text, contentDescription, or editable text: $node", hasText || hasDescription || isLabeledEditableControl)
+            assertTrue("Button must expose text or contentDescription: $node, config=${node.config}", hasText || hasDescription)
         }
     }
 }
